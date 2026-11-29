@@ -8,9 +8,9 @@
       "full": "AAOI/USDT:USDT",
       "side": "LONG",
       "entry": 42.14,
-      "curr": 42.14,
+      "curr": 42.18,
       "margin": 504.17985796807756,
-      "pnl": 0.0,
+      "pnl": 0.4746084480303648,
       "lock": false
     },
     {
@@ -18,9 +18,9 @@
       "full": "AEHR/USDT:USDT",
       "side": "LONG",
       "entry": 44.58,
-      "curr": 44.58,
+      "curr": 44.5,
       "margin": 478.97086506967366,
-      "pnl": 0.0,
+      "pnl": -0.8972633467922644,
       "lock": false
     },
     {
