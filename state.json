@@ -8,9 +8,9 @@
       "full": "AEHR/USDT:USDT",
       "side": "LONG",
       "entry": 44.05,
-      "curr": 44.05,
+      "curr": 44.15,
       "margin": 500.0,
-      "pnl": 0.0,
+      "pnl": 1.135073779795703,
       "lock": false
     },
     {
@@ -18,23 +18,37 @@
       "full": "AAOI/USDT:USDT",
       "side": "LONG",
       "entry": 41.73,
-      "curr": 41.73,
+      "curr": 41.84,
       "margin": 475.0,
-      "pnl": 0.0,
-      "lock": false
+      "pnl": 1.3179966450995273,
+      "lock": true
     },
     {
       "symbol": "OKB",
       "full": "OKB/USDT:USDT",
       "side": "LONG",
       "entry": 83.11,
-      "curr": 83.11,
+      "curr": 83.4,
       "margin": 451.25,
-      "pnl": 0.0,
-      "lock": false
+      "pnl": 1.7446757309590077,
+      "lock": true
     }
   ],
   "logs": [
+    {
+      "time": "23:21",
+      "action": "LOCK",
+      "symbol": "OKB",
+      "reason": "Kar goruldu, stop maliyete cekildi (Sifir Risk)",
+      "pnl": ""
+    },
+    {
+      "time": "23:21",
+      "action": "LOCK",
+      "symbol": "AAOI",
+      "reason": "Kar goruldu, stop maliyete cekildi (Sifir Risk)",
+      "pnl": ""
+    },
     {
       "time": "23:10",
       "action": "BUY",
