@@ -1,7 +1,7 @@
 import os, json, ccxt, pandas as pd
 from datetime import datetime
 
-ex = ccxt.okx({'enableRateLimit': True})
+ex = ccxt.okx({'enableRateLimit': True, 'options': {'defaultType': 'swap'}})
 STATE, HTML, LEV, PCT, MAX_P = 'state.json', 'index.html', 5, 0.05, 3
 
 def load():
@@ -13,9 +13,11 @@ def log(st, act, sym, rsn, pnl=""):
     st["logs"].insert(0, {"time": datetime.now().strftime("%H:%M"), "action": act, "symbol": sym, "reason": rsn, "pnl": pnl})
     st["logs"] = st["logs"][:20]
 
-def scan(tickers):
-    pairs = [(s, d['quoteVolume']) for s, d in tickers.items() if s.endswith('/USDT:USDT') and d.get('quoteVolume')]
-    top = [s for s, _ in sorted(pairs, key=lambda x: x[1], reverse=True)[:35]]
+def scan():
+    markets = ex.load_markets()
+    tickers = ex.fetch_tickers()
+    pairs = [(s, float(tickers[s].get('quoteVolume') or 0)) for s, m in markets.items() if m.get('swap') and m.get('quote') == 'USDT' and s in tickers]
+    top = [s for s, _ in sorted(pairs, key=lambda x: x[1], reverse=True)[:30]]
     cands = []
     for sym in top:
         try:
@@ -33,11 +35,11 @@ def scan(tickers):
                 side, score, rsn = 'LONG', 82 + (last['rsi'] - 50) + (5 if spike else 0), f"EMA9>21 | RSI {last['rsi']:.1f}"
             elif last['e9'] < last['e21'] and 30 < last['rsi'] < 50:
                 side, score, rsn = 'SHORT', 82 + (50 - last['rsi']) + (5 if spike else 0), f"EMA9<21 | RSI {last['rsi']:.1f}"
-            if side and score >= 84:
+            if side and score >= 83:
                 cands.append({'symbol': sym.split('/')[0], 'full': sym, 'side': side, 'score': round(score, 1), 'price': price, 'reason': rsn})
         except Exception:
             continue
-    return sorted(cands, key=lambda x: x['score'], reverse=True), len(top)
+    return sorted(cands, key=lambda x: x['score'], reverse=True), len(top), tickers
 
 def build_html(st, cnt):
     tot = st["wins"] + st["losses"]
@@ -51,10 +53,10 @@ def build_html(st, cnt):
 
 def main():
     st = load()
-    tickers = ex.fetch_tickers()
+    cands, cnt, tickers = scan()
     rem = []
     for p in st["positions"]:
-        curr = float(tickers.get(p["full"], {}).get('last', p['curr']))
+        curr = float(tickers.get(p["full"], {}).get('last') or p['curr'])
         p["curr"] = curr
         raw = ((curr - p["entry"]) / p["entry"]) * 100
         p["pnl"] = (-raw if p["side"] == "SHORT" else raw) * LEV
@@ -76,7 +78,6 @@ def main():
         else:
             rem.append(p)
     st["positions"] = rem
-    cands, cnt = scan(tickers)
     opens = [p["symbol"] for p in st["positions"]]
     for c in cands:
         if len(st["positions"]) >= MAX_P or c["symbol"] in opens: continue
