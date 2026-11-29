@@ -5,6 +5,9 @@ on:
     - cron: '*/15 * * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   run-bot:
     runs-on: ubuntu-latest
@@ -21,7 +24,11 @@ jobs:
         run: pip install ccxt pandas
 
       - name: Botu Calistir
-        env:
-          BINANCE_API_KEY: ${{ secrets.BINANCE_API_KEY }}
-          BINANCE_SECRET_KEY: ${{ secrets.BINANCE_SECRET_KEY }}
         run: python bot.py
+
+      - name: Sonuclari Kaydet
+        run: |
+          git config --local user.email "bot@github.com"
+          git config --local user.name "Grok Terminal Bot"
+          git add state.json index.html
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Terminal guncellendi" && git push)
