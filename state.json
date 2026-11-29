@@ -1,7 +1,60 @@
 {
-  "balance": 10000.0,
+  "balance": 8573.75,
   "wins": 0,
   "losses": 0,
-  "positions": [],
-  "logs": []
+  "positions": [
+    {
+      "symbol": "AEHR",
+      "full": "AEHR/USDT:USDT",
+      "side": "LONG",
+      "entry": 44.05,
+      "curr": 44.05,
+      "margin": 500.0,
+      "pnl": 0.0,
+      "lock": false
+    },
+    {
+      "symbol": "AAOI",
+      "full": "AAOI/USDT:USDT",
+      "side": "LONG",
+      "entry": 41.73,
+      "curr": 41.73,
+      "margin": 475.0,
+      "pnl": 0.0,
+      "lock": false
+    },
+    {
+      "symbol": "OKB",
+      "full": "OKB/USDT:USDT",
+      "side": "LONG",
+      "entry": 83.11,
+      "curr": 83.11,
+      "margin": 451.25,
+      "pnl": 0.0,
+      "lock": false
+    }
+  ],
+  "logs": [
+    {
+      "time": "23:10",
+      "action": "BUY",
+      "symbol": "OKB",
+      "reason": "LONG 5x \u2022 Skor: 98.5 (EMA9>21 | RSI 66.5)",
+      "pnl": ""
+    },
+    {
+      "time": "23:10",
+      "action": "BUY",
+      "symbol": "AAOI",
+      "reason": "LONG 5x \u2022 Skor: 98.9 (EMA9>21 | RSI 66.9)",
+      "pnl": ""
+    },
+    {
+      "time": "23:10",
+      "action": "BUY",
+      "symbol": "AEHR",
+      "reason": "LONG 5x \u2022 Skor: 100.5 (EMA9>21 | RSI 68.5)",
+      "pnl": ""
+    }
+  ]
 }
