@@ -1,7 +1,7 @@
 {
-  "balance": 8298.124075812791,
-  "wins": 19,
-  "losses": 12,
+  "balance": 8294.068767630724,
+  "wins": 20,
+  "losses": 13,
   "positions": [
     {
       "symbol": "ACU",
@@ -14,33 +14,13 @@
       "lock": true
     },
     {
-      "symbol": "SOL",
-      "full": "SOL/USDT:USDT",
-      "side": "SHORT",
-      "entry": 71.53,
-      "curr": 71.22,
-      "margin": 361.4817659212494,
-      "pnl": 2.1669229693834913,
-      "lock": true
-    },
-    {
       "symbol": "AAPL",
       "full": "AAPL/USDT:USDT",
       "side": "SHORT",
       "entry": 358.44,
-      "curr": 358.44,
+      "curr": 358.79,
       "margin": 375.1683700363857,
-      "pnl": 0.0,
-      "lock": false
-    },
-    {
-      "symbol": "ADA",
-      "full": "ADA/USDT:USDT",
-      "side": "SHORT",
-      "entry": 0.1433,
-      "curr": 0.1433,
-      "margin": 360.1616352349302,
-      "pnl": 0.0,
+      "pnl": -0.48822676040623636,
       "lock": false
     },
     {
@@ -48,13 +28,61 @@
       "full": "ACN/USDT:USDT",
       "side": "SHORT",
       "entry": 240.99,
-      "curr": 240.99,
+      "curr": 241.06,
       "margin": 345.755169825533,
+      "pnl": -0.14523424208471966,
+      "lock": false
+    },
+    {
+      "symbol": "ALLO",
+      "full": "ALLO/USDT:USDT",
+      "side": "SHORT",
+      "entry": 0.11183,
+      "curr": 0.11183,
+      "margin": 359.98562359508355,
+      "pnl": 0.0,
+      "lock": false
+    },
+    {
+      "symbol": "ZEC",
+      "full": "ZEC/USDT:USDT",
+      "side": "SHORT",
+      "entry": 760.29,
+      "curr": 760.29,
+      "margin": 345.5861986512802,
       "pnl": 0.0,
       "lock": false
     }
   ],
   "logs": [
+    {
+      "time": "10:19:28",
+      "action": "BUY",
+      "symbol": "ZEC",
+      "reason": "SHORT 5x \u2022 Skor:108.1 (15m EMA9<21 | RSI 28.9)",
+      "pnl": ""
+    },
+    {
+      "time": "10:19:28",
+      "action": "BUY",
+      "symbol": "ALLO",
+      "reason": "SHORT 5x \u2022 Skor:108.7 (15m EMA9<21 | RSI 28.3)",
+      "pnl": ""
+    },
+    {
+      "time": "10:19:28",
+      "action": "STOP",
+      "symbol": "ADA",
+      "reason": "Risk algilandi, zarari kesildi",
+      "pnl": "-$16.34"
+    },
+    {
+      "time": "10:19:28",
+      "action": "PROFIT",
+      "symbol": "SOL",
+      "reason": "Sifir risk kilidi ile kapandi",
+      "pnl": "+$-3.79"
+    },
     {
       "time": "09:59:24",
       "action": "BUY",
@@ -236,34 +264,6 @@
       "symbol": "BTC",
       "reason": "LONG 5x \u2022 Skor:101.9 (15m EMA9>21 | RSI 69.9)",
       "pnl": ""
-    },
-    {
-      "time": "05:27:13",
-      "action": "BUY",
-      "symbol": "AAVE",
-      "reason": "LONG 5x \u2022 Skor:102.4 (15m EMA9>21 | RSI 70.4)",
-      "pnl": ""
-    },
-    {
-      "time": "05:27:13",
-      "action": "BUY",
-      "symbol": "ALAB",
-      "reason": "LONG 5x \u2022 Skor:102.6 (15m EMA9>21 | RSI 70.6)",
-      "pnl": ""
-    },
-    {
-      "time": "05:27:13",
-      "action": "STOP",
-      "symbol": "BCH",
-      "reason": "Risk algilandi, zarari kesildi",
-      "pnl": "-$12.30"
-    },
-    {
-      "time": "05:27:13",
-      "action": "SELL",
-      "symbol": "ADI",
-      "reason": "Hedef kar alindi",
-      "pnl": "+$10.75"
     }
   ],
   "history": [
@@ -277,6 +277,7 @@
     10193.19,
     10237.01,
     10168.98,
-    10149.06
+    10149.06,
+    10118.76
   ]
 }
