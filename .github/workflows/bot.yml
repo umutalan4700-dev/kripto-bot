@@ -5,6 +5,10 @@ on:
     - cron: '*/15 * * * *'
   workflow_dispatch:
 
+concurrency:
+  group: quant-bot-loop
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -23,14 +27,22 @@ jobs:
       - name: Kutuphaneleri Yukle
         run: pip install ccxt pandas
 
-      - name: Botu Calistir
-        run: python bot.py
-
-      - name: Sonuclari Kaydet
+      - name: Canli Bot ve Anlik Senkronizasyon
         run: |
           git config --local user.email "bot@github.com"
           git config --local user.name "Grok Terminal Bot"
-          git add state.json index.html
-          git commit -m "Terminal guncellendi" || true
-          git pull --rebase
-          git push
+          python bot.py &
+          BOT_PID=$!
+          while kill -0 $BOT_PID 2>/dev/null; do
+            sleep 45
+            if [ -n "$(git status --porcelain state.json)" ]; then
+              git add state.json
+              git commit -m "Canli piyasa senkronizasyonu" || true
+              git pull --rebase || true
+              git push || true
+            fi
+          done
+          git add state.json
+          git commit -m "Dongu tamamlandi" || true
+          git pull --rebase || true
+          git push || true
