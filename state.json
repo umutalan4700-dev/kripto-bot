@@ -1,16 +1,16 @@
 {
-  "balance": 8262.036048067686,
+  "balance": 8228.35625433945,
   "wins": 20,
-  "losses": 15,
+  "losses": 17,
   "positions": [
     {
       "symbol": "ACU",
       "full": "ACU/USDT:USDT",
       "side": "LONG",
       "entry": 0.10395,
-      "curr": 0.10432,
+      "curr": 0.10398,
       "margin": 392.2328189249668,
-      "pnl": 1.7797017797017571,
+      "pnl": 0.14430014430015511,
       "lock": true
     },
     {
@@ -18,9 +18,9 @@
       "full": "AAPL/USDT:USDT",
       "side": "SHORT",
       "entry": 358.44,
-      "curr": 358.16,
+      "curr": 358.12,
       "margin": 375.1683700363857,
-      "pnl": 0.39058140832492566,
+      "pnl": 0.4463787523713776,
       "lock": false
     },
     {
@@ -28,33 +28,61 @@
       "full": "ACN/USDT:USDT",
       "side": "SHORT",
       "entry": 240.99,
-      "curr": 241.52,
+      "curr": 240.91,
       "margin": 345.755169825533,
-      "pnl": -1.0996306900701296,
+      "pnl": 0.16598199095400745,
       "lock": false
     },
     {
-      "symbol": "ANTHROPIC",
-      "full": "ANTHROPIC/USDT:USDT",
+      "symbol": "2Z",
+      "full": "2Z/USDT:USDT",
       "side": "LONG",
-      "entry": 96.98,
-      "curr": 96.98,
-      "margin": 358.5953145862711,
+      "entry": 0.01642,
+      "curr": 0.01642,
+      "margin": 357.13351798348305,
       "pnl": 0.0,
       "lock": false
     },
     {
-      "symbol": "OKB",
-      "full": "OKB/USDT:USDT",
+      "symbol": "ADI",
+      "full": "ADI/USDT:USDT",
       "side": "LONG",
-      "entry": 85.48,
-      "curr": 85.48,
-      "margin": 344.2515020028203,
+      "entry": 355.05,
+      "curr": 355.05,
+      "margin": 342.84817726414377,
       "pnl": 0.0,
       "lock": false
     }
   ],
   "logs": [
+    {
+      "time": "12:24:56",
+      "action": "BUY",
+      "symbol": "ADI",
+      "reason": "LONG 5x \u2022 Skor:101.7 (15m EMA9>21 | RSI 64.7)",
+      "pnl": ""
+    },
+    {
+      "time": "12:24:56",
+      "action": "BUY",
+      "symbol": "2Z",
+      "reason": "LONG 5x \u2022 Skor:104.1 (15m EMA9>21 | RSI 67.1)",
+      "pnl": ""
+    },
+    {
+      "time": "12:24:56",
+      "action": "STOP",
+      "symbol": "OKB",
+      "reason": "Risk algilandi, zarari kesildi",
+      "pnl": "-$17.32"
+    },
+    {
+      "time": "12:24:56",
+      "action": "STOP",
+      "symbol": "ANTHROPIC",
+      "reason": "Risk algilandi, zarari kesildi",
+      "pnl": "-$19.23"
+    },
     {
       "time": "11:13:18",
       "action": "BUY",
@@ -236,34 +264,6 @@
       "symbol": "AMAT",
       "reason": "LONG 5x \u2022 Skor:103.0 (15m EMA9>21 | RSI 71.0)",
       "pnl": ""
-    },
-    {
-      "time": "06:51:33",
-      "action": "LOCK",
-      "symbol": "SOL",
-      "reason": "Kar goruldu, stop maliyete cekildi",
-      "pnl": ""
-    },
-    {
-      "time": "06:51:33",
-      "action": "STOP",
-      "symbol": "BTC",
-      "reason": "Risk algilandi, zarari kesildi",
-      "pnl": "-$6.08"
-    },
-    {
-      "time": "06:51:33",
-      "action": "LOCK",
-      "symbol": "AAVE",
-      "reason": "Kar goruldu, stop maliyete cekildi",
-      "pnl": ""
-    },
-    {
-      "time": "06:51:33",
-      "action": "SELL",
-      "symbol": "ALAB",
-      "reason": "Hedef kar alindi",
-      "pnl": "+$31.02"
     }
   ],
   "history": [
@@ -279,6 +279,7 @@
     10168.98,
     10149.06,
     10118.76,
-    10082.68
+    10082.68,
+    10044.31
   ]
 }
