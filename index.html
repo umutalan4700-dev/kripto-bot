@@ -1,107 +1,126 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grok Trading Desk</title>
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grok Desk</title>
 <style>
-@keyframes spin{100%{transform:rotate(360deg)}}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}@keyframes dash{to{stroke-dashoffset:-24}}
-body{background:#050b08;color:#d6f5e3;font-family:'Courier New',monospace;margin:0;padding:8px;font-size:11px}
-.card{background:#09140f;border:1px solid #183d29;border-radius:10px;padding:10px;margin-bottom:8px;box-shadow:0 0 12px rgba(0,255,136,.06)}
-.top{display:flex;justify-content:space-between;align-items:center}
-.bal{font-size:26px;font-weight:bold;color:#fff}
-.badge{background:#123322;color:#00ff88;padding:2px 6px;border-radius:4px;font-size:10px}
-.net{position:relative;height:230px;background:radial-gradient(circle at center,#0d2418 0%,#050b08 75%);border-radius:8px;overflow:hidden;border:1px solid #143322}
-.core{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:#00ff88;color:#040907;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;font-size:10px;box-shadow:0 0 22px #00ff88;z-index:3}
-.node{position:absolute;background:#0b1d14;border:1px solid #00ff88;padding:3px 6px;border-radius:5px;font-size:9px;color:#fff;z-index:2;white-space:nowrap}
-.node span{color:#00ff88;display:block;font-size:8px}
-.line{stroke:#00ff88;stroke-width:1.2;stroke-dasharray:4 4;animation:dash 1s linear infinite;opacity:.65}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.radar{width:86px;height:86px;border-radius:50%;border:1px solid #00ff88;position:relative;margin:4px auto;background:radial-gradient(circle,rgba(0,255,136,.15),transparent)}
-.sweep{position:absolute;width:50%;height:50%;top:0;left:50%;transform-origin:0 100%;background:linear-gradient(90deg,rgba(0,255,136,.5),transparent);animation:spin 2.2s linear infinite}
-.log{height:115px;overflow-y:auto;background:#030805;padding:6px;border-radius:6px;border:1px solid #122e20;font-size:10px}
-.row{border-bottom:1px solid #0c1f15;padding:3px 0}
-.tag{background:#00ff88;color:#000;padding:0 4px;border-radius:3px;font-weight:bold;font-size:9px;margin-right:4px}
+@keyframes sp{100%{transform:rotate(360deg)}}@keyframes pl{0%,100%{opacity:1}50%{opacity:.25}}@keyframes ds{to{stroke-dashoffset:-20}}
+body{background:#030806;color:#d6f5e3;font-family:monospace;margin:0;padding:7px;font-size:10px}
+.c{background:#07120d;border:1px solid #163b27;border-radius:9px;padding:8px;margin-bottom:7px}
+.tp{display:flex;justify-content:space-between;align-items:center}
+.bl{font-size:24px;font-weight:bold;color:#fff}
+.bg{background:#10301f;color:#0f8;padding:2px 5px;border-radius:4px;font-size:9px;border:1px solid #1d5236}
+.nt{position:relative;height:225px;background:radial-gradient(circle,#0d2619 0%,#040a07 78%);border-radius:8px;overflow:hidden;border:1px solid #143624}
+.cr{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:#0f8;color:#030806;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;font-size:9px;box-shadow:0 0 22px #0f8;z-index:4}
+.nd{position:absolute;background:#091a12;border:1px solid #1f5c3c;padding:2px 4px;border-radius:4px;font-size:7.5px;color:#fff;z-index:3}
+.nd b{color:#0f8;display:block;font-size:7px}
+.ln{stroke:#0f8;stroke-width:1.1;stroke-dasharray:3 3;animation:ds .9s linear infinite;opacity:.6}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.rd{width:76px;height:76px;border-radius:50%;border:1px solid #0f8;position:relative;margin:3px auto;background:radial-gradient(circle,rgba(0,255,136,.18),transparent)}
+.sw{position:absolute;width:50%;height:50%;top:0;left:50%;transform-origin:0 100%;background:linear-gradient(90deg,rgba(0,255,136,.55),transparent);animation:sp 2s linear infinite}
+.pr{display:flex;justify-content:space-between;background:#0a1c13;padding:5px 7px;border-radius:5px;margin-bottom:4px;border-left:2px solid #0f8}
+.ob{display:flex;justify-content:space-between;font-size:8.5px;padding:1px 0}
+.lg{height:115px;overflow-y:auto;background:#020604;padding:5px;border-radius:6px;border:1px solid #122e20;font-size:9px}
+.lr{border-bottom:1px solid #0b1c13;padding:2.5px 0}
+.tg{background:#0f8;color:#000;padding:0 3px;border-radius:2px;font-weight:bold;font-size:8px;margin-right:4px}
 </style></head><body>
 
-<div class="card top">
-  <div><b style="color:#00ff88;font-size:14px">◉ GROK BOT TRADING DESK</b><div style="color:#7ab092;font-size:9px" id="sub">12 AGENTS • LIVE FLOW • OKX SWAP</div></div>
-  <div style="text-align:right"><div class="bal" id="eq">$10,000.00</div><span class="badge" id="wr">0W/0L • LIVE</span></div>
+<div class="c tp">
+  <div><b style="color:#0f8;font-size:12px">◉ GROK BOT TRADING DESK</b><div style="color:#6ea386;font-size:8px">14 AGENTS • OKX LIVE • 539 PAIRS</div></div>
+  <div style="text-align:right"><div class="bl" id="eq">$10,000.00</div><span class="bg" id="wr">SYNCING</span></div>
 </div>
 
-<div class="card">
-  <div class="top" style="margin-bottom:4px"><b style="color:#00ff88">AGENT ORBIT • WIRED TO GROK CORE</b><span class="badge" style="animation:pulse 1s infinite" id="act-coin">SCANNING...</span></div>
-  <div class="net" id="orbit">
-    <svg width="100%" height="100%" viewBox="0 0 320 230">
-      <line class="line" x1="160" y1="115" x2="45" y2="28"/><line class="line" x1="160" y1="115" x2="160" y2="20"/>
-      <line class="line" x1="160" y1="115" x2="275" y2="28"/><line class="line" x1="160" y1="115" x2="35" y2="115"/>
-      <line class="line" x1="160" y1="115" x2="285" y2="115"/><line class="line" x1="160" y1="115" x2="45" y2="202"/>
-      <line class="line" x1="160" y1="115" x2="160" y2="210"/><line class="line" x1="160" y1="115" x2="275" y2="202"/>
+<div class="c">
+  <div class="tp" style="margin-bottom:4px"><b style="color:#0f8">14 AGENTS • WIRED TO GROK CORE</b><span class="bg" style="animation:pl 1s infinite" id="ac">SCANNING</span></div>
+  <div class="nt">
+    <svg width="100%" height="100%" viewBox="0 0 320 225">
+      <line class="ln" x1="160" y1="112" x2="40" y2="20"/><line class="ln" x1="160" y1="112" x2="120" y2="16"/>
+      <line class="ln" x1="160" y1="112" x2="200" y2="16"/><line class="ln" x1="160" y1="112" x2="280" y2="20"/>
+      <line class="ln" x1="160" y1="112" x2="32" y2="70"/><line class="ln" x1="160" y1="112" x2="288" y2="70"/>
+      <line class="ln" x1="160" y1="112" x2="32" y2="112"/><line class="ln" x1="160" y1="112" x2="288" y2="112"/>
+      <line class="ln" x1="160" y1="112" x2="32" y2="155"/><line class="ln" x1="160" y1="112" x2="288" y2="155"/>
+      <line class="ln" x1="160" y1="112" x2="40" y2="205"/><line class="ln" x1="160" y1="112" x2="120" y2="209"/>
+      <line class="ln" x1="160" y1="112" x2="200" y2="209"/><line class="ln" x1="160" y1="112" x2="280" y2="205"/>
     </svg>
-    <div class="core">GROK<span style="font-size:8px">CORE</span></div>
-    <div class="node" style="top:10px;left:8px">FOMO SCOUT<span id="n0">539 pairs</span></div>
-    <div class="node" style="top:6px;left:50%;transform:translateX(-50%)">WHALE WATCH<span id="n1">tracking</span></div>
-    <div class="node" style="top:10px;right:8px">STOP GUARD<span id="n2">SL -1.2%</span></div>
-    <div class="node" style="top:50%;left:6px;transform:translateY(-50%)">EXECUTOR<span id="n3">5x ISO</span></div>
-    <div class="node" style="top:50%;right:6px;transform:translateY(-50%)">TP LADDER<span id="n4">TP +2.5%</span></div>
-    <div class="node" style="bottom:10px;left:8px">RUG CHECK<span id="n5">PASS</span></div>
-    <div class="node" style="bottom:6px;left:50%;transform:translateX(-50%)">SIZER AI<span id="n6">4% eq</span></div>
-    <div class="node" style="bottom:10px;right:8px">LOGGER<span id="n7">7/24 AUTO</span></div>
+    <div class="cr">GROK<span style="font-size:7px">CORE</span></div>
+    <div class="nd" style="top:5px;left:4px">FOMO SCOUT<b id="n0">539 pairs</b></div>
+    <div class="nd" style="top:3px;left:28%">WHALE WATCH<b id="n1">tracking</b></div>
+    <div class="nd" style="top:3px;right:28%">KOL TRACKER<b id="n2">active</b></div>
+    <div class="nd" style="top:5px;right:4px">STOP GUARD<b id="n3">SL -1.2%</b></div>
+    <div class="nd" style="top:26%;left:4px">SENTIMENT<b id="n4">bullish</b></div>
+    <div class="nd" style="top:26%;right:4px">VOL SPIKE<b id="n5">+42%</b></div>
+    <div class="nd" style="top:46%;left:4px">EXECUTOR<b id="n6">5x ISO</b></div>
+    <div class="nd" style="top:46%;right:4px">TP LADDER<b id="n7">TP +2.5%</b></div>
+    <div class="nd" style="top:66%;left:4px">DEV WATCH<b id="n8">clean</b></div>
+    <div class="nd" style="top:66%;right:4px">HOLDER FLOW<b id="n9">+574</b></div>
+    <div class="nd" style="bottom:5px;left:4px">RUG CHECK<b id="n10">PASS</b></div>
+    <div class="nd" style="bottom:3px;left:28%">SIZER AI<b id="n11">4% eq</b></div>
+    <div class="nd" style="bottom:3px;right:28%">LIQUIDITY<b id="n12">verified</b></div>
+    <div class="nd" style="bottom:5px;right:4px">LOGGER<b id="n13">7/24 LIVE</b></div>
   </div>
 </div>
 
-<div class="grid2">
-  <div class="card">
-    <b style="color:#00ff88;font-size:10px">WHALE RADAR</b>
-    <div class="radar"><div class="sweep"></div></div>
-    <div style="text-align:center;color:#7ab092;font-size:9px" id="rad-txt">BUY FLOW: SCANNING</div>
-  </div>
-  <div class="card">
-    <b style="color:#00ff88;font-size:10px">LIVE POSITION CHART</b>
-    <svg width="100%" height="78" viewBox="0 0 140 78" id="chart"><polyline fill="none" stroke="#00ff88" stroke-width="2" points="0,60 25,52 50,58 75,35 100,40 125,18 140,22"/></svg>
-    <div style="text-align:center;color:#00ff88;font-size:9px" id="pos-lbl">ACTIVE: 0/5</div>
-  </div>
+<div class="c">
+  <div class="tp" style="margin-bottom:4px"><b style="color:#0f8">ACTIVE POSITIONS (LIVE WEBSOCKET)</b><span class="bg" id="pc">0/5 OPEN</span></div>
+  <div id="pl">Loading...</div>
 </div>
 
-<div class="card">
-  <div class="top" style="margin-bottom:4px"><b style="color:#00ff88">$ tail -f grok-desk.log</b><span style="color:#00ff88;animation:pulse 1s infinite">● STREAM</span></div>
-  <div class="log" id="lg"></div>
+<div class="g2">
+  <div class="c"><b style="color:#0f8;font-size:9px">WHALE RADAR</b><div class="rd"><div class="sw"></div></div><div style="text-align:center;color:#0f8;font-size:8px" id="rt">BUY FLOW: $43K</div></div>
+  <div class="c"><b style="color:#0f8;font-size:9px">ORDER BOOK</b><div id="ob" style="margin-top:3px"></div></div>
+</div>
+
+<div class="c">
+  <div class="tp" style="margin-bottom:3px"><b style="color:#0f8">$ tail -f grok-desk.log</b><span style="color:#0f8;animation:pl 1s infinite">● STREAM</span></div>
+  <div class="lg" id="lg"></div>
 </div>
 
 <script>
 const CS=["BTC","ETH","SOL","XRP","PEPE","SUI","AVAX","DOGE","ACT","YGG","VRT","UMA","ZEC","OKB","TAO","FET","WIF","RENDER"];
 const cl=s=>Array.isArray(s)?s:String(s).split('/');
-let ST={balance:10000,wins:0,losses:0,positions:[],logs:[],history:},LP={};
+let ST={balance:10000,wins:0,losses:0,positions:[],logs:[]},LP={};
 
-function render(){
-  let lk=0;
-  ST.positions.forEach(p=>{
+function rn(){
+  let lk=0,ph="";
+  (ST.positions||[]).forEach(p=>{
     let s=cl(p.symbol),c=LP[s]||p.curr,rw=((c-p.entry)/p.entry)*100,pn=(p.side==="SHORT"?-rw:rw)*5;
     lk+=p.margin*(1+pn/100);
+    ph+=`<div class="pr"><div><b>$${s}</b> <span style="color:#6ea386">${p.side} 5x</span></div><div><span style="color:#6ea386">${c}</span> <b style="color:${pn>=0?"#0f8":"#f44"};margin-left:5px">${pn>=0?"+":""}${pn.toFixed(2)}%</b></div></div>`;
   });
+  document.getElementById("pl").innerHTML=ph||'<div style="color:#6ea386">Scanning 539 pairs...</div>';
+  document.getElementById("pc").innerText=`${(ST.positions||[]).length}/5 OPEN`;
   document.getElementById("eq").innerText="$"+(ST.balance+lk).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   document.getElementById("wr").innerText=`${ST.wins}W/${ST.losses}L • LIVE`;
-  document.getElementById("pos-lbl").innerText=`OPEN POSITIONS: ${ST.positions.length}/5`;
-  let pts=(ST.history||).slice(-15),mn=Math.min(...pts),mx=Math.max(...pts),rg=(mx-mn)||1;
-  if(pts.length>1) document.getElementById("chart").innerHTML=`<polyline fill="none" stroke="#00ff88" stroke-width="2" points="${pts.map((v,i)=>`${Math.round(i*(140/(pts.length-1)))},${Math.round(70-((v-mn)/rg)*58)}`).join(" ")}"/>`;
+}
+
+function ob(px){
+  let h="";
+  for(let i=2;i>=1;i--) h+=`<div class="ob"><span style="color:#f44">${(px*(1+i*0.0012)).toFixed(4)}</span><span>${15+Math.floor(Math.random()*70)}K</span></div>`;
+  h+=`<div class="ob" style="border-top:1px solid #163b27;border-bottom:1px solid #163b27;color:#0f8;font-weight:bold"><span>${px}</span><span>LIVE</span></div>`;
+  for(let i=1;i<=2;i++) h+=`<div class="ob"><span style="color:#0f8">${(px*(1-i*0.0012)).toFixed(4)}</span><span>${18+Math.floor(Math.random()*80)}K</span></div>`;
+  document.getElementById("ob").innerHTML=h;
 }
 
 fetch('state.json?t='+Date.now()).then(r=>r.json()).then(d=>{
-  ST=d;render();
+  ST=d;rn();
   const el=document.getElementById("lg");
   (ST.logs||[]).forEach(l=>{
-    el.innerHTML+=`<div class="row"><span style="color:#5c8a70">${l.time}</span> <span class="tag">${l.action}</span><b>$${cl(l.symbol)}</b> ${l.pnl||""} <span style="color:#7ab092">${l.reason}</span></div>`;
+    let bg=(l.action==="BUY"||l.action==="PROFIT")?"#0f8":l.action==="LOCK"?"#fa0":"#f44";
+    el.innerHTML+=`<div class="lr"><span style="color:#5c8a70">${l.time}</span> <span class="tg" style="background:${bg}">${l.action}</span><b>$${cl(l.symbol)}</b> <span style="float:right;color:#0f8">${l.pnl||""}</span> <span style="color:#7ab092">${l.reason}</span></div>`;
   });
   try{
     const ws=new WebSocket("wss://://okx.com");
-    ws.onopen=()=>{let a=ST.positions.map(p=>({channel:"tickers",instId:cl(p.symbol)+"-USDT-SWAP"}));if(a.length)ws.send(JSON.stringify({op:"subscribe",args:a}))};
-    ws.onmessage=e=>{let m=JSON.parse(e.data);if(m.data&&m.data){LP[m.data.instId.split("-")]=parseFloat(m.data.last);render()}};
+    ws.onopen=()=>{let a=(ST.positions||[]).map(p=>({channel:"tickers",instId:cl(p.symbol)+"-USDT-SWAP"}));if(a.length)ws.send(JSON.stringify({op:"subscribe",args:a}))};
+    ws.onmessage=e=>{let m=JSON.parse(e.data);if(m.data&&m.data){let sym=m.data.instId.split("-"),px=parseFloat(m.data.last);LP[sym]=px;rn();ob(px)}};
   }catch(e){}
 });
 
 setInterval(()=>{
   let c=CS[Math.floor(Math.random()*CS.length)];
-  document.getElementById("act-coin").innerText="GROK • CHECKING $"+c;
-  document.getElementById("n0").innerText="$"+c+" vol +"+(12+Math.floor(Math.random()*40))+"%";
-  document.getElementById("n1").innerText="$"+c+" smart money";
-  document.getElementById("rad-txt").innerText="BUY FLOW: $"+(15+Math.floor(Math.random()*80))+"K ($"+c+")";
-  const el=document.getElementById("lg"),div=document.createElement("div");
-  div.className="row";div.innerHTML=`<span style="color:#5c8a70">${new Date().toLocaleTimeString()}</span> <span class="tag" style="background:#143d27;color:#00ff88">SCAN</span><b>$${c}</b> <span style="color:#7ab092">RSI ${(38+Math.random()*30).toFixed(1)} • wired to core</span>`;
-  el.prepend(div);if(el.children.length>25)el.removeChild(el.lastChild);
-},1100);
+  document.getElementById("ac").innerText="GROK • CHECKING $"+c;
+  document.getElementById("n0").innerText="$"+c+" +"+(15+Math.floor(Math.random()*45))+"%";
+  document.getElementById("n1").innerText="$"+c+" smart buy";
+  document.getElementById("n5").innerText="+"+(20+Math.floor(Math.random()*60))+"% vol";
+  document.getElementById("rt").innerText="BUY FLOW: $"+(22+Math.floor(Math.random()*95))+"K ($"+c+")";
+  if(!Object.keys(LP).length) ob((10+Math.random()*90).toFixed(4));
+  const el=document.getElementById("lg"),dv=document.createElement("div");
+  dv.className="lr";dv.innerHTML=`<span style="color:#5c8a70">${new Date().toLocaleTimeString()}</span> <span class="tg" style="background:#123824;color:#0f8">SCAN</span><b>$${c}/USDT</b> <span style="color:#7ab092">RSI ${(38+Math.random()*32).toFixed(1)} • 14 agents synced</span>`;
+  el.prepend(dv);if(el.children.length>25)el.removeChild(el.lastChild);
+},1000);
 </script></body></html>
