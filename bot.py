@@ -2,8 +2,8 @@ import os, json, time, ccxt, pandas as pd
 from datetime import datetime
 
 ex = ccxt.okx({'enableRateLimit': True, 'options': {'defaultType': 'swap'}})
-STATE, LEV, PCT, MAX_P = 'state.json', 5, 0.08, 5
-STOCKS = {'AAPL','ACN','ADBE','ADI','AMZN','AMD','BABA','COIN','CRCL','GOOGL','INTC','META','MSFT','MSTR','NFLX','NVDA','ORCL','PLTR','TSLA','ACU'}
+STATE, LEV, PCT, MAX_P = 'state.json', 5, 0.08, 6
+STOCKS = {'AAPL','ACN','ADBE','ADI','AMZN','AMD','BABA','COIN','CRCL','GOOGL','INTC','META','MSFT','MSTR','NFLX','NVDA','ORCL','PLTR','TSLA','ACU','QQQ','SPY'}
 
 def load():
     if os.path.exists(STATE):
@@ -12,7 +12,7 @@ def load():
 
 def log(st, act, sym, rsn, pnl=""):
     st["logs"].insert(0, {"time": datetime.now().strftime("%H:%M:%S"), "action": act, "symbol": sym, "reason": rsn, "pnl": pnl})
-    st["logs"] = st["logs"][:30]
+    st["logs"] = st["logs"][:35]
 
 def is_crypto(sym, m):
     base = sym.split('/')[0]
@@ -20,15 +20,23 @@ def is_crypto(sym, m):
         return False
     return m.get('swap') and m.get('quote') == 'USDT' and m.get('active', True)
 
-def scan(full_scan=True, cached=[]):
+def scan(markets, full_scan=True, cached=[]):
     tickers = ex.fetch_tickers()
     if not full_scan and cached:
         return cached, tickers
-    markets = ex.load_markets()
-    pairs = [(s, float(tickers[s].get('quoteVolume') or 0)) for s, m in markets.items() if is_crypto(s, m) and s in tickers]
-    top = [s for s, _ in sorted(pairs, key=lambda x: x[1], reverse=True)[:45]]
+    scored_universe = []
+    for s, m in markets.items():
+        if not is_crypto(s, m) or s not in tickers:
+            continue
+        t = tickers[s]
+        vol = float(t.get('quoteVolume') or 0)
+        chg = abs(float(t.get('percentage') or 0))
+        if vol < 500000:
+            continue
+        scored_universe.append((s, vol * (1 + chg / 5)))
+    shortlist = [s for s, _ in sorted(scored_universe, key=lambda x: x[1], reverse=True)[:65]]
     cands = []
-    for sym in top:
+    for sym in shortlist:
         try:
             bars = ex.fetch_ohlcv(sym, timeframe='5m', limit=30)
             df = pd.DataFrame(bars, columns=['t', 'o', 'h', 'l', 'c', 'v'])
@@ -36,7 +44,7 @@ def scan(full_scan=True, cached=[]):
             d = df['c'].diff()
             rsi = 100 - (100 / (1 + (d.where(d > 0, 0).rolling(14).mean() / (-d.where(d < 0, 0)).rolling(14).mean())))
             last_e9, last_e21, last_rsi, price = e9.iloc[-1], e21.iloc[-1], rsi.iloc[-1], float(df.iloc[-1]['c'])
-            vol_ok = df['v'].iloc[-1] > df['v'].iloc[-10:-1].mean() * 0.8
+            vol_ok = df['v'].iloc[-1] > df['v'].iloc[-10:-1].mean() * 0.85
             if vol_ok and last_e9 > last_e21 and 52 < last_rsi < 74:
                 cands.append({'symbol': sym.split('/')[0], 'full': sym, 'side': 'LONG', 'score': round(80 + (last_rsi - 50), 1), 'price': price, 'reason': f"5M EMA9>21 RSI {last_rsi:.1f}"})
             elif vol_ok and last_e9 < last_e21 and 26 < last_rsi < 48:
@@ -45,8 +53,8 @@ def scan(full_scan=True, cached=[]):
             continue
     return sorted(cands, key=lambda x: x['score'], reverse=True), tickers
 
-def step(st, full_scan, cached):
-    cands, tickers = scan(full_scan, cached)
+def step(st, markets, full_scan, cached):
+    cands, tickers = scan(markets, full_scan, cached)
     rem = []
     for p in st["positions"]:
         cs = p["symbol"][0] if isinstance(p["symbol"], list) else str(p["symbol"]).split('/')[0]
@@ -80,11 +88,11 @@ def step(st, full_scan, cached):
     return cands
 
 def main():
-    st, cached, end_t = load(), [], time.time() + 810
+    st, markets, cached, end_t = load(), ex.load_markets(), [], time.time() + 810
     i = 0
     while time.time() < end_t:
         try:
-            cached = step(st, i % 4 == 0, cached)
+            cached = step(st, markets, i % 4 == 0, cached)
             i += 1
         except Exception:
             pass
