@@ -1,20 +1,16 @@
 {
-  "balance": 9712.313292824814,
-  "wins": 22,
+  "balance": 10083.949352684072,
+  "wins": 23,
   "losses": 18,
-  "positions": [
-    {
-      "symbol": "BCH",
-      "full": "BCH/USDT:USDT",
-      "side": "SHORT",
-      "entry": 208.96,
-      "curr": 208.82,
-      "margin": 371.3694757218237,
-      "pnl": 0.3349923430321946,
-      "lock": true
-    }
-  ],
+  "positions": [],
   "logs": [
+    {
+      "time": "14:56:35",
+      "action": "PROFIT",
+      "symbol": "BCH",
+      "reason": "Sifir risk kapandi",
+      "pnl": "+$0.27"
+    },
     {
       "time": "14:54:17",
       "action": "SELL",
