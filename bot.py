@@ -15,7 +15,8 @@ def log(st, act, sym, rsn, pnl=""):
     st["logs"] = st["logs"][:35]
 
 def is_crypto(sym, m):
-    base = sym.split('/')[0]
+    base = sym.split('/')
+    base = base if isinstance(base, str) else base[0]
     if base in STOCKS or str(m.get('info', {}).get('instFamily', '')).endswith('-USD'):
         return False
     return bool(m.get('swap') and m.get('quote') == 'USDT' and m.get('active', True))
