@@ -1,16 +1,16 @@
 {
-  "balance": 8294.068767630724,
+  "balance": 8262.036048067686,
   "wins": 20,
-  "losses": 13,
+  "losses": 15,
   "positions": [
     {
       "symbol": "ACU",
       "full": "ACU/USDT:USDT",
       "side": "LONG",
       "entry": 0.10395,
-      "curr": 0.10439,
+      "curr": 0.10432,
       "margin": 392.2328189249668,
-      "pnl": 2.116402116402097,
+      "pnl": 1.7797017797017571,
       "lock": true
     },
     {
@@ -18,9 +18,9 @@
       "full": "AAPL/USDT:USDT",
       "side": "SHORT",
       "entry": 358.44,
-      "curr": 358.79,
+      "curr": 358.16,
       "margin": 375.1683700363857,
-      "pnl": -0.48822676040623636,
+      "pnl": 0.39058140832492566,
       "lock": false
     },
     {
@@ -28,33 +28,61 @@
       "full": "ACN/USDT:USDT",
       "side": "SHORT",
       "entry": 240.99,
-      "curr": 241.06,
+      "curr": 241.52,
       "margin": 345.755169825533,
-      "pnl": -0.14523424208471966,
+      "pnl": -1.0996306900701296,
       "lock": false
     },
     {
-      "symbol": "ALLO",
-      "full": "ALLO/USDT:USDT",
-      "side": "SHORT",
-      "entry": 0.11183,
-      "curr": 0.11183,
-      "margin": 359.98562359508355,
+      "symbol": "ANTHROPIC",
+      "full": "ANTHROPIC/USDT:USDT",
+      "side": "LONG",
+      "entry": 96.98,
+      "curr": 96.98,
+      "margin": 358.5953145862711,
       "pnl": 0.0,
       "lock": false
     },
     {
-      "symbol": "ZEC",
-      "full": "ZEC/USDT:USDT",
-      "side": "SHORT",
-      "entry": 760.29,
-      "curr": 760.29,
-      "margin": 345.5861986512802,
+      "symbol": "OKB",
+      "full": "OKB/USDT:USDT",
+      "side": "LONG",
+      "entry": 85.48,
+      "curr": 85.48,
+      "margin": 344.2515020028203,
       "pnl": 0.0,
       "lock": false
     }
   ],
   "logs": [
+    {
+      "time": "11:13:18",
+      "action": "BUY",
+      "symbol": "OKB",
+      "reason": "LONG 5x \u2022 Skor:106.0 (15m EMA9>21 | RSI 69.0)",
+      "pnl": ""
+    },
+    {
+      "time": "11:13:18",
+      "action": "BUY",
+      "symbol": "ANTHROPIC",
+      "reason": "LONG 5x \u2022 Skor:106.5 (15m EMA9>21 | RSI 69.5)",
+      "pnl": ""
+    },
+    {
+      "time": "11:13:18",
+      "action": "STOP",
+      "symbol": "ZEC",
+      "reason": "Risk algilandi, zarari kesildi",
+      "pnl": "-$26.23"
+    },
+    {
+      "time": "11:13:18",
+      "action": "STOP",
+      "symbol": "ALLO",
+      "reason": "Risk algilandi, zarari kesildi",
+      "pnl": "-$8.53"
+    },
     {
       "time": "10:19:28",
       "action": "BUY",
@@ -236,34 +264,6 @@
       "symbol": "ALAB",
       "reason": "Hedef kar alindi",
       "pnl": "+$31.02"
-    },
-    {
-      "time": "06:51:33",
-      "action": "LOCK",
-      "symbol": "ALAB",
-      "reason": "Kar goruldu, stop maliyete cekildi",
-      "pnl": ""
-    },
-    {
-      "time": "06:51:33",
-      "action": "LOCK",
-      "symbol": "OKB",
-      "reason": "Kar goruldu, stop maliyete cekildi",
-      "pnl": ""
-    },
-    {
-      "time": "05:27:13",
-      "action": "BUY",
-      "symbol": "SOL",
-      "reason": "LONG 5x \u2022 Skor:101.8 (15m EMA9>21 | RSI 69.8)",
-      "pnl": ""
-    },
-    {
-      "time": "05:27:13",
-      "action": "BUY",
-      "symbol": "BTC",
-      "reason": "LONG 5x \u2022 Skor:101.9 (15m EMA9>21 | RSI 69.9)",
-      "pnl": ""
     }
   ],
   "history": [
@@ -278,6 +278,7 @@
     10237.01,
     10168.98,
     10149.06,
-    10118.76
+    10118.76,
+    10082.68
   ]
 }
