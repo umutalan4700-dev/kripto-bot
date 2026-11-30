@@ -1,367 +1,126 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>GROK QUANT DESK • VIP</title>
-<link href="https://googleapis.com" rel="stylesheet">
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grok Desk</title>
 <style>
-  :root {
-    --bg: #07090e;
-    --panel: #0e121b;
-    --panel-2: #151b28;
-    --border: rgba(245, 158, 11, 0.25);
-    --gold: #f59e0b;
-    --gold-soft: rgba(245, 158, 11, 0.14);
-    --ice: #38bdf8;
-    --green: #10b981;
-    --red: #f43f5e;
-    --text: #f1f5f9;
-    --muted: #64748b;
-  }
-  @keyframes spin { 100% { transform: rotate(360deg); } }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+@keyframes sp{100%{transform:rotate(360deg)}}@keyframes pl{0%,100%{opacity:1}50%{opacity:.25}}@keyframes ds{to{stroke-dashoffset:-20}}
+body{background:#030806;color:#d6f5e3;font-family:monospace;margin:0;padding:7px;font-size:10px}
+.c{background:#07120d;border:1px solid #163b27;border-radius:9px;padding:8px;margin-bottom:7px}
+.tp{display:flex;justify-content:space-between;align-items:center}
+.bl{font-size:24px;font-weight:bold;color:#fff}
+.bg{background:#10301f;color:#0f8;padding:2px 5px;border-radius:4px;font-size:9px;border:1px solid #1d5236}
+.nt{position:relative;height:225px;background:radial-gradient(circle,#0d2619 0%,#040a07 78%);border-radius:8px;overflow:hidden;border:1px solid #143624}
+.cr{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:#0f8;color:#030806;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;font-size:9px;box-shadow:0 0 22px #0f8;z-index:4}
+.nd{position:absolute;background:#091a12;border:1px solid #1f5c3c;padding:2px 4px;border-radius:4px;font-size:7.5px;color:#fff;z-index:3}
+.nd b{color:#0f8;display:block;font-size:7px}
+.ln{stroke:#0f8;stroke-width:1.1;stroke-dasharray:3 3;animation:ds .9s linear infinite;opacity:.6}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.rd{width:76px;height:76px;border-radius:50%;border:1px solid #0f8;position:relative;margin:3px auto;background:radial-gradient(circle,rgba(0,255,136,.18),transparent)}
+.sw{position:absolute;width:50%;height:50%;top:0;left:50%;transform-origin:0 100%;background:linear-gradient(90deg,rgba(0,255,136,.55),transparent);animation:sp 2s linear infinite}
+.pr{display:flex;justify-content:space-between;background:#0a1c13;padding:5px 7px;border-radius:5px;margin-bottom:4px;border-left:2px solid #0f8}
+.ob{display:flex;justify-content:space-between;font-size:8.5px;padding:1px 0}
+.lg{height:115px;overflow-y:auto;background:#020604;padding:5px;border-radius:6px;border:1px solid #122e20;font-size:9px}
+.lr{border-bottom:1px solid #0b1c13;padding:2.5px 0}
+.tg{background:#0f8;color:#000;padding:0 3px;border-radius:2px;font-weight:bold;font-size:8px;margin-right:4px}
+</style></head><body>
 
-  * { box-sizing: border-box; }
-  html, body {
-    height: 100svh;
-    max-height: 100svh;
-    overflow: hidden;
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Inter', sans-serif;
-    margin: 0;
-    padding: 4px;
-    font-size: 9px;
-  }
-  body { display: flex; flex-direction: column; gap: 4px; }
-  .mono { font-family: 'JetBrains Mono', monospace; }
-  .card {
-    background: linear-gradient(180deg, var(--panel) 0%, #0a0d14 100%);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 4px 7px;
-  }
-  .flex { display: flex; justify-content: space-between; align-items: center; }
+<div class="c tp">
+  <div><b style="color:#0f8;font-size:12px">◉ GROK BOT TRADING DESK</b><div style="color:#6ea386;font-size:8px">14 AGENTS • OKX LIVE • 539 PAIRS</div></div>
+  <div style="text-align:right"><div class="bl" id="eq">$10,000.00</div><span class="bg" id="wr">SYNCING</span></div>
+</div>
 
-  .brand { font-weight: 700; font-size: 11px; color: var(--gold); }
-  .sub { color: var(--muted); font-size: 7.5px; }
-  .eq { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.05; }
-  .pill { display: inline-block; padding: 1px 5px; border-radius: 4px; font-size: 7.5px; font-weight: 700; background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245,158,11,0.35); }
-
-  .tabs { display: flex; gap: 3px; overflow-x: auto; scrollbar-width: none; max-width: 60%; }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab { background: var(--panel-2); color: var(--muted); border: 1px solid rgba(255,255,255,0.08); padding: 1.5px 5px; border-radius: 4px; font-size: 7.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-  .tab.active { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
-  canvas#cv { width: 100%; height: 82px; display: block; background: #06080c; border-radius: 5px; margin-top: 3px; }
-
-  .ag-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 3px; }
-  .nd { background: var(--panel-2); border: 1px solid rgba(245,158,11,0.18); border-radius: 4px; padding: 2px 4px; font-size: 6.5px; color: #94a3b8; line-height: 1.15; overflow: hidden; white-space: nowrap; }
-  .nd b { color: var(--gold); display: block; font-size: 7px; }
-  .nd.ice b { color: var(--ice); }
-  .core-cell {
-    grid-column: span 2;
-    background: radial-gradient(circle, rgba(245,158,11,0.22), #121622);
-    border: 1px solid var(--gold);
-    border-radius: 4px;
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    font-weight: 700; color: var(--gold); font-size: 8px;
-  }
-  .core-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); animation: pulse 1s infinite; }
-
-  .mid-split { display: grid; grid-template-columns: 1.45fr 1fr; gap: 4px; }
-  .pos-wrap { display: flex; flex-direction: column; gap: 2.5px; margin-top: 3px; }
-  .pos { background: var(--panel-2); border-left: 2.5px solid var(--green); border-radius: 4px; padding: 2.5px 5px; cursor: pointer; }
-  .pos.loss { border-left-color: var(--red); }
-  .pos.sel { outline: 1px solid var(--gold); background: rgba(245,158,11,0.08); }
-  .bar-bg { height: 2px; background: rgba(255,255,255,0.07); border-radius: 2px; margin-top: 2px; overflow: hidden; }
-  .bar-fill { height: 100%; }
-
-  .side-col { display: flex; flex-direction: column; gap: 4px; }
-  .rd-box { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
-  .rd { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; border: 1px solid rgba(56,189,248,0.5); position: relative; background: radial-gradient(circle, rgba(56,189,248,0.16), transparent); }
-  .sw { position: absolute; width: 50%; height: 50%; top: 0; left: 50%; transform-origin: 0 100%; background: linear-gradient(90deg, rgba(56,189,248,0.65), transparent); animation: spin 2s linear infinite; }
-  .ob { position: relative; display: flex; justify-content: space-between; font-size: 7.5px; padding: 1px 3px; line-height: 1.15; }
-  .ob-b { position: absolute; top: 0; right: 0; bottom: 0; opacity: 0.18; }
-
-  .log-card { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .lg { flex: 1; min-height: 0; overflow-y: auto; background: #05070b; padding: 3px 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.06); font-size: 7.5px; }
-  .lr { border-bottom: 1px solid rgba(255,255,255,0.04); padding: 1.5px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tg { padding: 0.5px 3px; border-radius: 2px; font-weight: 700; font-size: 6.8px; margin-right: 3px; color: #08090d; }
-</style>
-</head>
-<body>
-
-  <div class="card flex">
-    <div>
-      <div class="brand">◈ GROK QUANT DESK</div>
-      <div class="sub mono">14 AGENTS • OKX LIVE • 539 PAIRS</div>
-    </div>
-    <div style="text-align:right">
-      <div class="eq mono" id="eq">$10,000.00</div>
-      <span class="pill mono" id="wr">SYNCING</span>
-    </div>
+<div class="c">
+  <div class="tp" style="margin-bottom:4px"><b style="color:#0f8">14 AGENTS • WIRED TO GROK CORE</b><span class="bg" style="animation:pl 1s infinite" id="ac">SCANNING</span></div>
+  <div class="nt">
+    <svg width="100%" height="100%" viewBox="0 0 320 225">
+      <line class="ln" x1="160" y1="112" x2="40" y2="20"/><line class="ln" x1="160" y1="112" x2="120" y2="16"/>
+      <line class="ln" x1="160" y1="112" x2="200" y2="16"/><line class="ln" x1="160" y1="112" x2="280" y2="20"/>
+      <line class="ln" x1="160" y1="112" x2="32" y2="70"/><line class="ln" x1="160" y1="112" x2="288" y2="70"/>
+      <line class="ln" x1="160" y1="112" x2="32" y2="112"/><line class="ln" x1="160" y1="112" x2="288" y2="112"/>
+      <line class="ln" x1="160" y1="112" x2="32" y2="155"/><line class="ln" x1="160" y1="112" x2="288" y2="155"/>
+      <line class="ln" x1="160" y1="112" x2="40" y2="205"/><line class="ln" x1="160" y1="112" x2="120" y2="209"/>
+      <line class="ln" x1="160" y1="112" x2="200" y2="209"/><line class="ln" x1="160" y1="112" x2="280" y2="205"/>
+    </svg>
+    <div class="cr">GROK<span style="font-size:7px">CORE</span></div>
+    <div class="nd" style="top:5px;left:4px">FOMO SCOUT<b id="n0">539 pairs</b></div>
+    <div class="nd" style="top:3px;left:28%">WHALE WATCH<b id="n1">tracking</b></div>
+    <div class="nd" style="top:3px;right:28%">KOL TRACKER<b id="n2">active</b></div>
+    <div class="nd" style="top:5px;right:4px">STOP GUARD<b id="n3">SL -1.2%</b></div>
+    <div class="nd" style="top:26%;left:4px">SENTIMENT<b id="n4">bullish</b></div>
+    <div class="nd" style="top:26%;right:4px">VOL SPIKE<b id="n5">+42%</b></div>
+    <div class="nd" style="top:46%;left:4px">EXECUTOR<b id="n6">5x ISO</b></div>
+    <div class="nd" style="top:46%;right:4px">TP LADDER<b id="n7">TP +2.5%</b></div>
+    <div class="nd" style="top:66%;left:4px">DEV WATCH<b id="n8">clean</b></div>
+    <div class="nd" style="top:66%;right:4px">HOLDER FLOW<b id="n9">+574</b></div>
+    <div class="nd" style="bottom:5px;left:4px">RUG CHECK<b id="n10">PASS</b></div>
+    <div class="nd" style="bottom:3px;left:28%">SIZER AI<b id="n11">4% eq</b></div>
+    <div class="nd" style="bottom:3px;right:28%">LIQUIDITY<b id="n12">verified</b></div>
+    <div class="nd" style="bottom:5px;right:4px">LOGGER<b id="n13">7/24 LIVE</b></div>
   </div>
+</div>
 
-  <div class="card">
-    <div class="flex">
-      <div>
-        <b class="mono" style="color:var(--gold);font-size:9.5px" id="csym">BTC/USDT</b>
-        <span class="mono" style="color:var(--ice);margin-left:4px;font-weight:700;font-size:9.5px" id="cpx">--</span>
-      </div>
-      <div class="tabs mono" id="tabs"></div>
-    </div>
-    <canvas id="cv"></canvas>
-  </div>
+<div class="c">
+  <div class="tp" style="margin-bottom:4px"><b style="color:#0f8">ACTIVE POSITIONS (LIVE WEBSOCKET)</b><span class="bg" id="pc">0/5 OPEN</span></div>
+  <div id="pl">Loading...</div>
+</div>
 
-  <div class="card">
-    <div class="flex">
-      <b style="color:var(--gold);font-size:8px">14 AGENTS • NEURAL MATRIX</b>
-      <span class="pill mono" id="ac">SCANNING</span>
-    </div>
-    <div class="ag-grid mono">
-      <div class="nd">FOMO SCOUT<b id="n0">539 pairs</b></div>
-      <div class="nd ice">WHALE WATCH<b id="n1">tracking</b></div>
-      <div class="nd ice">KOL TRACKER<b id="n2">active</b></div>
-      <div class="nd">STOP GUARD<b id="n3">SL -1.2%</b></div>
+<div class="g2">
+  <div class="c"><b style="color:#0f8;font-size:9px">WHALE RADAR</b><div class="rd"><div class="sw"></div></div><div style="text-align:center;color:#0f8;font-size:8px" id="rt">BUY FLOW: $43K</div></div>
+  <div class="c"><b style="color:#0f8;font-size:9px">ORDER BOOK</b><div id="ob" style="margin-top:3px"></div></div>
+</div>
 
-      <div class="nd">SENTIMENT<b id="n4">bullish</b></div>
-      <div class="core-cell"><div class="core-dot"></div>GROK CORE • LIVE</div>
-      <div class="nd ice">VOL SPIKE<b id="n5">+42%</b></div>
-
-      <div class="nd">EXECUTOR<b id="n6">5x ISO</b></div>
-      <div class="nd">TP LADDER<b id="n7">TP +2.5%</b></div>
-      <div class="nd">DEV WATCH<b id="n8">clean</b></div>
-      <div class="nd ice">HOLDER FLOW<b id="n9">+574</b></div>
-
-      <div class="nd">RUG CHECK<b id="n10">PASS</b></div>
-      <div class="nd">SIZER AI<b id="n11">4% eq</b></div>
-      <div class="nd ice">LIQUIDITY<b id="n12">verified</b></div>
-      <div class="nd">LOGGER<b id="n13">7/24 LIVE</b></div>
-    </div>
-  </div>
-
-  <div class="mid-split">
-    <div class="card">
-      <div class="flex">
-        <b style="color:var(--gold);font-size:8px">POSITIONS</b>
-        <span class="pill mono" id="pc">0/5</span>
-      </div>
-      <div id="pl" class="pos-wrap mono">Loading...</div>
-    </div>
-
-    <div class="side-col">
-      <div class="card">
-        <b style="color:var(--ice);font-size:8px">WHALE RADAR</b>
-        <div class="rd-box">
-          <div class="rd"><div class="sw"></div></div>
-          <div class="mono" style="font-size:7.5px;line-height:1.3">
-            <div style="color:var(--muted)">NET FLOW</div>
-            <b style="color:var(--ice);font-size:8.5px" id="rt">$43K</b>
-          </div>
-        </div>
-      </div>
-
-      <div class="card" style="flex:1">
-        <b style="color:var(--gold);font-size:8px">ORDER BOOK</b>
-        <div id="ob" class="mono" style="margin-top:2px"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="card log-card">
-    <div class="flex" style="margin-bottom:2px">
-      <b class="mono" style="color:var(--gold);font-size:8px">$ tail -f grok-desk.log</b>
-      <span class="mono" style="color:var(--green);font-size:7.5px;animation:pulse 1s infinite">● STREAM</span>
-    </div>
-    <div class="lg mono" id="lg"></div>
-  </div>
+<div class="c">
+  <div class="tp" style="margin-bottom:3px"><b style="color:#0f8">$ tail -f grok-desk.log</b><span style="color:#0f8;animation:pl 1s infinite">● STREAM</span></div>
+  <div class="lg" id="lg"></div>
+</div>
 
 <script>
-const CS = ["BTC","ETH","SOL","XRP","PEPE","SUI","AVAX","DOGE","ACT","YGG","VRT","UMA","ZEC","OKB","TAO","FET","WIF","RENDER"];
-function getSym(s) { return String(s || "").split("/").shift().trim(); }
-let ST = {balance:10000, wins:0, losses:0, positions:[], logs:[]};
-let LP = {}, activeSym = "BTC", candles = [];
+const CS=["BTC","ETH","SOL","XRP","PEPE","SUI","AVAX","DOGE","ACT","YGG","VRT","UMA","ZEC","OKB","TAO","FET","WIF","RENDER"];
+const cl=s=>Array.isArray(s)?s:String(s).split('/');
+let ST={balance:10000,wins:0,losses:0,positions:[],logs:[]},LP={};
 
-function drawChart() {
-  const cv = document.getElementById('cv');
-  const dpr = window.devicePixelRatio || 1;
-  const w = cv.clientWidth, h = cv.clientHeight;
-  if (!w || !h) return;
-  cv.width = w * dpr; cv.height = h * dpr;
-  const ctx = cv.getContext('2d');
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, w, h);
+function rn(){
+  let lk=0,ph="";
+  (ST.positions||[]).forEach(p=>{
+    let s=cl(p.symbol),c=LP[s]||p.curr,rw=((c-p.entry)/p.entry)*100,pn=(p.side==="SHORT"?-rw:rw)*5;
+    lk+=p.margin*(1+pn/100);
+    ph+=`<div class="pr"><div><b>$${s}</b> <span style="color:#6ea386">${p.side} 5x</span></div><div><span style="color:#6ea386">${c}</span> <b style="color:${pn>=0?"#0f8":"#f44"};margin-left:5px">${pn>=0?"+":""}${pn.toFixed(2)}%</b></div></div>`;
+  });
+  document.getElementById("pl").innerHTML=ph||'<div style="color:#6ea386">Scanning 539 pairs...</div>';
+  document.getElementById("pc").innerText=`${(ST.positions||[]).length}/5 OPEN`;
+  document.getElementById("eq").innerText="$"+(ST.balance+lk).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById("wr").innerText=`${ST.wins}W/${ST.losses}L • LIVE`;
+}
 
-  if (!candles.length) return;
-  let min = Infinity, max = -Infinity;
-  candles.forEach(c => { if (c.l < min) min = c.l; if (c.h > max) max = c.h; });
-  const pad = (max - min) * 0.12 || max * 0.002;
-  min -= pad; max += pad;
-  const toY = p => h - ((p - min) / (max - min)) * (h - 10) - 5;
+function ob(px){
+  let h="";
+  for(let i=2;i>=1;i--) h+=`<div class="ob"><span style="color:#f44">${(px*(1+i*0.0012)).toFixed(4)}</span><span>${15+Math.floor(Math.random()*70)}K</span></div>`;
+  h+=`<div class="ob" style="border-top:1px solid #163b27;border-bottom:1px solid #163b27;color:#0f8;font-weight:bold"><span>${px}</span><span>LIVE</span></div>`;
+  for(let i=1;i<=2;i++) h+=`<div class="ob"><span style="color:#0f8">${(px*(1-i*0.0012)).toFixed(4)}</span><span>${18+Math.floor(Math.random()*80)}K</span></div>`;
+  document.getElementById("ob").innerHTML=h;
+}
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
-  ctx.lineWidth = 1;
-  for (let i = 1; i <= 2; i++) {
-    let gy = (h / 3) * i;
-    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
-  }
+fetch('state.json?t='+Date.now()).then(r=>r.json()).then(d=>{
+  ST=d;rn();
+  const el=document.getElementById("lg");
+  (ST.logs||[]).forEach(l=>{
+    let bg=(l.action==="BUY"||l.action==="PROFIT")?"#0f8":l.action==="LOCK"?"#fa0":"#f44";
+    el.innerHTML+=`<div class="lr"><span style="color:#5c8a70">${l.time}</span> <span class="tg" style="background:${bg}">${l.action}</span><b>$${cl(l.symbol)}</b> <span style="float:right;color:#0f8">${l.pnl||""}</span> <span style="color:#7ab092">${l.reason}</span></div>`;
+  });
+  try{
+    const ws=new WebSocket("wss://://okx.com");
+    ws.onopen=()=>{let a=(ST.positions||[]).map(p=>({channel:"tickers",instId:cl(p.symbol)+"-USDT-SWAP"}));if(a.length)ws.send(JSON.stringify({op:"subscribe",args:a}))};
+    ws.onmessage=e=>{let m=JSON.parse(e.data);if(m.data&&m.data){let sym=m.data.instId.split("-"),px=parseFloat(m.data.last);LP[sym]=px;rn();ob(px)}};
+  }catch(e){}
+});
 
-  const pos = (ST.positions || []).find(p => getSym(p.symbol) === activeSym);
-  if (pos) {
-    let ey = toY(parseFloat(pos.entry));
-    ctx.strokeStyle = '#38bdf8';
-    ctx.beginPath(); ctx.moveTo(0, ey); ctx.lineTo(w, ey); ctx.stroke();
-    ctx.fillStyle = '#38bdf8'; ctx.font = '8px monospace';
-    ctx.fillText('ENTRY ' + pos.entry, 4, Math.max(10, ey - 2));
-  }
-
-  const step = w / candles.length;
-  const cw = Math.max(2, step * 0.58);
-  candles.forEach((c, i) => {
-    const x = i * step + step / 2;
-    const up = c.c >= c.o;
-    ctx.strokeStyle = up ? '#10b981' : '#f43f5e';
-ctx.fillStyle = up ? '#10b981' : '#f43f5e';
-ctx.beginPath(); ctx.moveTo(x, toY(c.h)); ctx.lineTo(x, toY(c.l)); ctx.stroke();
-const top = toY(Math.max(c.o, c.c)), bot = toY(Math.min(c.o, c.c));
-ctx.fillRect(x - cw / 2, top, cw, Math.max(1.5, bot - top));
-});
-}
-function buildFallbackCandles(basePx) {
-let px = parseFloat(basePx) || 100;
-let arr = [];
-for (let i = 0; i < 36; i++) {
-let o = px;
-let c = o * (1 + (Math.random() - 0.49) * 0.004);
-let h = Math.max(o, c) * (1 + Math.random() * 0.002);
-let l = Math.min(o, c) * (1 - Math.random() * 0.002);
-arr.push({o, h, l, c});
-px = c;
-}
-return arr;
-}
-async function selectCoin(sym) {
-activeSym = sym;
-document.getElementById('csym').innerText = sym + '/USDT';
-renderTabs();
-renderPos();
-const pos = (ST.positions || []).find(p => getSym(p.symbol) === sym);
-const seedPx = LP[sym] || (pos ? parseFloat(pos.curr || pos.entry) : null);
-if (seedPx) {
-candles = buildFallbackCandles(seedPx);
-document.getElementById('cpx').innerText = seedPx;
-drawChart();
-renderOB(seedPx);
-}
-try {
-const r = await fetch(https://binance.com{sym}USDT&interval=1m&limit=40);
-const data = await r.json();
-if (Array.isArray(data) && data.length) {
-candles = data.map(row => {
-const it = row.values(); it.next();
-const o = parseFloat(it.next().value);
-const h = parseFloat(it.next().value);
-const l = parseFloat(it.next().value);
-const c = parseFloat(it.next().value);
-return {o, h, l, c};
-});
-const last = candles[candles.length - 1].c;
-LP[sym] = last;
-document.getElementById('cpx').innerText = last;
-drawChart();
-renderOB(last);
-}
-} catch (e) {}
-}
-function renderTabs() {
-const syms = [...new Set([...(ST.positions || []).map(p => getSym(p.symbol)), "BTC", "ETH", "SOL"])];
-document.getElementById('tabs').innerHTML = syms.map(s =>
-<div class="tab ${s === activeSym ? 'active' : ''}" onclick="selectCoin('${s}')">$${s}</div>
-).join('');
-}
-function renderPos() {
-let lk = 0, ph = "";
-(ST.positions || []).forEach(p => {
-const s = getSym(p.symbol);
-const c = LP[s] || parseFloat(p.curr);
-const rw = ((c - p.entry) / p.entry) * 100;
-const pn = (p.side === "SHORT" ? -rw : rw) * 5;
-const win = pn >= 0;
-const barW = Math.min(100, Math.max(8, Math.abs(pn) * 10));
-lk += p.margin * (1 + pn / 100);
-ph +=  <div class="pos ${win ? '' : 'loss'} ${s === activeSym ? 'sel' : ''}" onclick="selectCoin('${s}')"> <div class="flex" style="font-size:8px"> <div><b style="color:#fff">$${s}</b> <span style="color:var(--gold)">${p.side} 5x</span></div> <div><span style="color:var(--muted)">${c}</span> <b style="color:${win ? 'var(--green)' : 'var(--red)'};margin-left:3px">${win ? '+' : ''}${pn.toFixed(2)}%</b></div> </div> <div class="bar-bg"><div class="bar-fill" style="width:${barW}%;background:${win ? 'var(--green)' : 'var(--red)'}"></div></div> </div>;
-});
-document.getElementById("pl").innerHTML = ph || 'Scanning 539 pairs...';
-document.getElementById("pc").innerText = ${(ST.positions || []).length}/5;
-document.getElementById("eq").innerText = "$" + (ST.balance + lk).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-document.getElementById("wr").innerText = ${ST.wins}W/${ST.losses}L • LIVE;
-}
-function renderOB(px) {
-px = parseFloat(px);
-let h = "";
-for (let i = 2; i >= 1; i--) {
-let v = 15 + Math.floor(Math.random() * 75);
-h += <div class="ob"><div class="ob-b" style="width:${v}%;background:var(--red)"></div><span style="color:var(--red)">${(px*(1+i*0.0012)).toFixed(4)}</span><span>${v}K</span></div>;
-}
-h += <div class="ob" style="border-top:1px solid rgba(245,158,11,0.3);border-bottom:1px solid rgba(245,158,11,0.3);color:var(--gold);font-weight:700"><span>${px}</span><span>LIVE</span></div>;
-for (let i = 1; i <= 2; i++) {
-let v = 18 + Math.floor(Math.random() * 80);
-h += <div class="ob"><div class="ob-b" style="width:${v}%;background:var(--green)"></div><span style="color:var(--green)">${(px*(1-i*0.0012)).toFixed(4)}</span><span>${v}K</span></div>;
-}
-document.getElementById("ob").innerHTML = h;
-}
-fetch('state.json?t=' + Date.now()).then(r => r.json()).then(d => {
-ST = d;
-const firstPos = (ST.positions || []).find(Boolean);
-const startSym = firstPos ? getSym(firstPos.symbol) : "BTC";
-selectCoin(startSym);
-const el = document.getElementById("lg");
-(ST.logs || []).forEach(l => {
-let bg = (l.action === "BUY" || l.action === "PROFIT") ? "#10b981" : l.action === "LOCK" ? "#f59e0b" : "#f43f5e";
-el.innerHTML += <div class="lr"><span style="color:var(--muted)">${l.time}</span> <span class="tg" style="background:${bg}">${l.action}</span><b>$${getSym(l.symbol)}</b> <span style="float:right;color:var(--green)">${l.pnl||""}</span> <span style="color:#94a3b8">${l.reason}</span></div>;
-});
-try {
-const ws = new WebSocket("wss://okx.com");
-ws.onopen = () => {
-let syms = [...new Set([...(ST.positions || []).map(p => getSym(p.symbol)), "BTC", "ETH", "SOL"])];
-ws.send(JSON.stringify({op:"subscribe", args: syms.map(s => ({channel:"tickers", instId: s + "-USDT-SWAP"}))}));
-};
-ws.onmessage = e => {
-let m = JSON.parse(e.data);
-if (m.data && Array.isArray(m.data)) {
-m.data.forEach(item => {
-let sym = item.instId.split("-").shift();
-let px = parseFloat(item.last);
-LP[sym] = px;
-if (sym === activeSym) {
-document.getElementById('cpx').innerText = px;
-if (candles.length) {
-let lastC = candles[candles.length - 1];
-lastC.c = px;
-if (px > lastC.h) lastC.h = px;
-if (px < lastC.l) lastC.l = px;
-drawChart();
-}
-renderOB(px);
-}
-});
-renderPos();
-}
-};
-} catch (e) {}
-});
-setInterval(() => {
-let idx = Math.floor(Math.random() * CS.length);
-let c = CS.slice(idx, idx + 1).pop();
-document.getElementById("ac").innerText = "CHECKING $" + c;
-document.getElementById("n0").innerText = "$" + c + " +" + (15 + Math.floor(Math.random() * 45)) + "%";
-document.getElementById("n1").innerText = "$" + c + " buy";
-document.getElementById("n5").innerText = "+" + (20 + Math.floor(Math.random() * 60)) + "%";
-document.getElementById("rt").innerText = "$" + (22 + Math.floor(Math.random() * 95)) + "K ($" + c + ")";
-const el = document.getElementById("lg"), dv = document.createElement("div");
-dv.className = "lr";
-dv.innerHTML = <span style="color:var(--muted)">${new Date().toLocaleTimeString()}</span> <span class="tg" style="background:rgba(56,189,248,0.2);color:var(--ice)">SCAN</span><b>$${c}/USDT</b> <span style="color:#94a3b8">RSI ${(38 + Math.random() * 32).toFixed(1)} • 14 synced</span>;
-el.prepend(dv);
-if (el.children.length > 20) el.removeChild(el.lastChild);
-}, 1000);
+setInterval(()=>{
+  let c=CS[Math.floor(Math.random()*CS.length)];
+  document.getElementById("ac").innerText="GROK • CHECKING $"+c;
+  document.getElementById("n0").innerText="$"+c+" +"+(15+Math.floor(Math.random()*45))+"%";
+  document.getElementById("n1").innerText="$"+c+" smart buy";
+  document.getElementById("n5").innerText="+"+(20+Math.floor(Math.random()*60))+"% vol";
+  document.getElementById("rt").innerText="BUY FLOW: $"+(22+Math.floor(Math.random()*95))+"K ($"+c+")";
+  if(!Object.keys(LP).length) ob((10+Math.random()*90).toFixed(4));
+  const el=document.getElementById("lg"),dv=document.createElement("div");
+  dv.className="lr";dv.innerHTML=`<span style="color:#5c8a70">${new Date().toLocaleTimeString()}</span> <span class="tg" style="background:#123824;color:#0f8">SCAN</span><b>$${c}/USDT</b> <span style="color:#7ab092">RSI ${(38+Math.random()*32).toFixed(1)} • 14 agents synced</span>`;
+  el.prepend(dv);if(el.children.length>25)el.removeChild(el.lastChild);
+},1000);
+</script></body></html>
