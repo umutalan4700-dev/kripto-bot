@@ -1,40 +1,75 @@
 {
-  "balance": 8660.52007713583,
-  "wins": 3,
+  "balance": 8734.159929466561,
+  "wins": 5,
   "losses": 1,
   "positions": [
-    {
-      "symbol": "AAOI",
-      "full": "AAOI/USDT:USDT",
-      "side": "LONG",
-      "entry": 42.14,
-      "curr": 42.3,
-      "margin": 504.17985796807756,
-      "pnl": 1.8984337921214591,
-      "lock": true
-    },
-    {
-      "symbol": "ANTHROPIC",
-      "full": "ANTHROPIC/USDT:USDT",
-      "side": "LONG",
-      "entry": 93.17,
-      "curr": 93.61,
-      "margin": 455.02232181618996,
-      "pnl": 2.3612750885478033,
-      "lock": true
-    },
     {
       "symbol": "AERO",
       "full": "AERO/USDT:USDT",
       "side": "LONG",
       "entry": 0.3798,
-      "curr": 0.3802,
+      "curr": 0.3815,
       "margin": 455.8168461650437,
-      "pnl": 0.526592943654497,
+      "pnl": 2.238020010531831,
+      "lock": true
+    },
+    {
+      "symbol": "ADI",
+      "full": "ADI/USDT:USDT",
+      "side": "LONG",
+      "entry": 356.55,
+      "curr": 356.55,
+      "margin": 483.8869767017486,
+      "pnl": 0.0,
+      "lock": false
+    },
+    {
+      "symbol": "ACT",
+      "full": "ACT/USDT:USDT",
+      "side": "LONG",
+      "entry": 0.00973,
+      "curr": 0.00973,
+      "margin": 459.69262786666116,
+      "pnl": 0.0,
       "lock": false
     }
   ],
   "logs": [
+    {
+      "time": "01:11",
+      "action": "BUY",
+      "symbol": "ACT",
+      "reason": "LONG 5x \u2022 Skor: 105.4 (EMA9>21 | RSI 68.4)",
+      "pnl": ""
+    },
+    {
+      "time": "01:11",
+      "action": "BUY",
+      "symbol": "ADI",
+      "reason": "LONG 5x \u2022 Skor: 106.3 (EMA9>21 | RSI 69.3)",
+      "pnl": ""
+    },
+    {
+      "time": "01:11",
+      "action": "LOCK",
+      "symbol": "AERO",
+      "reason": "Kar goruldu, stop maliyete cekildi (Sifir Risk)",
+      "pnl": ""
+    },
+    {
+      "time": "01:11",
+      "action": "SELL",
+      "symbol": "ANTHROPIC",
+      "reason": "Hedef kar alindi",
+      "pnl": "+$29.30"
+    },
+    {
+      "time": "01:11",
+      "action": "SELL",
+      "symbol": "AAOI",
+      "reason": "Hedef kar alindi",
+      "pnl": "+$28.71"
+    },
     {
       "time": "00:16",
       "action": "LOCK",
@@ -138,13 +173,6 @@
       "action": "BUY",
       "symbol": "AAOI",
       "reason": "LONG 5x \u2022 Skor: 98.9 (EMA9>21 | RSI 66.9)",
-      "pnl": ""
-    },
-    {
-      "time": "23:10",
-      "action": "BUY",
-      "symbol": "AEHR",
-      "reason": "LONG 5x \u2022 Skor: 100.5 (EMA9>21 | RSI 68.5)",
       "pnl": ""
     }
   ]
