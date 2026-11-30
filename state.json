@@ -1,16 +1,16 @@
 {
-  "balance": 8302.667329627418,
+  "balance": 8294.702053271874,
   "wins": 7,
-  "losses": 3,
+  "losses": 4,
   "positions": [
     {
       "symbol": "YGG",
       "full": "YGG/USDT:USDT",
       "side": "LONG",
       "entry": 0.02094,
-      "curr": 0.021,
+      "curr": 0.02097,
       "margin": 385.62295704671214,
-      "pnl": 1.4326647564470156,
+      "pnl": 0.7163323782234665,
       "lock": true
     },
     {
@@ -18,9 +18,9 @@
       "full": "VRT/USDT:USDT",
       "side": "LONG",
       "entry": 181.08,
-      "curr": 181.84,
+      "curr": 181.77,
       "margin": 370.19803876484366,
-      "pnl": 2.098519991164101,
+      "pnl": 1.9052352551358451,
       "lock": true
     },
     {
@@ -28,9 +28,9 @@
       "full": "UMA/USDT:USDT",
       "side": "LONG",
       "entry": 0.2245,
-      "curr": 0.2253,
+      "curr": 0.2248,
       "margin": 355.3901172142499,
-      "pnl": 1.781737193763909,
+      "pnl": 0.6681514476614581,
       "lock": true
     },
     {
@@ -38,23 +38,37 @@
       "full": "AIXBT/USDT:USDT",
       "side": "LONG",
       "entry": 0.01237,
-      "curr": 0.01237,
+      "curr": 0.01236,
       "margin": 360.3588250706345,
-      "pnl": 0.0,
+      "pnl": -0.4042037186742654,
       "lock": false
     },
     {
-      "symbol": "ZEC",
-      "full": "ZEC/USDT:USDT",
+      "symbol": "AGLD",
+      "full": "AGLD/USDT:USDT",
       "side": "LONG",
-      "entry": 769.26,
-      "curr": 769.26,
-      "margin": 345.9444720678091,
+      "entry": 0.1311,
+      "curr": 0.1311,
+      "margin": 345.6125855529948,
       "pnl": 0.0,
       "lock": false
     }
   ],
   "logs": [
+    {
+      "time": "02:36:14",
+      "action": "BUY",
+      "symbol": "AGLD",
+      "reason": "LONG 5x \u2022 Skor:103.7 (15m EMA9>21 | RSI 71.7)",
+      "pnl": ""
+    },
+    {
+      "time": "02:36:14",
+      "action": "STOP",
+      "symbol": "ZEC",
+      "reason": "Risk algilandi, zarari kesildi",
+      "pnl": "-$8.30"
+    },
     {
       "time": "01:55:36",
       "action": "BUY",
@@ -262,25 +276,12 @@
       "symbol": "AAOI",
       "reason": "Hedef kar alindi",
       "pnl": "+$23.33"
-    },
-    {
-      "time": "23:56",
-      "action": "SELL",
-      "symbol": "AEHR",
-      "reason": "Hedef kar alindi",
-      "pnl": "+$31.21"
-    },
-    {
-      "time": "23:56",
-      "action": "LOCK",
-      "symbol": "AEHR",
-      "reason": "Kar goruldu, stop maliyete cekildi (Sifir Risk)",
-      "pnl": ""
     }
   ],
   "history": [
     10000.0,
     10096.72,
-    10139.81
+    10139.81,
+    10122.62
   ]
 }
