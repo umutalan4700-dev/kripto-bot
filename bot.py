@@ -16,9 +16,9 @@ def log(st, act, sym, rsn, pnl=""):
 
 def is_crypto(sym, m):
     base = sym.split('/')[0]
-    if base in STOCKS or m.get('info', {}).get('instFamily', '').endswith('-USD'):
+    if base in STOCKS or str(m.get('info', {}).get('instFamily', '')).endswith('-USD'):
         return False
-    return m.get('swap') and m.get('quote') == 'USDT' and m.get('active', True)
+    return bool(m.get('swap') and m.get('quote') == 'USDT' and m.get('active', True))
 
 def scan(markets, full_scan=True, cached=[]):
     tickers = ex.fetch_tickers()
@@ -45,10 +45,11 @@ def scan(markets, full_scan=True, cached=[]):
             rsi = 100 - (100 / (1 + (d.where(d > 0, 0).rolling(14).mean() / (-d.where(d < 0, 0)).rolling(14).mean())))
             last_e9, last_e21, last_rsi, price = e9.iloc[-1], e21.iloc[-1], rsi.iloc[-1], float(df.iloc[-1]['c'])
             vol_ok = df['v'].iloc[-1] > df['v'].iloc[-10:-1].mean() * 0.85
+            coin = sym.split('/')[0]
             if vol_ok and last_e9 > last_e21 and 52 < last_rsi < 74:
-                cands.append({'symbol': sym.split('/')[0], 'full': sym, 'side': 'LONG', 'score': round(80 + (last_rsi - 50), 1), 'price': price, 'reason': f"5M EMA9>21 RSI {last_rsi:.1f}"})
+                cands.append({'symbol': coin, 'full': sym, 'side': 'LONG', 'score': round(80 + (last_rsi - 50), 1), 'price': price, 'reason': f"5M EMA9>21 RSI {last_rsi:.1f}"})
             elif vol_ok and last_e9 < last_e21 and 26 < last_rsi < 48:
-                cands.append({'symbol': sym.split('/')[0], 'full': sym, 'side': 'SHORT', 'score': round(80 + (50 - last_rsi), 1), 'price': price, 'reason': f"5M EMA9<21 RSI {last_rsi:.1f}"})
+                cands.append({'symbol': coin, 'full': sym, 'side': 'SHORT', 'score': round(80 + (50 - last_rsi), 1), 'price': price, 'reason': f"5M EMA9<21 RSI {last_rsi:.1f}"})
         except Exception:
             continue
     return sorted(cands, key=lambda x: x['score'], reverse=True), tickers
