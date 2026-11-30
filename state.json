@@ -1,60 +1,55 @@
 {
-  "balance": 8214.098611805584,
+  "balance": 9712.313292824814,
   "wins": 22,
   "losses": 18,
   "positions": [
-    {
-      "symbol": "AAPL",
-      "full": "AAPL/USDT:USDT",
-      "side": "SHORT",
-      "entry": 358.44,
-      "curr": 358.24,
-      "margin": 375.1683700363857,
-      "pnl": 0.27898672023210114,
-      "lock": false
-    },
-    {
-      "symbol": "ACN",
-      "full": "ACN/USDT:USDT",
-      "side": "SHORT",
-      "entry": 240.99,
-      "curr": 240.24,
-      "margin": 345.755169825533,
-      "pnl": 1.5560811651935764,
-      "lock": true
-    },
     {
       "symbol": "BCH",
       "full": "BCH/USDT:USDT",
       "side": "SHORT",
       "entry": 208.96,
-      "curr": 208.96,
+      "curr": 208.54,
       "margin": 371.3694757218237,
-      "pnl": 0.0,
-      "lock": false
-    },
-    {
-      "symbol": "ACU",
-      "full": "ACU/USDT:USDT",
-      "side": "SHORT",
-      "entry": 0.10253,
-      "curr": 0.10253,
-      "margin": 356.51469669295074,
-      "pnl": 0.0,
-      "lock": false
-    },
-    {
-      "symbol": "ADBE",
-      "full": "ADBE/USDT:USDT",
-      "side": "SHORT",
-      "entry": 233.23,
-      "curr": 233.23,
-      "margin": 342.2541088252327,
-      "pnl": 0.0,
-      "lock": false
+      "pnl": 1.0049770290965157,
+      "lock": true
     }
   ],
   "logs": [
+    {
+      "time": "14:54:17",
+      "action": "SELL",
+      "symbol": "ADBE",
+      "reason": "Hisse filtrelendi",
+      "pnl": "+21.57$"
+    },
+    {
+      "time": "14:54:17",
+      "action": "SELL",
+      "symbol": "ACU",
+      "reason": "Hisse filtrelendi",
+      "pnl": "+7.30$"
+    },
+    {
+      "time": "14:54:17",
+      "action": "LOCK",
+      "symbol": "BCH",
+      "reason": "Stop maliyete cekildi",
+      "pnl": ""
+    },
+    {
+      "time": "14:54:17",
+      "action": "SELL",
+      "symbol": "ACN",
+      "reason": "Hisse filtrelendi",
+      "pnl": "+47.35$"
+    },
+    {
+      "time": "14:54:17",
+      "action": "SELL",
+      "symbol": "AAPL",
+      "reason": "Hisse filtrelendi",
+      "pnl": "+2.30$"
+    },
     {
       "time": "13:53:17",
       "action": "BUY",
