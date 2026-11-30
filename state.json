@@ -1,26 +1,16 @@
 {
-  "balance": 8645.424114507608,
+  "balance": 8660.52007713583,
   "wins": 3,
-  "losses": 0,
+  "losses": 1,
   "positions": [
     {
       "symbol": "AAOI",
       "full": "AAOI/USDT:USDT",
       "side": "LONG",
       "entry": 42.14,
-      "curr": 42.11,
+      "curr": 42.19,
       "margin": 504.17985796807756,
-      "pnl": -0.3559563360227947,
-      "lock": false
-    },
-    {
-      "symbol": "AEHR",
-      "full": "AEHR/USDT:USDT",
-      "side": "LONG",
-      "entry": 44.58,
-      "curr": 44.56,
-      "margin": 478.97086506967366,
-      "pnl": -0.22431583669802624,
+      "pnl": 0.5932605600379349,
       "lock": false
     },
     {
@@ -28,13 +18,37 @@
       "full": "ANTHROPIC/USDT:USDT",
       "side": "LONG",
       "entry": 93.17,
-      "curr": 93.07,
+      "curr": 93.23,
       "margin": 455.02232181618996,
-      "pnl": -0.5366534292154584,
+      "pnl": 0.3219920575292598,
+      "lock": false
+    },
+    {
+      "symbol": "AERO",
+      "full": "AERO/USDT:USDT",
+      "side": "LONG",
+      "entry": 0.3798,
+      "curr": 0.3798,
+      "margin": 455.8168461650437,
+      "pnl": 0.0,
       "lock": false
     }
   ],
   "logs": [
+    {
+      "time": "00:10",
+      "action": "BUY",
+      "symbol": "AERO",
+      "reason": "LONG 5x \u2022 Skor: 98.3 (EMA9>21 | RSI 66.3)",
+      "pnl": ""
+    },
+    {
+      "time": "00:10",
+      "action": "STOP",
+      "symbol": "AEHR",
+      "reason": "Risk algilandi, zarari buyumeden kapatildi",
+      "pnl": "-$8.06"
+    },
     {
       "time": "23:56",
       "action": "BUY",
