@@ -1,40 +1,126 @@
 {
-  "balance": 8734.159929466561,
-  "wins": 5,
-  "losses": 1,
+  "balance": 8188.188300616317,
+  "wins": 6,
+  "losses": 2,
   "positions": [
-    {
-      "symbol": "AERO",
-      "full": "AERO/USDT:USDT",
-      "side": "LONG",
-      "entry": 0.3798,
-      "curr": 0.3815,
-      "margin": 455.8168461650437,
-      "pnl": 2.238020010531831,
-      "lock": true
-    },
-    {
-      "symbol": "ADI",
-      "full": "ADI/USDT:USDT",
-      "side": "LONG",
-      "entry": 356.55,
-      "curr": 356.55,
-      "margin": 483.8869767017486,
-      "pnl": 0.0,
-      "lock": false
-    },
     {
       "symbol": "ACT",
       "full": "ACT/USDT:USDT",
       "side": "LONG",
       "entry": 0.00973,
-      "curr": 0.00973,
+      "curr": 0.009715,
       "margin": 459.69262786666116,
+      "pnl": -0.7708119218911162,
+      "lock": false
+    },
+    {
+      "symbol": [
+        "YGG",
+        "USDT:USDT"
+      ],
+      "full": "YGG/USDT:USDT",
+      "side": "LONG",
+      "entry": 0.02094,
+      "curr": 0.02094,
+      "margin": 385.62295704671214,
+      "pnl": 0.0,
+      "lock": false
+    },
+    {
+      "symbol": [
+        "VRT",
+        "USDT:USDT"
+      ],
+      "full": "VRT/USDT:USDT",
+      "side": "LONG",
+      "entry": 181.08,
+      "curr": 181.08,
+      "margin": 370.19803876484366,
+      "pnl": 0.0,
+      "lock": false
+    },
+    {
+      "symbol": [
+        "UMA",
+        "USDT:USDT"
+      ],
+      "full": "UMA/USDT:USDT",
+      "side": "LONG",
+      "entry": 0.2245,
+      "curr": 0.2245,
+      "margin": 355.3901172142499,
+      "pnl": 0.0,
+      "lock": false
+    },
+    {
+      "symbol": [
+        "ZEC",
+        "USDT:USDT"
+      ],
+      "full": "ZEC/USDT:USDT",
+      "side": "LONG",
+      "entry": 757.48,
+      "curr": 757.48,
+      "margin": 341.1745125256799,
       "pnl": 0.0,
       "lock": false
     }
   ],
   "logs": [
+    {
+      "time": "01:38",
+      "action": "BUY",
+      "symbol": [
+        "ZEC",
+        "USDT:USDT"
+      ],
+      "reason": "LONG 5x \u2022 Skor: 105.4 (15m EMA9>21 | RSI 68.4)",
+      "pnl": ""
+    },
+    {
+      "time": "01:38",
+      "action": "BUY",
+      "symbol": [
+        "UMA",
+        "USDT:USDT"
+      ],
+      "reason": "LONG 5x \u2022 Skor: 105.6 (15m EMA9>21 | RSI 68.6)",
+      "pnl": ""
+    },
+    {
+      "time": "01:38",
+      "action": "BUY",
+      "symbol": [
+        "VRT",
+        "USDT:USDT"
+      ],
+      "reason": "LONG 5x \u2022 Skor: 107.5 (15m EMA9>21 | RSI 70.5)",
+      "pnl": ""
+    },
+    {
+      "time": "01:38",
+      "action": "BUY",
+      "symbol": [
+        "YGG",
+        "USDT:USDT"
+      ],
+      "reason": "LONG 5x \u2022 Skor: 107.5 (15m EMA9>21 | RSI 70.5)",
+      "pnl": ""
+    },
+    {
+      "time": "01:38",
+      "action": "STOP",
+      "symbol": "ADI",
+      "reason": "Risk algilandi, zarari buyumeden kapatildi",
+      "pnl": "-$27.89"
+    },
+    {
+      "time": "01:38",
+      "action": "PROFIT",
+      "symbol": "AERO",
+      "reason": "Sifir risk kilidi ile karda kapatildi",
+      "pnl": "+$-5.40"
+    },
     {
       "time": "01:11",
       "action": "BUY",
@@ -167,13 +253,10 @@
       "symbol": "OKB",
       "reason": "LONG 5x \u2022 Skor: 98.5 (EMA9>21 | RSI 66.5)",
       "pnl": ""
-    },
-    {
-      "time": "23:10",
-      "action": "BUY",
-      "symbol": "AAOI",
-      "reason": "LONG 5x \u2022 Skor: 98.9 (EMA9>21 | RSI 66.9)",
-      "pnl": ""
     }
+  ],
+  "history": [
+    10000.0,
+    10096.72
   ]
 }
