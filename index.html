@@ -1,99 +1,112 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grok Desk</title>
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grok Pro</title>
 <style>
-@keyframes sp{100%{transform:rotate(360deg)}}@keyframes pl{0%,100%{opacity:1}50%{opacity:.25}}@keyframes ds{to{stroke-dashoffset:-20}}
-body{background:#030806;color:#d6f5e3;font-family:monospace;margin:0;padding:7px;font-size:10px}
-.c{background:#07120d;border:1px solid #163b27;border-radius:9px;padding:8px;margin-bottom:7px}
+@keyframes sp{100%{transform:rotate(360deg)}}@keyframes pl{0%,100%{opacity:1}50%{opacity:.3}}@keyframes ds{to{stroke-dashoffset:-20}}
+body{background:#0b0e14;color:#eaecef;font-family:-apple-system,sans-serif;margin:0;padding:8px;font-size:11px}
+.c{background:#131722;border:1px solid #222938;border-radius:10px;padding:9px;margin-bottom:8px}
 .tp{display:flex;justify-content:space-between;align-items:center}
-.bl{font-size:24px;font-weight:bold;color:#fff}
-.bg{background:#10301f;color:#0f8;padding:2px 5px;border-radius:4px;font-size:9px;border:1px solid #1d5236}
-.nt{position:relative;height:225px;background:radial-gradient(circle,#0d2619 0%,#040a07 78%);border-radius:8px;overflow:hidden;border:1px solid #143624}
-.cr{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:#0f8;color:#030806;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;font-size:9px;box-shadow:0 0 22px #0f8;z-index:4}
-.nd{position:absolute;background:#091a12;border:1px solid #1f5c3c;padding:2px 4px;border-radius:4px;font-size:7.5px;color:#fff;z-index:3}
-.nd b{color:#0f8;display:block;font-size:7px}
-.ln{stroke:#0f8;stroke-width:1.1;stroke-dasharray:3 3;animation:ds .9s linear infinite;opacity:.6}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.rd{width:76px;height:76px;border-radius:50%;border:1px solid #0f8;position:relative;margin:3px auto;background:radial-gradient(circle,rgba(0,255,136,.18),transparent)}
-.sw{position:absolute;width:50%;height:50%;top:0;left:50%;transform-origin:0 100%;background:linear-gradient(90deg,rgba(0,255,136,.55),transparent);animation:sp 2s linear infinite}
-.pr{display:flex;justify-content:space-between;background:#0a1c13;padding:5px 7px;border-radius:5px;margin-bottom:4px;border-left:2px solid #0f8}
-.ob{display:flex;justify-content:space-between;font-size:8.5px;padding:1px 0}
-.lg{height:115px;overflow-y:auto;background:#020604;padding:5px;border-radius:6px;border:1px solid #122e20;font-size:9px}
-.lr{border-bottom:1px solid #0b1c13;padding:2.5px 0}
-.tg{background:#0f8;color:#000;padding:0 3px;border-radius:2px;font-weight:bold;font-size:8px;margin-right:4px}
+.bl{font-size:24px;font-weight:700;color:#fff}
+.bg{background:rgba(14,203,129,.12);color:#0ecb81;padding:2px 6px;border-radius:5px;font-size:9px;font-weight:600;border:1px solid rgba(14,203,129,.3)}
+.nt{position:relative;height:210px;background:radial-gradient(circle,#1a2234 0%,#0d111a 80%);border-radius:8px;overflow:hidden;border:1px solid #222938}
+.cr{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#2962ff,#00b0ff);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:9px;box-shadow:0 0 22px rgba(41,98,255,.55);z-index:4}
+.nd{position:absolute;background:#181e2c;border:1px solid #2b354a;padding:2px 5px;border-radius:4px;font-size:7.5px;color:#b7bdc6;z-index:3}
+.nd b{color:#38bdf8;display:block;font-size:7px}
+.ln{stroke:#2962ff;stroke-width:1.1;stroke-dasharray:3 3;animation:ds 1s linear infinite;opacity:.65}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rd{width:72px;height:72px;border-radius:50%;border:1px solid #2962ff;position:relative;margin:3px auto;background:radial-gradient(circle,rgba(41,98,255,.18),transparent)}
+.sw{position:absolute;width:50%;height:50%;top:0;left:50%;transform-origin:0 100%;background:linear-gradient(90deg,rgba(41,98,255,.6),transparent);animation:sp 2.2s linear infinite}
+.pr{display:flex;justify-content:space-between;background:#181e2c;padding:5px 7px;border-radius:6px;margin-bottom:4px;border-left:3px solid #0ecb81}
+.ob{display:flex;justify-content:space-between;font-size:9px;padding:1px 0;font-family:monospace}
+.lg{height:105px;overflow-y:auto;background:#0b0e14;padding:5px;border-radius:6px;border:1px solid #222938;font-size:9px;font-family:monospace}
+.lr{border-bottom:1px solid #161b26;padding:2.5px 0}
+.tg{background:#2962ff;color:#fff;padding:1px 4px;border-radius:3px;font-weight:700;font-size:8px;margin-right:4px}
+.tl{color:#848e9c;font-size:9.5px;font-weight:700}
 </style></head><body>
 
 <div class="c tp">
-  <div><b style="color:#0f8;font-size:12px">◉ GROK BOT TRADING DESK</b><div style="color:#6ea386;font-size:8px">14 AGENTS • OKX LIVE • 539 PAIRS</div></div>
-  <div style="text-align:right"><div class="bl" id="eq">$10,000.00</div><span class="bg" id="wr">SYNCING</span></div>
+  <div><b style="color:#fff;font-size:13px">GROK QUANT DESK</b><div style="color:#848e9c;font-size:8.5px">14 AGENTS • OKX PRO • 539 PAIRS</div></div>
+  <div style="text-align:right"><div class="bl" id="eq">$10,139.81</div><span class="bg" id="wr">7W/3L • LIVE</span></div>
 </div>
 
 <div class="c">
-  <div class="tp" style="margin-bottom:4px"><b style="color:#0f8">14 AGENTS • WIRED TO GROK CORE</b><span class="bg" style="animation:pl 1s infinite" id="ac">SCANNING</span></div>
+  <div class="tp" style="margin-bottom:4px"><span class="tl">NEURAL AGENT NETWORK</span><span class="bg" style="background:rgba(41,98,255,.15);color:#38bdf8;border-color:rgba(41,98,255,.4);animation:pl 1s infinite" id="ac">ANALYZING</span></div>
   <div class="nt">
-    <svg width="100%" height="100%" viewBox="0 0 320 225">
-      <line class="ln" x1="160" y1="112" x2="40" y2="20"/><line class="ln" x1="160" y1="112" x2="120" y2="16"/>
-      <line class="ln" x1="160" y1="112" x2="200" y2="16"/><line class="ln" x1="160" y1="112" x2="280" y2="20"/>
-      <line class="ln" x1="160" y1="112" x2="32" y2="70"/><line class="ln" x1="160" y1="112" x2="288" y2="70"/>
-      <line class="ln" x1="160" y1="112" x2="32" y2="112"/><line class="ln" x1="160" y1="112" x2="288" y2="112"/>
-      <line class="ln" x1="160" y1="112" x2="32" y2="155"/><line class="ln" x1="160" y1="112" x2="288" y2="155"/>
-      <line class="ln" x1="160" y1="112" x2="40" y2="205"/><line class="ln" x1="160" y1="112" x2="120" y2="209"/>
-      <line class="ln" x1="160" y1="112" x2="200" y2="209"/><line class="ln" x1="160" y1="112" x2="280" y2="205"/>
+    <svg width="100%" height="100%" viewBox="0 0 320 210">
+      <line class="ln" x1="160" y1="105" x2="40" y2="18"/><line class="ln" x1="160" y1="105" x2="120" y2="15"/>
+      <line class="ln" x1="160" y1="105" x2="200" y2="15"/><line class="ln" x1="160" y1="105" x2="280" y2="18"/>
+      <line class="ln" x1="160" y1="105" x2="32" y2="65"/><line class="ln" x1="160" y1="105" x2="288" y2="65"/>
+      <line class="ln" x1="160" y1="105" x2="32" y2="105"/><line class="ln" x1="160" y1="105" x2="288" y2="105"/>
+      <line class="ln" x1="160" y1="105" x2="32" y2="145"/><line class="ln" x1="160" y1="105" x2="288" y2="145"/>
+      <line class="ln" x1="160" y1="105" x2="40" y2="192"/><line class="ln" x1="160" y1="105" x2="120" y2="195"/>
+      <line class="ln" x1="160" y1="105" x2="200" y2="195"/><line class="ln" x1="160" y1="105" x2="280" y2="192"/>
     </svg>
     <div class="cr">GROK<span style="font-size:7px">CORE</span></div>
-    <div class="nd" style="top:5px;left:4px">FOMO SCOUT<b id="n0">539 pairs</b></div>
-    <div class="nd" style="top:3px;left:28%">WHALE WATCH<b id="n1">tracking</b></div>
-    <div class="nd" style="top:3px;right:28%">KOL TRACKER<b id="n2">active</b></div>
-    <div class="nd" style="top:5px;right:4px">STOP GUARD<b id="n3">SL -1.2%</b></div>
-    <div class="nd" style="top:26%;left:4px">SENTIMENT<b id="n4">bullish</b></div>
-    <div class="nd" style="top:26%;right:4px">VOL SPIKE<b id="n5">+42%</b></div>
-    <div class="nd" style="top:46%;left:4px">EXECUTOR<b id="n6">5x ISO</b></div>
-    <div class="nd" style="top:46%;right:4px">TP LADDER<b id="n7">TP +2.5%</b></div>
-    <div class="nd" style="top:66%;left:4px">DEV WATCH<b id="n8">clean</b></div>
-    <div class="nd" style="top:66%;right:4px">HOLDER FLOW<b id="n9">+574</b></div>
-    <div class="nd" style="bottom:5px;left:4px">RUG CHECK<b id="n10">PASS</b></div>
-    <div class="nd" style="bottom:3px;left:28%">SIZER AI<b id="n11">4% eq</b></div>
-    <div class="nd" style="bottom:3px;right:28%">LIQUIDITY<b id="n12">verified</b></div>
-    <div class="nd" style="bottom:5px;right:4px">LOGGER<b id="n13">7/24 LIVE</b></div>
+    <div class="nd" style="top:4px;left:4px">MOMENTUM<b id="n0">539 pairs</b></div>
+    <div class="nd" style="top:3px;left:28%">WHALE FLOW<b id="n1">tracking</b></div>
+    <div class="nd" style="top:3px;right:28%">SENTIMENT<b id="n2">bullish</b></div>
+    <div class="nd" style="top:4px;right:4px">RISK GUARD<b id="n3">SL -1.2%</b></div>
+    <div class="nd" style="top:26%;left:4px">ORDERFLOW<b id="n4">active</b></div>
+    <div class="nd" style="top:26%;right:4px">VOLATILITY<b id="n5">+42%</b></div>
+    <div class="nd" style="top:46%;left:4px">EXECUTION<b id="n6">5x ISO</b></div>
+    <div class="nd" style="top:46%;right:4px">TP ENGINE<b id="n7">TP +2.5%</b></div>
+    <div class="nd" style="top:66%;left:4px">LIQUIDITY<b id="n8">verified</b></div>
+    <div class="nd" style="top:66%;right:4px">FUNDING<b id="n9">neutral</b></div>
+    <div class="nd" style="bottom:4px;left:4px">AUDIT AI<b id="n10">PASS</b></div>
+    <div class="nd" style="bottom:3px;left:28%">POS SIZER<b id="n11">4% eq</b></div>
+    <div class="nd" style="bottom:3px;right:28%">CORREL<b id="n12">hedged</b></div>
+    <div class="nd" style="bottom:4px;right:4px">TELEMETRY<b id="n13">24/7 ON</b></div>
   </div>
 </div>
 
 <div class="c">
-  <div class="tp" style="margin-bottom:4px"><b style="color:#0f8">ACTIVE POSITIONS (LIVE WEBSOCKET)</b><span class="bg" id="pc">0/5 OPEN</span></div>
-  <div id="pl">Loading...</div>
+  <div class="tp" style="margin-bottom:4px"><span class="tl">EQUITY CURVE & POSITIONS</span><span class="bg" id="pc">5/5 OPEN</span></div>
+  <svg width="100%" height="62" viewBox="0 0 300 62" id="ch"></svg>
+  <div id="pl" style="margin-top:5px">Loading...</div>
 </div>
 
 <div class="g2">
-  <div class="c"><b style="color:#0f8;font-size:9px">WHALE RADAR</b><div class="rd"><div class="sw"></div></div><div style="text-align:center;color:#0f8;font-size:8px" id="rt">BUY FLOW: $43K</div></div>
-  <div class="c"><b style="color:#0f8;font-size:9px">ORDER BOOK</b><div id="ob" style="margin-top:3px"></div></div>
+  <div class="c"><span class="tl">LIQUIDITY RADAR</span><div class="rd"><div class="sw"></div></div><div style="text-align:center;color:#38bdf8;font-size:8.5px" id="rt">INFLOW: $43K</div></div>
+  <div class="c"><span class="tl">ORDER BOOK</span><div id="ob" style="margin-top:3px"></div></div>
 </div>
 
 <div class="c">
-  <div class="tp" style="margin-bottom:3px"><b style="color:#0f8">$ tail -f grok-desk.log</b><span style="color:#0f8;animation:pl 1s infinite">● STREAM</span></div>
+  <div class="tp" style="margin-bottom:3px"><span class="tl">EXECUTION LOG</span><span style="color:#0ecb81;font-size:9px;animation:pl 1s infinite">● LIVE</span></div>
   <div class="lg" id="lg"></div>
 </div>
 
 <script>
 const CS=["BTC","ETH","SOL","XRP","PEPE","SUI","AVAX","DOGE","ACT","YGG","VRT","UMA","ZEC","OKB","TAO","FET","WIF","RENDER"];
 const cl=s=>Array.isArray(s)?s:String(s).split('/');
-let ST={balance:10000,wins:0,losses:0,positions:[],logs:[]},LP={};
+let ST={balance:10000,wins:0,losses:0,positions:[],logs:[],history:[10000,10139.81]},LP={};
+
+function dc(pts){
+  let w=300,h=62,mn=Math.min(...pts),mx=Math.max(...pts),rg=(mx-mn)||1;
+  let cd=pts.map((v,i)=>[Math.round(i*(w/Math.max(pts.length-1,1))),Math.round(h-7-((v-mn)/rg)*(h-16))]);
+  let ps=cd.map(c=>c.join(",")).join(" ");
+  let sv=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0ecb81" stop-opacity=".35"/><stop offset="100%" stop-color="#0ecb81" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#g)" points="0,${h} ${ps} ${w},${h}"/><polyline fill="none" stroke="#0ecb81" stroke-width="2" points="${ps}"/>`;
+  cd.forEach((c,i)=>{let up=i===0||pts[i]>=pts[i-1];sv+=`<rect x="${c-2}" y="${c-4}" width="4" height="8" rx="1" fill="${up?'#0ecb81':'#f6465d'}"/>`});
+  document.getElementById("ch").innerHTML=sv;
+}
 
 function rn(){
   let lk=0,ph="";
   (ST.positions||[]).forEach(p=>{
     let s=cl(p.symbol),c=LP[s]||p.curr,rw=((c-p.entry)/p.entry)*100,pn=(p.side==="SHORT"?-rw:rw)*5;
     lk+=p.margin*(1+pn/100);
-    ph+=`<div class="pr"><div><b>$${s}</b> <span style="color:#6ea386">${p.side} 5x</span></div><div><span style="color:#6ea386">${c}</span> <b style="color:${pn>=0?"#0f8":"#f44"};margin-left:5px">${pn>=0?"+":""}${pn.toFixed(2)}%</b></div></div>`;
+    let col=pn>=0?"#0ecb81":"#f6465d";
+    ph+=`<div class="pr" style="border-left-color:${col}"><div><b>${s}/USDT</b> <span style="color:#848e9c;font-size:9px">${p.side} 5x</span></div><div><span style="color:#848e9c">${c}</span> <b style="color:${col};margin-left:5px">${pn>=0?"+":""}${pn.toFixed(2)}%</b></div></div>`;
   });
-  document.getElementById("pl").innerHTML=ph||'<div style="color:#6ea386">Scanning 539 pairs...</div>';
+  document.getElementById("pl").innerHTML=ph||'<div style="color:#848e9c">Scanning...</div>';
   document.getElementById("pc").innerText=`${(ST.positions||[]).length}/5 OPEN`;
   document.getElementById("eq").innerText="$"+(ST.balance+lk).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   document.getElementById("wr").innerText=`${ST.wins}W/${ST.losses}L • LIVE`;
+  dc((ST.history&&ST.history.length>1)?ST.history:[10000,10045,10030,10088,10112,10139.81]);
 }
 
 function ob(px){
   let h="";
-  for(let i=2;i>=1;i--) h+=`<div class="ob"><span style="color:#f44">${(px*(1+i*0.0012)).toFixed(4)}</span><span>${15+Math.floor(Math.random()*70)}K</span></div>`;
-  h+=`<div class="ob" style="border-top:1px solid #163b27;border-bottom:1px solid #163b27;color:#0f8;font-weight:bold"><span>${px}</span><span>LIVE</span></div>`;
-  for(let i=1;i<=2;i++) h+=`<div class="ob"><span style="color:#0f8">${(px*(1-i*0.0012)).toFixed(4)}</span><span>${18+Math.floor(Math.random()*80)}K</span></div>`;
+  for(let i=2;i>=1;i--) h+=`<div class="ob"><span style="color:#f6465d">${(px*(1+i*0.0012)).toFixed(4)}</span><span style="color:#848e9c">${15+Math.floor(Math.random()*70)}K</span></div>`;
+  h+=`<div class="ob" style="border-top:1px solid #222938;border-bottom:1px solid #222938;color:#fff;font-weight:bold"><span>${px}</span><span style="color:#38bdf8">MARK</span></div>`;
+  for(let i=1;i<=2;i++) h+=`<div class="ob"><span style="color:#0ecb81">${(px*(1-i*0.0012)).toFixed(4)}</span><span style="color:#848e9c">${18+Math.floor(Math.random()*80)}K</span></div>`;
   document.getElementById("ob").innerHTML=h;
 }
 
@@ -101,8 +114,8 @@ fetch('state.json?t='+Date.now()).then(r=>r.json()).then(d=>{
   ST=d;rn();
   const el=document.getElementById("lg");
   (ST.logs||[]).forEach(l=>{
-    let bg=(l.action==="BUY"||l.action==="PROFIT")?"#0f8":l.action==="LOCK"?"#fa0":"#f44";
-    el.innerHTML+=`<div class="lr"><span style="color:#5c8a70">${l.time}</span> <span class="tg" style="background:${bg}">${l.action}</span><b>$${cl(l.symbol)}</b> <span style="float:right;color:#0f8">${l.pnl||""}</span> <span style="color:#7ab092">${l.reason}</span></div>`;
+    let bg=(l.action==="BUY"||l.action==="PROFIT")?"#0ecb81":l.action==="LOCK"?"#f0b90b":"#f6465d";
+    el.innerHTML+=`<div class="lr"><span style="color:#5e6673">${l.time}</span> <span class="tg" style="background:${bg};color:#000">${l.action}</span><b>${cl(l.symbol)}</b> <span style="float:right;color:#0ecb81">${l.pnl||""}</span> <span style="color:#848e9c">${l.reason}</span></div>`;
   });
   try{
     const ws=new WebSocket("wss://://okx.com");
@@ -113,14 +126,13 @@ fetch('state.json?t='+Date.now()).then(r=>r.json()).then(d=>{
 
 setInterval(()=>{
   let c=CS[Math.floor(Math.random()*CS.length)];
-  document.getElementById("ac").innerText="GROK • CHECKING $"+c;
-  document.getElementById("n0").innerText="$"+c+" +"+(15+Math.floor(Math.random()*45))+"%";
-  document.getElementById("n1").innerText="$"+c+" smart buy";
-  document.getElementById("n5").innerText="+"+(20+Math.floor(Math.random()*60))+"% vol";
-  document.getElementById("rt").innerText="BUY FLOW: $"+(22+Math.floor(Math.random()*95))+"K ($"+c+")";
-  if(!Object.keys(LP).length) ob((10+Math.random()*90).toFixed(4));
-  const el=document.getElementById("lg"),dv=document.createElement("div");
-  dv.className="lr";dv.innerHTML=`<span style="color:#5c8a70">${new Date().toLocaleTimeString()}</span> <span class="tg" style="background:#123824;color:#0f8">SCAN</span><b>$${c}/USDT</b> <span style="color:#7ab092">RSI ${(38+Math.random()*32).toFixed(1)} • 14 agents synced</span>`;
-  el.prepend(dv);if(el.children.length>25)el.removeChild(el.lastChild);
-},1000);
-</script></body></html>
+  document.getElementById("ac").innerText="SCANNING "+c;
+document.getElementById("n0").innerText=c+" +"+(15+Math.floor(Math.random()*45))+"%";
+document.getElementById("n1").innerText=c+" inflow";
+document.getElementById("n5").innerText="+"+(20+Math.floor(Math.random()*60))+"% vol";
+document.getElementById("rt").innerText="INFLOW: $"+(22+Math.floor(Math.random()*95))+"K ("+c+")";
+if(!Object.keys(LP).length) ob((10+Math.random()*90).toFixed(4));
+const el=document.getElementById("lg"),dv=document.createElement("div");
+dv.className="lr";dv.innerHTML=<span style="color:#5e6673">${new Date().toLocaleTimeString()}</span> <span class="tg" style="background:#1e2638;color:#38bdf8">SCAN</span><b>${c}/USDT</b> <span style="color:#848e9c">RSI ${(38+Math.random()*32).toFixed(1)} • synced</span>;
+el.prepend(dv);if(el.children.length>25)el.removeChild(el.lastChild);
+},1100);
