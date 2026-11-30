@@ -27,19 +27,16 @@ setInterval(()=>{
 },1100);
 </script>
 <script>
-const nt=document.getElementById("nt");
-nt.innerHTML+=`<div id="wv" style="position:absolute;top:50%;left:50%;width:48px;height:48px;border:2px solid #f59e0b;border-radius:50%;transform:translate(-50%,-50%);opacity:.8;transition:all 1.2s ease-out;pointer-events:none"></div>`;
-const pks=new Array(0,1,2,3,4).map(()=>{let d=document.createElement("div");d.style.cssText="position:absolute;width:6px;height:6px;border-radius:50%;background:#10b981;box-shadow:0 0 12px #10b981,0 0 4px #fff;top:50%;left:50%;transition:all .5s ease;z-index:6";nt.appendChild(d);return d});
+const nt=document.getElementById("nt"),wv=document.createElement("div");
+wv.style.cssText="position:absolute;top:50%;left:50%;width:48px;height:48px;border:2px solid #f59e0b;border-radius:50%;transform:translate(-50%,-50%);opacity:.8;transition:all 1.1s ease-out;pointer-events:none";
+nt.appendChild(wv);
+const pks=new Array(0,1,2,3,4).map(()=>{let d=document.createElement("div");d.style.cssText="position:absolute;width:6px;height:6px;border-radius:50%;background:#10b981;box-shadow:0 0 12px #10b981;top:50%;left:50%;transition:all .5s ease;z-index:6";nt.appendChild(d);return d});
 setInterval(()=>{
-  const wv=document.getElementById("wv");wv.style.width="240px";wv.style.height="240px";wv.style.opacity="0";
-  setTimeout(()=>{wv.style.transition="none";wv.style.width="48px";wv.style.height="48px";wv.style.opacity=".8";setTimeout(()=>wv.style.transition="all 1.2s ease-out",30)},1150);
-  const nds=nt.querySelectorAll(".nd");if(!nds.length)return;
-  nds.forEach(n=>{n.style.borderColor="#23252c";n.style.background="#16181d";n.style.transform="translate(-50%,-50%) scale(1)"});
-  pks.forEach((p,idx)=>{
-    const t=nds.item(Math.floor(Math.random()*nds.length));
-    t.style.borderColor=idx%2?"#10b981":"#f59e0b";t.style.background="#1e222b";t.style.transform="translate(-50%,-50%) scale(1.12)";
-    p.style.background=idx%2?"#10b981":"#f59e0b";p.style.left=t.style.left;p.style.top=t.style.top;
-    setTimeout(()=>{p.style.left="50%";p.style.top="50%"},520);
-  });
+  wv.style.transition="all 1.1s ease-out";wv.style.width="240px";wv.style.height="240px";wv.style.opacity="0";
+  setTimeout(()=>{wv.style.transition="none";wv.style.width="48px";wv.style.height="48px";wv.style.opacity=".8"},1100);
+  const nds=nt.querySelectorAll(".nd");
+  nds.forEach(n=>{n.style.borderColor="#23252c";n.style.transform="translate(-50%,-50%) scale(1)"});
+  pks.forEach((p,i)=>{const t=nds.item(Math.floor(Math.random()*nds.length));if(!t)return;t.style.borderColor=i%2?"#10b981":"#f59e0b";t.style.transform="translate(-50%,-50%) scale(1.15)";p.style.background=i%2?"#10b981":"#f59e0b";p.style.left=t.style.left;p.style.top=t.style.top;setTimeout(()=>{p.style.left="50%";p.style.top="50%"},500)});
 },1200);
 </script>
+
