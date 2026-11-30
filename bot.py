@@ -1,4 +1,4 @@
-import os, json, time, ccxt, pandas as pd
+import os, json, time, subprocess, ccxt, pandas as pd
 from datetime import datetime
 
 ex = ccxt.okx({'enableRateLimit': True, 'options': {'defaultType': 'swap'}})
@@ -20,45 +20,52 @@ def is_crypto(sym, m):
         return False
     return bool(m.get('swap') and m.get('quote') == 'USDT' and m.get('active', True))
 
-def scan(markets, full_scan=True, cached=[]):
+def scan(markets):
     tickers = ex.fetch_tickers()
-    if not full_scan and cached:
-        return cached, tickers
-    scored_universe = []
+    universe = []
     for s, m in markets.items():
         if not is_crypto(s, m) or s not in tickers:
             continue
         t = tickers[s]
         vol = float(t.get('quoteVolume') or 0)
         chg = abs(float(t.get('percentage') or 0))
-        if vol < 400000:
+        if vol < 100000:
             continue
-        scored_universe.append((s, vol * (1 + chg / 4)))
-    shortlist = [s for s, _ in sorted(scored_universe, key=lambda x: x[1], reverse=True)[:90]]
+        universe.append((s, vol * (1 + chg / 2)))
+    universe.sort(key=lambda x: x[1], reverse=True)
     cands = []
-    for sym in shortlist:
+    for sym, _ in universe[:180]:
         try:
-            bars = ex.fetch_ohlcv(sym, timeframe='5m', limit=35)
+            bars = ex.fetch_ohlcv(sym, timeframe='5m', limit=30)
             df = pd.DataFrame(bars, columns=['t', 'o', 'h', 'l', 'c', 'v'])
             e9, e21 = df['c'].ewm(span=9, adjust=False).mean(), df['c'].ewm(span=21, adjust=False).mean()
             d = df['c'].diff()
             rsi = 100 - (100 / (1 + (d.where(d > 0, 0).rolling(14).mean() / (-d.where(d < 0, 0)).rolling(14).mean())))
             last_e9, last_e21, prev_e9, prev_e21 = e9.iloc[-1], e21.iloc[-1], e9.iloc[-2], e21.iloc[-2]
-            last_rsi, price = rsi.iloc[-1], float(df.iloc[-1]['c'])
-            vol_ok = df['v'].iloc[-1] > df['v'].iloc[-10:-1].mean() * 1.1
-            trend_long = last_e9 > last_e21 and (last_e9 - last_e21) > (prev_e9 - prev_e21)
-            trend_short = last_e9 < last_e21 and (last_e21 - last_e9) > (prev_e21 - prev_e9)
+            last_rsi, price = float(rsi.iloc[-1]), float(df['c'].iloc[-1])
+            vol_ok = df['v'].iloc[-1] >= df['v'].iloc[-10:-1].mean() * 0.95
+            trend_long = last_e9 >= last_e21 or (last_e9 - last_e21) >= (prev_e9 - prev_e21)
+            trend_short = last_e9 <= last_e21 or (last_e21 - last_e9) >= (prev_e21 - prev_e9)
             coin = sym.split('/')[0]
-            if vol_ok and trend_long and 55 < last_rsi < 72:
-                cands.append({'symbol': coin, 'full': sym, 'side': 'LONG', 'score': round(82 + (last_rsi - 55), 1), 'price': price, 'reason': f"5M Momentum LONG RSI {last_rsi:.1f}"})
-            elif vol_ok and trend_short and 28 < last_rsi < 45:
-                cands.append({'symbol': coin, 'full': sym, 'side': 'SHORT', 'score': round(82 + (45 - last_rsi), 1), 'price': price, 'reason': f"5M Momentum SHORT RSI {last_rsi:.1f}"})
+            if vol_ok and trend_long and 50 < last_rsi < 76:
+                cands.append({'symbol': coin, 'full': sym, 'side': 'LONG', 'score': round(80 + (last_rsi - 50), 1), 'price': price, 'reason': f"5M LONG RSI {last_rsi:.1f}"})
+            elif vol_ok and trend_short and 24 < last_rsi < 50:
+                cands.append({'symbol': coin, 'full': sym, 'side': 'SHORT', 'score': round(80 + (50 - last_rsi), 1), 'price': price, 'reason': f"5M SHORT RSI {last_rsi:.1f}"})
         except Exception:
             continue
     return sorted(cands, key=lambda x: x['score'], reverse=True), tickers
 
-def step(st, markets, full_scan, cached):
-    cands, tickers = scan(markets, full_scan, cached)
+def push_state():
+    try:
+        subprocess.run(['git', 'add', STATE], check=True)
+        subprocess.run(['git', 'commit', '-m', 'auto: update state.json'], check=True)
+        subprocess.run(['git', 'push'], check=True)
+    except Exception:
+        pass
+
+def step(st, markets):
+    before = json.dumps(st, sort_keys=True)
+    cands, tickers = scan(markets)
     rem = []
     for p in st["positions"]:
         cs = p["symbol"][0] if isinstance(p["symbol"], list) else str(p["symbol"]).split('/')[0]
@@ -88,19 +95,19 @@ def step(st, markets, full_scan, cached):
         st["balance"] -= m
         st["positions"].append({"symbol": c["symbol"], "full": c["full"], "side": c["side"], "entry": c["price"], "curr": c["price"], "margin": m, "pnl": 0.0, "lock": False})
         log(st, "BUY", c["symbol"], f"{c['side']} {LEV}x ({c['reason']})")
-    json.dump(st, open(STATE, 'w', encoding='utf-8'), indent=2)
-    return cands
+    after = json.dumps(st, sort_keys=True)
+    if before != after:
+        json.dump(st, open(STATE, 'w', encoding='utf-8'), indent=2)
+        push_state()
 
 def main():
-    st, markets, cached, end_t = load(), ex.load_markets(), [], time.time() + 810
-    i = 0
-    while time.time() < end_t:
+    st, markets = load(), ex.load_markets()
+    while True:
         try:
-            cached = step(st, markets, i % 4 == 0, cached)
-            i += 1
+            step(st, markets)
         except Exception:
             pass
-        time.sleep(15)
+        time.sleep(5)
 
 if __name__ == "__main__":
     main()
