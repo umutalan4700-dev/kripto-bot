@@ -8,33 +8,47 @@
       "full": "AAOI/USDT:USDT",
       "side": "LONG",
       "entry": 42.14,
-      "curr": 42.19,
+      "curr": 42.3,
       "margin": 504.17985796807756,
-      "pnl": 0.5932605600379349,
-      "lock": false
+      "pnl": 1.8984337921214591,
+      "lock": true
     },
     {
       "symbol": "ANTHROPIC",
       "full": "ANTHROPIC/USDT:USDT",
       "side": "LONG",
       "entry": 93.17,
-      "curr": 93.23,
+      "curr": 93.61,
       "margin": 455.02232181618996,
-      "pnl": 0.3219920575292598,
-      "lock": false
+      "pnl": 2.3612750885478033,
+      "lock": true
     },
     {
       "symbol": "AERO",
       "full": "AERO/USDT:USDT",
       "side": "LONG",
       "entry": 0.3798,
-      "curr": 0.3798,
+      "curr": 0.3802,
       "margin": 455.8168461650437,
-      "pnl": 0.0,
+      "pnl": 0.526592943654497,
       "lock": false
     }
   ],
   "logs": [
+    {
+      "time": "00:16",
+      "action": "LOCK",
+      "symbol": "ANTHROPIC",
+      "reason": "Kar goruldu, stop maliyete cekildi (Sifir Risk)",
+      "pnl": ""
+    },
+    {
+      "time": "00:16",
+      "action": "LOCK",
+      "symbol": "AAOI",
+      "reason": "Kar goruldu, stop maliyete cekildi (Sifir Risk)",
+      "pnl": ""
+    },
     {
       "time": "00:10",
       "action": "BUY",
