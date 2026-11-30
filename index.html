@@ -44,37 +44,19 @@
   }
   .flex { display: flex; justify-content: space-between; align-items: center; }
 
-  /* 1. HEADER */
   .brand { font-weight: 700; font-size: 11px; color: var(--gold); }
   .sub { color: var(--muted); font-size: 7.5px; }
   .eq { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.05; }
   .pill { display: inline-block; padding: 1px 5px; border-radius: 4px; font-size: 7.5px; font-weight: 700; background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245,158,11,0.35); }
 
-  /* 2. CHART */
-  .tabs { display: flex; gap: 3px; overflow-x: auto; scrollbar-width: none; max-width: 58%; }
+  .tabs { display: flex; gap: 3px; overflow-x: auto; scrollbar-width: none; max-width: 60%; }
   .tabs::-webkit-scrollbar { display: none; }
   .tab { background: var(--panel-2); color: var(--muted); border: 1px solid rgba(255,255,255,0.08); padding: 1.5px 5px; border-radius: 4px; font-size: 7.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
   .tab.active { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
-  canvas#cv { width: 100%; height: 84px; display: block; background: #06080c; border-radius: 5px; margin-top: 3px; }
+  canvas#cv { width: 100%; height: 82px; display: block; background: #06080c; border-radius: 5px; margin-top: 3px; }
 
-  /* 3. 14 AGENTS GRID + CORE */
-  .ag-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 3px;
-    margin-top: 3px;
-  }
-  .nd {
-    background: var(--panel-2);
-    border: 1px solid rgba(245,158,11,0.18);
-    border-radius: 4px;
-    padding: 2px 4px;
-    font-size: 6.5px;
-    color: #94a3b8;
-    line-height: 1.15;
-    overflow: hidden;
-    white-space: nowrap;
-  }
+  .ag-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 3px; }
+  .nd { background: var(--panel-2); border: 1px solid rgba(245,158,11,0.18); border-radius: 4px; padding: 2px 4px; font-size: 6.5px; color: #94a3b8; line-height: 1.15; overflow: hidden; white-space: nowrap; }
   .nd b { color: var(--gold); display: block; font-size: 7px; }
   .nd.ice b { color: var(--ice); }
   .core-cell {
@@ -82,26 +64,12 @@
     background: radial-gradient(circle, rgba(245,158,11,0.22), #121622);
     border: 1px solid var(--gold);
     border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    font-weight: 700;
-    color: var(--gold);
-    font-size: 8px;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-weight: 700; color: var(--gold); font-size: 8px;
   }
-  .core-dot {
-    width: 10px; height: 10px; border-radius: 50%;
-    background: var(--gold); box-shadow: 0 0 10px var(--gold);
-    animation: pulse 1s infinite;
-  }
+  .core-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); animation: pulse 1s infinite; }
 
-  /* 4. SPLIT MIDDLE: POSITIONS (LEFT) + RADAR & OB (RIGHT) */
-  .mid-split {
-    display: grid;
-    grid-template-columns: 1.45fr 1fr;
-    gap: 4px;
-  }
+  .mid-split { display: grid; grid-template-columns: 1.45fr 1fr; gap: 4px; }
   .pos-wrap { display: flex; flex-direction: column; gap: 2.5px; margin-top: 3px; }
   .pos { background: var(--panel-2); border-left: 2.5px solid var(--green); border-radius: 4px; padding: 2.5px 5px; cursor: pointer; }
   .pos.loss { border-left-color: var(--red); }
@@ -111,12 +79,11 @@
 
   .side-col { display: flex; flex-direction: column; gap: 4px; }
   .rd-box { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
-  .rd { width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; border: 1px solid rgba(56,189,248,0.5); position: relative; background: radial-gradient(circle, rgba(56,189,248,0.16), transparent); }
+  .rd { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; border: 1px solid rgba(56,189,248,0.5); position: relative; background: radial-gradient(circle, rgba(56,189,248,0.16), transparent); }
   .sw { position: absolute; width: 50%; height: 50%; top: 0; left: 50%; transform-origin: 0 100%; background: linear-gradient(90deg, rgba(56,189,248,0.65), transparent); animation: spin 2s linear infinite; }
   .ob { position: relative; display: flex; justify-content: space-between; font-size: 7.5px; padding: 1px 3px; line-height: 1.15; }
   .ob-b { position: absolute; top: 0; right: 0; bottom: 0; opacity: 0.18; }
 
-  /* 5. LOG TERMINAL (FILLS REMAINING SPACE) */
   .log-card { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .lg { flex: 1; min-height: 0; overflow-y: auto; background: #05070b; padding: 3px 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.06); font-size: 7.5px; }
   .lr { border-bottom: 1px solid rgba(255,255,255,0.04); padding: 1.5px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -125,7 +92,6 @@
 </head>
 <body>
 
-  <!-- 1. HEADER -->
   <div class="card flex">
     <div>
       <div class="brand">◈ GROK QUANT DESK</div>
@@ -137,7 +103,6 @@
     </div>
   </div>
 
-  <!-- 2. LIVE CANDLESTICK CHART -->
   <div class="card">
     <div class="flex">
       <div>
@@ -149,7 +114,6 @@
     <canvas id="cv"></canvas>
   </div>
 
-  <!-- 3. 14 AGENTS + GROK CORE MATRIX -->
   <div class="card">
     <div class="flex">
       <b style="color:var(--gold);font-size:8px">14 AGENTS • NEURAL MATRIX</b>
@@ -177,7 +141,6 @@
     </div>
   </div>
 
-  <!-- 4. POSITIONS + RADAR/OB SIDE BY SIDE -->
   <div class="mid-split">
     <div class="card">
       <div class="flex">
@@ -206,7 +169,6 @@
     </div>
   </div>
 
-  <!-- 5. LIVE STREAM LOGS -->
   <div class="card log-card">
     <div class="flex" style="margin-bottom:2px">
       <b class="mono" style="color:var(--gold);font-size:8px">$ tail -f grok-desk.log</b>
@@ -217,7 +179,7 @@
 
 <script>
 const CS = ["BTC","ETH","SOL","XRP","PEPE","SUI","AVAX","DOGE","ACT","YGG","VRT","UMA","ZEC","OKB","TAO","FET","WIF","RENDER"];
-const getSym = s => String(s || "").split('/').at(0).trim();
+function getSym(s) { return String(s || "").split("/").shift().trim(); }
 let ST = {balance:10000, wins:0, losses:0, positions:[], logs:[]};
 let LP = {}, activeSym = "BTC", candles = [];
 
@@ -248,36 +210,63 @@ function drawChart() {
   const pos = (ST.positions || []).find(p => getSym(p.symbol) === activeSym);
   if (pos) {
     let ey = toY(parseFloat(pos.entry));
-ctx.strokeStyle = '#38bdf8';
-ctx.beginPath(); ctx.moveTo(0, ey); ctx.lineTo(w, ey); ctx.stroke();
-ctx.fillStyle = '#38bdf8'; ctx.font = '8px monospace';
-ctx.fillText('ENTRY ' + pos.entry, 4, Math.max(10, ey - 2));
-}
-const step = w / candles.length;
-const cw = Math.max(2, step * 0.58);
-candles.forEach((c, i) => {
-const x = i * step + step / 2;
-const up = c.c >= c.o;
-ctx.strokeStyle = up ? '#10b981' : '#f43f5e';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.beginPath(); ctx.moveTo(0, ey); ctx.lineTo(w, ey); ctx.stroke();
+    ctx.fillStyle = '#38bdf8'; ctx.font = '8px monospace';
+    ctx.fillText('ENTRY ' + pos.entry, 4, Math.max(10, ey - 2));
+  }
+
+  const step = w / candles.length;
+  const cw = Math.max(2, step * 0.58);
+  candles.forEach((c, i) => {
+    const x = i * step + step / 2;
+    const up = c.c >= c.o;
+    ctx.strokeStyle = up ? '#10b981' : '#f43f5e';
 ctx.fillStyle = up ? '#10b981' : '#f43f5e';
 ctx.beginPath(); ctx.moveTo(x, toY(c.h)); ctx.lineTo(x, toY(c.l)); ctx.stroke();
 const top = toY(Math.max(c.o, c.c)), bot = toY(Math.min(c.o, c.c));
 ctx.fillRect(x - cw / 2, top, cw, Math.max(1.5, bot - top));
 });
 }
+function buildFallbackCandles(basePx) {
+let px = parseFloat(basePx) || 100;
+let arr = [];
+for (let i = 0; i < 36; i++) {
+let o = px;
+let c = o * (1 + (Math.random() - 0.49) * 0.004);
+let h = Math.max(o, c) * (1 + Math.random() * 0.002);
+let l = Math.min(o, c) * (1 - Math.random() * 0.002);
+arr.push({o, h, l, c});
+px = c;
+}
+return arr;
+}
 async function selectCoin(sym) {
 activeSym = sym;
 document.getElementById('csym').innerText = sym + '/USDT';
 renderTabs();
 renderPos();
+const pos = (ST.positions || []).find(p => getSym(p.symbol) === sym);
+const seedPx = LP[sym] || (pos ? parseFloat(pos.curr || pos.entry) : null);
+if (seedPx) {
+candles = buildFallbackCandles(seedPx);
+document.getElementById('cpx').innerText = seedPx;
+drawChart();
+renderOB(seedPx);
+}
 try {
-const r = await fetch(https://okx.com{sym}-USDT-SWAP&bar=1m&limit=40);
-const j = await r.json();
-if (j.data && j.data.length) {
-candles = j.data.reverse().map(d => ({
-o: parseFloat(d.at(1)), h: parseFloat(d.at(2)), l: parseFloat(d.at(3)), c: parseFloat(d.at(4))
-}));
-const last = candles.at(-1).c;
+const r = await fetch(https://binance.com{sym}USDT&interval=1m&limit=40);
+const data = await r.json();
+if (Array.isArray(data) && data.length) {
+candles = data.map(row => {
+const it = row.values(); it.next();
+const o = parseFloat(it.next().value);
+const h = parseFloat(it.next().value);
+const l = parseFloat(it.next().value);
+const c = parseFloat(it.next().value);
+return {o, h, l, c};
+});
+const last = candles[candles.length - 1].c;
 LP[sym] = last;
 document.getElementById('cpx').innerText = last;
 drawChart();
@@ -301,7 +290,7 @@ const pn = (p.side === "SHORT" ? -rw : rw) * 5;
 const win = pn >= 0;
 const barW = Math.min(100, Math.max(8, Math.abs(pn) * 10));
 lk += p.margin * (1 + pn / 100);
-ph +=  <div class="pos ${win ? '' : 'loss'} ${s === activeSym ? 'sel' : ''}" onclick="selectCoin('${s}')"> <div class="flex" style="font-size:8px"> <div><b style="color:#fff">$${s}</b> <span style="color:var(--gold)">${p.side[0]} 5x</span></div> <div><span style="color:var(--muted)">${c}</span> <b style="color:${win ? 'var(--green)' : 'var(--red)'};margin-left:3px">${win ? '+' : ''}${pn.toFixed(2)}%</b></div> </div> <div class="bar-bg"><div class="bar-fill" style="width:${barW}%;background:${win ? 'var(--green)' : 'var(--red)'}"></div></div> </div>;
+ph +=  <div class="pos ${win ? '' : 'loss'} ${s === activeSym ? 'sel' : ''}" onclick="selectCoin('${s}')"> <div class="flex" style="font-size:8px"> <div><b style="color:#fff">$${s}</b> <span style="color:var(--gold)">${p.side} 5x</span></div> <div><span style="color:var(--muted)">${c}</span> <b style="color:${win ? 'var(--green)' : 'var(--red)'};margin-left:3px">${win ? '+' : ''}${pn.toFixed(2)}%</b></div> </div> <div class="bar-bg"><div class="bar-fill" style="width:${barW}%;background:${win ? 'var(--green)' : 'var(--red)'}"></div></div> </div>;
 });
 document.getElementById("pl").innerHTML = ph || 'Scanning 539 pairs...';
 document.getElementById("pc").innerText = ${(ST.positions || []).length}/5;
@@ -324,7 +313,8 @@ document.getElementById("ob").innerHTML = h;
 }
 fetch('state.json?t=' + Date.now()).then(r => r.json()).then(d => {
 ST = d;
-const startSym = (ST.positions && ST.positions.length) ? getSym(ST.positions.at(0).symbol) : "BTC";
+const firstPos = (ST.positions || []).find(Boolean);
+const startSym = firstPos ? getSym(firstPos.symbol) : "BTC";
 selectCoin(startSym);
 const el = document.getElementById("lg");
 (ST.logs || []).forEach(l => {
@@ -339,15 +329,15 @@ ws.send(JSON.stringify({op:"subscribe", args: syms.map(s => ({channel:"tickers",
 };
 ws.onmessage = e => {
 let m = JSON.parse(e.data);
-if (m.data && m.data.at(0)) {
-let item = m.data.at(0);
-let sym = item.instId.split("-").at(0);
+if (m.data && Array.isArray(m.data)) {
+m.data.forEach(item => {
+let sym = item.instId.split("-").shift();
 let px = parseFloat(item.last);
 LP[sym] = px;
 if (sym === activeSym) {
 document.getElementById('cpx').innerText = px;
 if (candles.length) {
-let lastC = candles.at(-1);
+let lastC = candles[candles.length - 1];
 lastC.c = px;
 if (px > lastC.h) lastC.h = px;
 if (px < lastC.l) lastC.l = px;
@@ -355,13 +345,15 @@ drawChart();
 }
 renderOB(px);
 }
+});
 renderPos();
 }
 };
 } catch (e) {}
 });
 setInterval(() => {
-let c = CS.at(Math.floor(Math.random() * CS.length));
+let idx = Math.floor(Math.random() * CS.length);
+let c = CS.slice(idx, idx + 1).pop();
 document.getElementById("ac").innerText = "CHECKING $" + c;
 document.getElementById("n0").innerText = "$" + c + " +" + (15 + Math.floor(Math.random() * 45)) + "%";
 document.getElementById("n1").innerText = "$" + c + " buy";
