@@ -1,45 +1,25 @@
 {
-  "balance": 8416.412583908943,
-  "wins": 16,
-  "losses": 8,
+  "balance": 8328.539886825585,
+  "wins": 18,
+  "losses": 10,
   "positions": [
     {
       "symbol": "OKB",
       "full": "OKB/USDT:USDT",
       "side": "LONG",
       "entry": 84.5,
-      "curr": 84.73,
+      "curr": 84.57,
       "margin": 361.66137379615833,
-      "pnl": 1.3609467455621538,
+      "pnl": 0.4142011834319123,
       "lock": true
     },
     {
-      "symbol": "AAVE",
-      "full": "AAVE/USDT:USDT",
+      "symbol": "ACU",
+      "full": "ACU/USDT:USDT",
       "side": "LONG",
-      "entry": 92.8,
-      "curr": 93.21,
-      "margin": 377.58832428128903,
-      "pnl": 2.209051724137913,
-      "lock": true
-    },
-    {
-      "symbol": "SOL",
-      "full": "SOL/USDT:USDT",
-      "side": "LONG",
-      "entry": 71.85,
-      "curr": 72.02,
-      "margin": 347.98539965763604,
-      "pnl": 1.1830201809325103,
-      "lock": true
-    },
-    {
-      "symbol": "AMAT",
-      "full": "AMAT/USDT:USDT",
-      "side": "LONG",
-      "entry": 332.57,
-      "curr": 332.57,
-      "margin": 365.2956850654923,
+      "entry": 0.10395,
+      "curr": 0.10395,
+      "margin": 392.2328189249668,
       "pnl": 0.0,
       "lock": false
     },
@@ -47,14 +27,90 @@
       "symbol": "AKE",
       "full": "AKE/USDT:USDT",
       "side": "SHORT",
-      "entry": 0.000852,
-      "curr": 0.000852,
-      "margin": 350.68385766287264,
+      "entry": 0.000862,
+      "curr": 0.000862,
+      "margin": 376.5435061679681,
+      "pnl": 0.0,
+      "lock": false
+    },
+    {
+      "symbol": "SOL",
+      "full": "SOL/USDT:USDT",
+      "side": "SHORT",
+      "entry": 71.53,
+      "curr": 71.53,
+      "margin": 361.4817659212494,
+      "pnl": 0.0,
+      "lock": false
+    },
+    {
+      "symbol": "2Z",
+      "full": "2Z/USDT:USDT",
+      "side": "LONG",
+      "entry": 0.01601,
+      "curr": 0.01601,
+      "margin": 347.02249528439944,
       "pnl": 0.0,
       "lock": false
     }
   ],
   "logs": [
+    {
+      "time": "08:39:34",
+      "action": "BUY",
+      "symbol": "2Z",
+      "reason": "LONG 5x \u2022 Skor:97.3 (15m EMA9>21 | RSI 65.3)",
+      "pnl": ""
+    },
+    {
+      "time": "08:39:34",
+      "action": "BUY",
+      "symbol": "SOL",
+      "reason": "SHORT 5x \u2022 Skor:98.2 (15m EMA9<21 | RSI 33.8)",
+      "pnl": ""
+    },
+    {
+      "time": "08:39:34",
+      "action": "BUY",
+      "symbol": "AKE",
+      "reason": "SHORT 5x \u2022 Skor:101.0 (15m EMA9<21 | RSI 31.0)",
+      "pnl": ""
+    },
+    {
+      "time": "08:39:34",
+      "action": "BUY",
+      "symbol": "ACU",
+      "reason": "LONG 5x \u2022 Skor:108.1 (15m EMA9>21 | RSI 71.1)",
+      "pnl": ""
+    },
+    {
+      "time": "08:39:34",
+      "action": "STOP",
+      "symbol": "AKE",
+      "reason": "Risk algilandi, zarari kesildi",
+      "pnl": "-$20.58"
+    },
+    {
+      "time": "08:39:34",
+      "action": "STOP",
+      "symbol": "AMAT",
+      "reason": "Risk algilandi, zarari kesildi",
+      "pnl": "-$16.70"
+    },
+    {
+      "time": "08:39:34",
+      "action": "PROFIT",
+      "symbol": "SOL",
+      "reason": "Sifir risk kilidi ile kapandi",
+      "pnl": "+$-7.75"
+    },
+    {
+      "time": "08:39:34",
+      "action": "PROFIT",
+      "symbol": "AAVE",
+      "reason": "Sifir risk kilidi ile kapandi",
+      "pnl": "+$-7.12"
+    },
     {
       "time": "06:51:33",
       "action": "BUY",
@@ -208,62 +264,6 @@
       "symbol": "ACT",
       "reason": "Kar goruldu, stop maliyete cekildi",
       "pnl": ""
-    },
-    {
-      "time": "04:02:48",
-      "action": "LOCK",
-      "symbol": "AMZN",
-      "reason": "Kar goruldu, stop maliyete cekildi",
-      "pnl": ""
-    },
-    {
-      "time": "04:02:48",
-      "action": "STOP",
-      "symbol": "ADA",
-      "reason": "Risk algilandi, zarari kesildi",
-      "pnl": "-$10.81"
-    },
-    {
-      "time": "04:02:48",
-      "action": "SELL",
-      "symbol": "VRT",
-      "reason": "Hedef kar alindi",
-      "pnl": "+$25.76"
-    },
-    {
-      "time": "02:54:09",
-      "action": "BUY",
-      "symbol": "ACT",
-      "reason": "LONG 5x \u2022 Skor:102.2 (15m EMA9>21 | RSI 70.2)",
-      "pnl": ""
-    },
-    {
-      "time": "02:54:09",
-      "action": "BUY",
-      "symbol": "OKB",
-      "reason": "LONG 5x \u2022 Skor:102.5 (15m EMA9>21 | RSI 70.5)",
-      "pnl": ""
-    },
-    {
-      "time": "02:54:09",
-      "action": "BUY",
-      "symbol": "AMZN",
-      "reason": "LONG 5x \u2022 Skor:103.2 (15m EMA9>21 | RSI 71.2)",
-      "pnl": ""
-    },
-    {
-      "time": "02:54:09",
-      "action": "BUY",
-      "symbol": "ADA",
-      "reason": "LONG 5x \u2022 Skor:103.8 (15m EMA9>21 | RSI 71.8)",
-      "pnl": ""
-    },
-    {
-      "time": "02:54:09",
-      "action": "SELL",
-      "symbol": "AGLD",
-      "reason": "Hedef kar alindi",
-      "pnl": "+$13.18"
     }
   ],
   "history": [
@@ -275,6 +275,7 @@
     10189.4,
     10225.5,
     10193.19,
-    10237.01
+    10237.01,
+    10168.98
   ]
 }
