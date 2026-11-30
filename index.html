@@ -92,7 +92,7 @@ function rn(){
 function ob(px){
   let h="";
   for(let i=2;i>=1;i--) h+=`<div class="ob"><span style="color:#f44">${(px*(1+i*0.0012)).toFixed(4)}</span><span>${15+Math.floor(Math.random()*70)}K</span></div>`;
-  h+=`<div class="ob" style="border-top:1px solid #163b27;border-bottom:1px solid #163b27;color:#0f8;font-weight:bold"><span>${px}</span><span>LIVE</span></div>`;
+  h+=`<div class="ob" style="border-top:1px solid #232252c;border-bottom:1px solid #163b27;color:#0f8;font-weight:bold"><span>${px}</span><span>LIVE</span></div>`;
   for(let i=1;i<=2;i++) h+=`<div class="ob"><span style="color:#0f8">${(px*(1-i*0.0012)).toFixed(4)}</span><span>${18+Math.floor(Math.random()*80)}K</span></div>`;
   document.getElementById("ob").innerHTML=h;
 }
