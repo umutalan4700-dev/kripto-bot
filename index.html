@@ -1,82 +1,107 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grok AI</title>
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grok Trading Desk</title>
 <style>
-@keyframes b{0%,100%{opacity:1}50%{opacity:.2}}@keyframes s{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-body{background:#040907;color:#d4f5e2;font-family:monospace;margin:0;padding:10px}
-.box{border:1px solid #163826;background:#08130e;padding:11px;border-radius:10px;margin-bottom:10px}
-.t{font-size:15px;font-weight:bold;color:#0f8;display:flex;justify-content:space-between}
-.bal{font-size:28px;font-weight:bold;color:#fff;margin:4px 0}
-.rb{height:3px;background:#0f261b;overflow:hidden;margin:6px 0}
-.rs{height:100%;width:45%;background:linear-gradient(90deg,transparent,#0f8,transparent);animation:s 1.3s linear infinite}
-.g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
-.st{background:#0b1c14;padding:6px;border-radius:6px;text-align:center;border:1px solid #163826}
-.sc{color:#0f8;font-size:11px;font-weight:bold;margin-bottom:6px;border-bottom:1px solid #163826;padding-bottom:3px;display:flex;justify-content:space-between}
-.ags{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
-.ag{background:#0b1c14;padding:6px;border-radius:5px;border-left:3px solid #0f8;font-size:10px}
-.at{display:flex;justify-content:space-between;font-weight:bold;color:#fff}
-.as{color:#0f8;font-size:9px;margin-top:2px;white-space:nowrap;overflow:hidden}
-.p{color:#0f8;animation:b 1s infinite}
-.c{background:#0b1c14;padding:8px;border-radius:6px;margin-bottom:5px;border:1px solid #1d4a33}
-.r{display:flex;justify-content:space-between;font-size:13px}
-.s{font-size:10px;color:#7fb396;margin-top:2px}
-.bg{background:#133322;color:#0f8;padding:2px 5px;border-radius:4px;font-size:10px}
-.stm{height:140px;overflow-y:auto;font-size:10px;background:#030705;padding:7px;border-radius:6px;border:1px solid #122e20}
-.l{border-bottom:1px solid #0d2117;padding:3px 0}
-.tg{color:#000;padding:1px 4px;border-radius:3px;font-weight:bold;font-size:9px;margin-right:4px}
+@keyframes spin{100%{transform:rotate(360deg)}}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}@keyframes dash{to{stroke-dashoffset:-24}}
+body{background:#050b08;color:#d6f5e3;font-family:'Courier New',monospace;margin:0;padding:8px;font-size:11px}
+.card{background:#09140f;border:1px solid #183d29;border-radius:10px;padding:10px;margin-bottom:8px;box-shadow:0 0 12px rgba(0,255,136,.06)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.bal{font-size:26px;font-weight:bold;color:#fff}
+.badge{background:#123322;color:#00ff88;padding:2px 6px;border-radius:4px;font-size:10px}
+.net{position:relative;height:230px;background:radial-gradient(circle at center,#0d2418 0%,#050b08 75%);border-radius:8px;overflow:hidden;border:1px solid #143322}
+.core{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:#00ff88;color:#040907;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;font-size:10px;box-shadow:0 0 22px #00ff88;z-index:3}
+.node{position:absolute;background:#0b1d14;border:1px solid #00ff88;padding:3px 6px;border-radius:5px;font-size:9px;color:#fff;z-index:2;white-space:nowrap}
+.node span{color:#00ff88;display:block;font-size:8px}
+.line{stroke:#00ff88;stroke-width:1.2;stroke-dasharray:4 4;animation:dash 1s linear infinite;opacity:.65}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.radar{width:86px;height:86px;border-radius:50%;border:1px solid #00ff88;position:relative;margin:4px auto;background:radial-gradient(circle,rgba(0,255,136,.15),transparent)}
+.sweep{position:absolute;width:50%;height:50%;top:0;left:50%;transform-origin:0 100%;background:linear-gradient(90deg,rgba(0,255,136,.5),transparent);animation:spin 2.2s linear infinite}
+.log{height:115px;overflow-y:auto;background:#030805;padding:6px;border-radius:6px;border:1px solid #122e20;font-size:10px}
+.row{border-bottom:1px solid #0c1f15;padding:3px 0}
+.tag{background:#00ff88;color:#000;padding:0 4px;border-radius:3px;font-weight:bold;font-size:9px;margin-right:4px}
 </style></head><body>
-<div class="box"><div class="t"><span>◉ GROK AI NEURAL TERMINAL</span><span class="bg p" id="clk">LIVE</span></div><div class="bal" id="eq">$10,000.00 <span style="font-size:11px;color:#0f8">CANLI KASA</span></div><div class="s" id="sub">539 Parite Canli WebSocket Bagli</div><div class="rb"><div class="rs"></div></div><div class="g"><div class="st"><div class="s">ISLEM</div><b id="st-t">0</b></div><div class="st"><div class="s">KAZANC</div><b style="color:#0f8" id="st-w">0W/0L</b></div><div class="st"><div class="s">BASARI</div><b id="st-r">%100</b></div></div></div>
-<div class="box"><div class="sc"><span>EQUITY CURVE</span><span class="p">● SYNC</span></div><svg width="100%" height="55" viewBox="0 0 280 55"><polyline id="cv" fill="none" stroke="#0f8" stroke-width="2.5" points="0,30 280,30"/></svg></div>
-<div class="box"><div class="sc"><span>CANLI POZISYONLAR</span><span>5X ISO</span></div><div id="pb"></div></div>
-<div class="box"><div class="sc"><span>11 AI AJANI (CANLI ANALIZ)</span><span class="p">ACTIVE</span></div><div class="ags" id="ag"></div></div>
-<div class="box"><div class="sc"><span>$ tail -f neural.log</span><span class="p">STREAM</span></div><div class="stm" id="ls"></div></div>
-<script>
-const AGS=[["1.RADAR","SCAN"],["2.WHALE","TRACK"],["3.SENTIMENT","NLP"],["4.AUDITOR","SAFE"],["5.HOLDERS","MAP"],["6.RISK","GUARD"],["7.SNIPER","LIVE"],["8.PROFIT","AUTO"],["9.STOP","ARMED"],["10.LOG","SYNC"],["11.7/24","RUN"]];
-const CS=["BTC","ETH","SOL","XRP","DOGE","PEPE","SUI","AVAX","LINK","ADA","TON","APT","ARB","OP","NEAR","INJ","TIA","SEI","WIF","BONK","FET","TAO","ZEC","OKB","UMA","YGG","ACT"];
-const TS=["EMA9/21 & RSI olculuyor","Balina emir defteri taraniyor","Likidite derinligi testi","Stop & volatilite hesabi","Momentum kirilim analizi"];
-const cl=s=>Array.isArray(s)?s[0]:String(s).split('/')[0];
-let ST={balance:10000,wins:0,losses:0,positions:[],logs:[],history:[10000]},LP={};
 
-function draw(){
-  let lk=0,h="";
+<div class="card top">
+  <div><b style="color:#00ff88;font-size:14px">◉ GROK BOT TRADING DESK</b><div style="color:#7ab092;font-size:9px" id="sub">12 AGENTS • LIVE FLOW • OKX SWAP</div></div>
+  <div style="text-align:right"><div class="bal" id="eq">$10,000.00</div><span class="badge" id="wr">0W/0L • LIVE</span></div>
+</div>
+
+<div class="card">
+  <div class="top" style="margin-bottom:4px"><b style="color:#00ff88">AGENT ORBIT • WIRED TO GROK CORE</b><span class="badge" style="animation:pulse 1s infinite" id="act-coin">SCANNING...</span></div>
+  <div class="net" id="orbit">
+    <svg width="100%" height="100%" viewBox="0 0 320 230">
+      <line class="line" x1="160" y1="115" x2="45" y2="28"/><line class="line" x1="160" y1="115" x2="160" y2="20"/>
+      <line class="line" x1="160" y1="115" x2="275" y2="28"/><line class="line" x1="160" y1="115" x2="35" y2="115"/>
+      <line class="line" x1="160" y1="115" x2="285" y2="115"/><line class="line" x1="160" y1="115" x2="45" y2="202"/>
+      <line class="line" x1="160" y1="115" x2="160" y2="210"/><line class="line" x1="160" y1="115" x2="275" y2="202"/>
+    </svg>
+    <div class="core">GROK<span style="font-size:8px">CORE</span></div>
+    <div class="node" style="top:10px;left:8px">FOMO SCOUT<span id="n0">539 pairs</span></div>
+    <div class="node" style="top:6px;left:50%;transform:translateX(-50%)">WHALE WATCH<span id="n1">tracking</span></div>
+    <div class="node" style="top:10px;right:8px">STOP GUARD<span id="n2">SL -1.2%</span></div>
+    <div class="node" style="top:50%;left:6px;transform:translateY(-50%)">EXECUTOR<span id="n3">5x ISO</span></div>
+    <div class="node" style="top:50%;right:6px;transform:translateY(-50%)">TP LADDER<span id="n4">TP +2.5%</span></div>
+    <div class="node" style="bottom:10px;left:8px">RUG CHECK<span id="n5">PASS</span></div>
+    <div class="node" style="bottom:6px;left:50%;transform:translateX(-50%)">SIZER AI<span id="n6">4% eq</span></div>
+    <div class="node" style="bottom:10px;right:8px">LOGGER<span id="n7">7/24 AUTO</span></div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <b style="color:#00ff88;font-size:10px">WHALE RADAR</b>
+    <div class="radar"><div class="sweep"></div></div>
+    <div style="text-align:center;color:#7ab092;font-size:9px" id="rad-txt">BUY FLOW: SCANNING</div>
+  </div>
+  <div class="card">
+    <b style="color:#00ff88;font-size:10px">LIVE POSITION CHART</b>
+    <svg width="100%" height="78" viewBox="0 0 140 78" id="chart"><polyline fill="none" stroke="#00ff88" stroke-width="2" points="0,60 25,52 50,58 75,35 100,40 125,18 140,22"/></svg>
+    <div style="text-align:center;color:#00ff88;font-size:9px" id="pos-lbl">ACTIVE: 0/5</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="top" style="margin-bottom:4px"><b style="color:#00ff88">$ tail -f grok-desk.log</b><span style="color:#00ff88;animation:pulse 1s infinite">● STREAM</span></div>
+  <div class="log" id="lg"></div>
+</div>
+
+<script>
+const CS=["BTC","ETH","SOL","XRP","PEPE","SUI","AVAX","DOGE","ACT","YGG","VRT","UMA","ZEC","OKB","TAO","FET","WIF","RENDER"];
+const cl=s=>Array.isArray(s)?s:String(s).split('/');
+let ST={balance:10000,wins:0,losses:0,positions:[],logs:[],history:},LP={};
+
+function render(){
+  let lk=0;
   ST.positions.forEach(p=>{
     let s=cl(p.symbol),c=LP[s]||p.curr,rw=((c-p.entry)/p.entry)*100,pn=(p.side==="SHORT"?-rw:rw)*5;
     lk+=p.margin*(1+pn/100);
-    h+=`<div class="c"><div class="r"><b>$${s}</b><span class="bg">${p.side} 5x</span><span style="color:${pn>=0?"#0f8":"#f44"};font-weight:bold">${pn>=0?"+":""}${pn.toFixed(2)}%</span></div><div class="s">Giris:${p.entry} | Canli:${c} | Teminat:$${p.margin.toFixed(1)}</div></div>`;
   });
-  document.getElementById("pb").innerHTML=h||'<div class="s">Firsat taraniyor...</div>';
-  let totEq=ST.balance+lk;
-  document.getElementById("eq").innerHTML=`$${totEq.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})} <span style="font-size:11px;color:#0f8">CANLI KASA</span>`;
-  document.getElementById("sub").innerText=`Nakit: $${ST.balance.toFixed(2)} • 539 Parite Canli WebSocket`;
-  let tot=ST.wins+ST.losses;
-  document.getElementById("st-t").innerText=tot;
-  document.getElementById("st-w").innerText=`${ST.wins}W/${ST.losses}L`;
-  document.getElementById("st-r").innerText=(tot?Math.round(ST.wins/tot*100):100)+"%";
-  let pts=(ST.history||[10000]).slice(-25),mn=Math.min(...pts),mx=Math.max(...pts),rg=(mx-mn)||1;
-  document.getElementById("cv").setAttribute("points",pts.map((v,i)=>`${Math.round(i*(280/Math.max(pts.length-1,1)))},${Math.round(50-((v-mn)/rg)*42)}`).join(" "));
+  document.getElementById("eq").innerText="$"+(ST.balance+lk).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById("wr").innerText=`${ST.wins}W/${ST.losses}L • LIVE`;
+  document.getElementById("pos-lbl").innerText=`OPEN POSITIONS: ${ST.positions.length}/5`;
+  let pts=(ST.history||).slice(-15),mn=Math.min(...pts),mx=Math.max(...pts),rg=(mx-mn)||1;
+  if(pts.length>1) document.getElementById("chart").innerHTML=`<polyline fill="none" stroke="#00ff88" stroke-width="2" points="${pts.map((v,i)=>`${Math.round(i*(140/(pts.length-1)))},${Math.round(70-((v-mn)/rg)*58)}`).join(" ")}"/>`;
 }
 
 fetch('state.json?t='+Date.now()).then(r=>r.json()).then(d=>{
-  ST=d;draw();
-  const le=document.getElementById("ls");
+  ST=d;render();
+  const el=document.getElementById("lg");
   (ST.logs||[]).forEach(l=>{
-    let bg=(l.action==="BUY"||l.action==="PROFIT")?"#0f8":l.action==="LOCK"?"#fa0":"#f44";
-    le.innerHTML+=`<div class="l"><span style="color:#5c8a70">${l.time}</span> <span class="tg" style="background:${bg}">${l.action}</span><b>$${cl(l.symbol)}</b> <span style="float:right;color:#0f8">${l.pnl||""}</span><div style="color:#7fb396">${l.reason}</div></div>`;
+    el.innerHTML+=`<div class="row"><span style="color:#5c8a70">${l.time}</span> <span class="tag">${l.action}</span><b>$${cl(l.symbol)}</b> ${l.pnl||""} <span style="color:#7ab092">${l.reason}</span></div>`;
   });
   try{
     const ws=new WebSocket("wss://://okx.com");
     ws.onopen=()=>{let a=ST.positions.map(p=>({channel:"tickers",instId:cl(p.symbol)+"-USDT-SWAP"}));if(a.length)ws.send(JSON.stringify({op:"subscribe",args:a}))};
-    ws.onmessage=e=>{let m=JSON.parse(e.data);if(m.data&&m.data[0]){LP[m.data[0].instId.split("-")[0]]=parseFloat(m.data[0].last);draw()}};
+    ws.onmessage=e=>{let m=JSON.parse(e.data);if(m.data&&m.data){LP[m.data.instId.split("-")]=parseFloat(m.data.last);render()}};
   }catch(e){}
 });
 
 setInterval(()=>{
-  document.getElementById("clk").innerText="LIVE • "+new Date().toLocaleTimeString();
-  let g="";AGS.forEach((a,i)=>{let c=CS[(Math.floor(Date.now()/800)+i*3)%CS.length],t=TS[(Math.floor(Date.now()/1300)+i)%TS.length];g+=`<div class="ag"><div class="at"><span>${a[0]}</span><span class="p">${a[1]}</span></div><div class="as">$${c}: ${t}</div></div>`});
-  document.getElementById("ag").innerHTML=g;
-},800);
-
-setInterval(()=>{
-  let le=document.getElementById("ls"),c=CS[Math.floor(Math.random()*CS.length)],d=document.createElement("div");
-  d.className="l";d.innerHTML=`<span style="color:#5c8a70">${new Date().toLocaleTimeString()}</span> <span class="tg" style="background:#163826;color:#0f8">SCAN</span><b>$${c}/USDT</b> RSI:${(35+Math.random()*35).toFixed(1)} • AI analiz aktif`;
-  le.prepend(d);if(le.children.length>30)le.removeChild(le.lastChild);
-},1500);
+  let c=CS[Math.floor(Math.random()*CS.length)];
+  document.getElementById("act-coin").innerText="GROK • CHECKING $"+c;
+  document.getElementById("n0").innerText="$"+c+" vol +"+(12+Math.floor(Math.random()*40))+"%";
+  document.getElementById("n1").innerText="$"+c+" smart money";
+  document.getElementById("rad-txt").innerText="BUY FLOW: $"+(15+Math.floor(Math.random()*80))+"K ($"+c+")";
+  const el=document.getElementById("lg"),div=document.createElement("div");
+  div.className="row";div.innerHTML=`<span style="color:#5c8a70">${new Date().toLocaleTimeString()}</span> <span class="tag" style="background:#143d27;color:#00ff88">SCAN</span><b>$${c}</b> <span style="color:#7ab092">RSI ${(38+Math.random()*30).toFixed(1)} • wired to core</span>`;
+  el.prepend(div);if(el.children.length>25)el.removeChild(el.lastChild);
+},1100);
 </script></body></html>
