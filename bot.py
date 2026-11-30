@@ -15,9 +15,8 @@ def log(st, act, sym, rsn, pnl=""):
     st["logs"] = st["logs"][:35]
 
 def is_crypto(sym, m):
-    base = sym.split('/')
-    base = base if isinstance(base, str) else base[0]
-    if base in STOCKS or str(m.get('info', {}).get('instFamily', '')).endswith('-USD'):
+    coin = str(sym).split('/')[0].upper()
+    if coin in STOCKS or str(m.get('info', {}).get('instFamily', '')).endswith('-USD'):
         return False
     return bool(m.get('swap') and m.get('quote') == 'USDT' and m.get('active', True))
 
@@ -32,25 +31,28 @@ def scan(markets, full_scan=True, cached=[]):
         t = tickers[s]
         vol = float(t.get('quoteVolume') or 0)
         chg = abs(float(t.get('percentage') or 0))
-        if vol < 500000:
+        if vol < 400000:
             continue
-        scored_universe.append((s, vol * (1 + chg / 5)))
-    shortlist = [s for s, _ in sorted(scored_universe, key=lambda x: x[1], reverse=True)[:65]]
+        scored_universe.append((s, vol * (1 + chg / 4)))
+    shortlist = [s for s, _ in sorted(scored_universe, key=lambda x: x[1], reverse=True)[:90]]
     cands = []
     for sym in shortlist:
         try:
-            bars = ex.fetch_ohlcv(sym, timeframe='5m', limit=30)
+            bars = ex.fetch_ohlcv(sym, timeframe='5m', limit=35)
             df = pd.DataFrame(bars, columns=['t', 'o', 'h', 'l', 'c', 'v'])
             e9, e21 = df['c'].ewm(span=9, adjust=False).mean(), df['c'].ewm(span=21, adjust=False).mean()
             d = df['c'].diff()
             rsi = 100 - (100 / (1 + (d.where(d > 0, 0).rolling(14).mean() / (-d.where(d < 0, 0)).rolling(14).mean())))
-            last_e9, last_e21, last_rsi, price = e9.iloc[-1], e21.iloc[-1], rsi.iloc[-1], float(df.iloc[-1]['c'])
-            vol_ok = df['v'].iloc[-1] > df['v'].iloc[-10:-1].mean() * 0.85
+            last_e9, last_e21, prev_e9, prev_e21 = e9.iloc[-1], e21.iloc[-1], e9.iloc[-2], e21.iloc[-2]
+            last_rsi, price = rsi.iloc[-1], float(df.iloc[-1]['c'])
+            vol_ok = df['v'].iloc[-1] > df['v'].iloc[-10:-1].mean() * 1.1
+            trend_long = last_e9 > last_e21 and (last_e9 - last_e21) > (prev_e9 - prev_e21)
+            trend_short = last_e9 < last_e21 and (last_e21 - last_e9) > (prev_e21 - prev_e9)
             coin = sym.split('/')[0]
-            if vol_ok and last_e9 > last_e21 and 52 < last_rsi < 74:
-                cands.append({'symbol': coin, 'full': sym, 'side': 'LONG', 'score': round(80 + (last_rsi - 50), 1), 'price': price, 'reason': f"5M EMA9>21 RSI {last_rsi:.1f}"})
-            elif vol_ok and last_e9 < last_e21 and 26 < last_rsi < 48:
-                cands.append({'symbol': coin, 'full': sym, 'side': 'SHORT', 'score': round(80 + (50 - last_rsi), 1), 'price': price, 'reason': f"5M EMA9<21 RSI {last_rsi:.1f}"})
+            if vol_ok and trend_long and 55 < last_rsi < 72:
+                cands.append({'symbol': coin, 'full': sym, 'side': 'LONG', 'score': round(82 + (last_rsi - 55), 1), 'price': price, 'reason': f"5M Momentum LONG RSI {last_rsi:.1f}"})
+            elif vol_ok and trend_short and 28 < last_rsi < 45:
+                cands.append({'symbol': coin, 'full': sym, 'side': 'SHORT', 'score': round(82 + (45 - last_rsi), 1), 'price': price, 'reason': f"5M Momentum SHORT RSI {last_rsi:.1f}"})
         except Exception:
             continue
     return sorted(cands, key=lambda x: x['score'], reverse=True), tickers
@@ -67,12 +69,12 @@ def step(st, markets, full_scan, cached):
         if cs in STOCKS:
             prof = p["margin"] * (p["pnl"] / 100); st["balance"] += p["margin"] + prof; log(st, "SELL", cs, "Hisse filtrelendi", f"{prof:+.2f}$")
             continue
-        if p["pnl"] >= 1.2 and not p.get("lock"):
-            p["lock"] = True; log(st, "LOCK", cs, "Stop maliyete cekildi")
-        if p["pnl"] >= 2.8:
+        if p["pnl"] >= 1.5 and not p.get("lock"):
+            p["lock"] = True; log(st, "LOCK", cs, "Kilit +0.5% tabanina cekildi")
+        if p["pnl"] >= 3.2:
             prof = p["margin"] * (p["pnl"] / 100); st["balance"] += p["margin"] + prof; st["wins"] += 1; log(st, "SELL", cs, "Hedef kar", f"+${prof:.2f}")
-        elif p.get("lock") and p["pnl"] <= 0.15:
-            prof = p["margin"] * (p["pnl"] / 100); st["balance"] += p["margin"] + prof; st["wins"] += 1; log(st, "PROFIT", cs, "Sifir risk kapandi", f"+${prof:.2f}")
+        elif p.get("lock") and p["pnl"] <= 0.5:
+            prof = p["margin"] * (p["pnl"] / 100); st["balance"] += p["margin"] + prof; st["wins"] += 1; log(st, "PROFIT", cs, "Kilitli kar alindi", f"+${prof:.2f}")
         elif p["pnl"] <= -1.2:
             loss = p["margin"] * (abs(p["pnl"]) / 100); st["balance"] += p["margin"] - loss; st["losses"] += 1; log(st, "STOP", cs, "Zarar kesildi", f"-${loss:.2f}")
         else:
