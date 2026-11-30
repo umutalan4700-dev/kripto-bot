@@ -8,9 +8,9 @@
       "full": "AAOI/USDT:USDT",
       "side": "LONG",
       "entry": 42.14,
-      "curr": 42.18,
+      "curr": 42.11,
       "margin": 504.17985796807756,
-      "pnl": 0.4746084480303648,
+      "pnl": -0.3559563360227947,
       "lock": false
     },
     {
@@ -18,9 +18,9 @@
       "full": "AEHR/USDT:USDT",
       "side": "LONG",
       "entry": 44.58,
-      "curr": 44.5,
+      "curr": 44.56,
       "margin": 478.97086506967366,
-      "pnl": -0.8972633467922644,
+      "pnl": -0.22431583669802624,
       "lock": false
     },
     {
@@ -28,9 +28,9 @@
       "full": "ANTHROPIC/USDT:USDT",
       "side": "LONG",
       "entry": 93.17,
-      "curr": 93.17,
+      "curr": 93.07,
       "margin": 455.02232181618996,
-      "pnl": 0.0,
+      "pnl": -0.5366534292154584,
       "lock": false
     }
   ],
