@@ -9,3 +9,20 @@
   </div>
 </div>
 <script>setInterval(()=>{const m=["Scanner • reading","Analyst • score 96","Executor • BUY 5X","Guard • TP armed"];document.getElementById("bcur").innerText=m[Math.floor(Math.random()*m.length)]},1200);</script>
+<script>
+const nt=document.getElementById("nt");
+const pk=document.createElement("div");
+pk.style.cssText="position:absolute;width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 10px #10b981;top:50%;left:50%;transition:all .55s ease;z-index:5";
+nt.appendChild(pk);
+setInterval(()=>{
+  const nodes=nt.querySelectorAll(".nd");
+  if(!nodes.length)return;
+  nodes.forEach(n=>{n.style.borderColor="#2b2e38";n.style.boxShadow="none"});
+  const target=nodes[Math.floor(Math.random()*nodes.length)];
+  target.style.borderColor="#10b981";
+  target.style.boxShadow="0 0 12px rgba(16,185,129,.6)";
+  pk.style.left=target.style.left;
+  pk.style.top=target.style.top;
+  setTimeout(()=>{pk.style.left="50%";pk.style.top="50%"},550);
+},1100);
+</script>
