@@ -5,6 +5,13 @@
   "positions": [],
   "logs": [
     {
+      "time": "23:01:20",
+      "action": "SYS",
+      "symbol": "OKX",
+      "reason": "Motor aktif (4543 parite)",
+      "pnl": ""
+    },
+    {
       "time": "18:27:27",
       "action": "SCAN",
       "symbol": "BOT",
