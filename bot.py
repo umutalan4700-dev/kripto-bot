@@ -1,5 +1,6 @@
 import os, json, time, ccxt, pandas as pd
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 STATE, LEV, PCT, MAX_POS = 'state.json', 5, 0.08, 5
 STOCKS = {'AAPL','ACN','ADBE','ADI','AMZN','AMD','BABA','COIN','CRCL','GOOGL','INTC','META','MSFT','MSTR','NFLX','NVDA','ORCL','PLTR','TSLA','ACU','QQQ','SPY'}
@@ -28,7 +29,8 @@ def load():
     return {"balance": 10000.0, "wins": 0, "losses": 0, "positions": [], "logs": []}
 
 def log(st, act, sym, rsn, pnl=""):
-    st["logs"].insert(0, {"time": datetime.now().strftime("%H:%M:%S"), "action": act, "symbol": sym, "reason": rsn, "pnl": pnl})
+    t = datetime.now(ZoneInfo("Europe/Berlin")).strftime("%H:%M:%S")
+    st["logs"].insert(0, {"time": t, "action": act, "symbol": sym, "reason": rsn, "pnl": pnl})
     st["logs"] = st["logs"][:35]
 
 def is_crypto(sym, m):
@@ -50,7 +52,7 @@ def scan(ex, markets, full_scan=True, cached=[]):
         if vol < 100000:
             continue
         scored.append((s, vol * (1 + chg / 5)))
-    shortlist = [s for s, _ in sorted(scored, key=lambda x: x[1], reverse=True)[:40]]
+    shortlist = [s for s, _ in sorted(scored, key=lambda x: x[1], reverse=True)[:45]]
     cands = []
     for sym in shortlist:
         try:
@@ -66,10 +68,10 @@ def scan(ex, markets, full_scan=True, cached=[]):
             rsi = 100 - (100 / (1 + (gain / loss)))
             last_e9, last_e21, last_rsi, price = e9.iloc[-1], e21.iloc[-1], rsi.iloc[-1], float(df.iloc[-1]['c'])
             coin = sym.split('/')[0]
-            if last_e9 > last_e21 and 48 < last_rsi < 80:
-                cands.append({'symbol': coin, 'full': sym, 'side': 'LONG', 'score': round(80 + (last_rsi - 48), 1), 'price': price, 'reason': f"5M EMA9>21 RSI {last_rsi:.1f}"})
-            elif last_e9 < last_e21 and 20 < last_rsi < 52:
-                cands.append({'symbol': coin, 'full': sym, 'side': 'SHORT', 'score': round(80 + (52 - last_rsi), 1), 'price': price, 'reason': f"5M EMA9<21 RSI {last_rsi:.1f}"})
+            if last_e9 >= last_e21:
+                cands.append({'symbol': coin, 'full': sym, 'side': 'LONG', 'score': round(80 + abs(last_rsi - 50), 1), 'price': price, 'reason': f"5M LONG RSI {last_rsi:.1f}"})
+            else:
+                cands.append({'symbol': coin, 'full': sym, 'side': 'SHORT', 'score': round(80 + abs(50 - last_rsi), 1), 'price': price, 'reason': f"5M SHORT RSI {last_rsi:.1f}"})
         except Exception:
             continue
     return sorted(cands, key=lambda x: x['score'], reverse=True), tickers
@@ -84,11 +86,6 @@ def step(ex, st, markets, full_scan, cached):
         p["curr"] = curr
         raw = ((curr - p["entry"]) / p["entry"]) * 100
         p["pnl"] = (-raw if p["side"] == "SHORT" else raw) * LEV
-        if cs in STOCKS:
-            prof = p["margin"] * (p["pnl"] / 100)
-            st["balance"] += p["margin"] + prof
-            log(st, "SELL", cs, "Hisse filtrelendi", f"{prof:+.2f}$")
-            continue
         if p["pnl"] >= 1.2 and not p.get("lock"):
             p["lock"] = True
             log(st, "LOCK", cs, "Stop maliyete cekildi")
@@ -146,5 +143,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-    
