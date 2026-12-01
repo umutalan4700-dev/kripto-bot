@@ -1,118 +1,104 @@
-import json
-import os
+Import os, json, time, ccxt, pandas as pd
 from datetime import datetime
-import ccxt
 
-STATE = 'state.json'
-HTML = 'index.html'
-LEV = 10
-PCT = 0.02
-MAX_P = 5
-
-ex = ccxt.okx({
-    'enableRateLimit': True,
-    'options': {'defaultType': 'swap'}
-})
-
+ex = ccxt.okx({'enableRateLimit': True, 'options': {'defaultType': 'swap'}})
+STATE, LEV, PCT, MAX_P = 'state.json', 5, 0.08, 6
+STOCKS = {'AAPL','ACN','ADBE','ADI','AMZN','AMD','BABA','COIN','CRCL','GOOGL','INTC','META','MSFT','MSTR','NFLX','NVDA','ORCL','PLTR','TSLA','ACU','QQQ','SPY'}
 
 def load():
     if os.path.exists(STATE):
-        with open(STATE, 'r', encoding='utf-8') as f:
-            st = json.load(f)
-        st.setdefault('balance', 10000.0)
-        st.setdefault('wins', 0)
-        st.setdefault('losses', 0)
-        st.setdefault('positions', [])
-        st.setdefault('logs', [])
-        st.setdefault('history', [st.get('balance', 10000.0)])
-        return st
-    return {
-        'balance': 10000.0,
-        'wins': 0,
-        'losses': 0,
-        'positions': [],
-        'logs': [],
-        'history': [10000.0]
-    }
+        return json.load(open(STATE, 'r', encoding='utf-8'))
+    return {"balance": 10000.0, "wins": 0, "losses": 0, "positions": [], "logs": []}
 
+def log(st, act, sym, rsn, pnl=""):
+    st["logs"].insert(0, {"time": datetime.now().strftime("%H:%M:%S"), "action": act, "symbol": sym, "reason": rsn, "pnl": pnl})
+    st["logs"] = st["logs"][:35]
 
-def save_state(st):
-    st['history'].append(round(st['balance'], 6))
-    st['history'] = st['history'][-100:]
-    with open(STATE, 'w', encoding='utf-8') as f:
-        json.dump(st, f, indent=2, ensure_ascii=False)
+def is_crypto(sym, m):
+    base = sym.split('/')
+    base = base if isinstance(base, str) else base[0]
+    if base in STOCKS or str(m.get('info', {}).get('instFamily', '')).endswith('-USD'):
+        return False
+    return bool(m.get('swap') and m.get('quote') == 'USDT' and m.get('active', True))
 
-
-def log(st, act, sym, rsn, pnl=''):
-    st['logs'].insert(0, {
-        'time': datetime.now().strftime('%H:%M:%S'),
-        'action': act,
-        'symbol': sym,
-        'reason': rsn,
-        'pnl': pnl
-    })
-    st['logs'] = st['logs'][:25]
-
-
-def update_html(st):
-    if not os.path.exists(HTML):
-        return
-    try:
-        with open(HTML, 'r', encoding='utf-8') as f:
-            content = f.read()
-        marker = '/*BOT_STATE*/'
-        payload = f'/*BOT_STATE*/ window.BOT_STATE = {json.dumps(st, ensure_ascii=False)}; /*/BOT_STATE*/'
-        if marker in content and '/*/BOT_STATE*/' in content:
-            start = content.index(marker)
-            end = content.index('/*/BOT_STATE*/') + len('/*/BOT_STATE*/')
-            content = content[:start] + payload + content[end:]
-            with open(HTML, 'w', encoding='utf-8') as f:
-                f.write(content)
-    except Exception:
-        pass
-
-
-def manage_positions(st, tickers):
-    remaining = []
-    for pos in st['positions']:
-        sym = pos['symbol']
-        full = pos['full']
-        side = pos['side']
-        entry = float(pos['entry'])
-        margin = float(pos['margin'])
-        locked = bool(pos.get('lock', False))
-
-        t = tickers.get(full) or tickers.get(sym)
-        curr = float(t['last']) if t and t.get('last') else float(pos.get('curr', entry))
-        pos['curr'] = curr
-
-        if entry <= 0:
-            remaining.append(pos)
+def scan(markets, full_scan=True, cached=[]):
+    tickers = ex.fetch_tickers()
+    if not full_scan and cached:
+        return cached, tickers
+    scored_universe = []
+    for s, m in markets.items():
+        if not is_crypto(s, m) or s not in tickers:
             continue
-
-        raw_pct = ((curr - entry) / entry) if side == 'LONG' else ((entry - curr) / entry)
-        lev_pct = raw_pct * LEV
-        pnl = margin * lev_pct
-        pos['pnl'] = round(pnl, 4)
-
-        if lev_pct >= 0.03 and not locked:
-            pos['lock'] = True
-            log(st, 'LOCK', sym, 'Stop maliyete cekildi', '')
-            remaining.append(pos)
+        t = tickers[s]
+        vol = float(t.get('quoteVolume') or 0)
+        chg = abs(float(t.get('percentage') or 0))
+        if vol < 500000:
             continue
-
-        if locked and lev_pct <= 0.002:
-            st['balance'] += margin + pnl
-            st['wins'] += 1
-            log(st, 'PROFIT', sym, 'Sifir risk kapandi', f'+${max(pnl, 0):.2f}')
+        scored_universe.append((s, vol * (1 + chg / 5)))
+    shortlist = [s for s, _ in sorted(scored_universe, key=lambda x: x[1], reverse=True)[:65]]
+    cands = []
+    for sym in shortlist:
+        try:
+            bars = ex.fetch_ohlcv(sym, timeframe='5m', limit=30)
+            df = pd.DataFrame(bars, columns=['t', 'o', 'h', 'l', 'c', 'v'])
+            e9, e21 = df['c'].ewm(span=9, adjust=False).mean(), df['c'].ewm(span=21, adjust=False).mean()
+            d = df['c'].diff()
+            rsi = 100 - (100 / (1 + (d.where(d > 0, 0).rolling(14).mean() / (-d.where(d < 0, 0)).rolling(14).mean())))
+            last_e9, last_e21, last_rsi, price = e9.iloc[-1], e21.iloc[-1], rsi.iloc[-1], float(df.iloc[-1]['c'])
+            vol_ok = df['v'].iloc[-1] > df['v'].iloc[-10:-1].mean() * 0.85
+            coin = sym.split('/')[0]
+            if vol_ok and last_e9 > last_e21 and 52 < last_rsi < 74:
+                cands.append({'symbol': coin, 'full': sym, 'side': 'LONG', 'score': round(80 + (last_rsi - 50), 1), 'price': price, 'reason': f"5M EMA9>21 RSI {last_rsi:.1f}"})
+            elif vol_ok and last_e9 < last_e21 and 26 < last_rsi < 48:
+                cands.append({'symbol': coin, 'full': sym, 'side': 'SHORT', 'score': round(80 + (50 - last_rsi), 1), 'price': price, 'reason': f"5M EMA9<21 RSI {last_rsi:.1f}"})
+        except Exception:
             continue
+    return sorted(cands, key=lambda x: x['score'], reverse=True), tickers
 
-        if lev_pct >= 0.06:
-            st['balance'] += margin + pnl
-            st['wins'] += 1
-            log(st, 'SELL', sym, 'Hedef kar alindi', f'+${pnl:.2f}')
+def step(st, markets, full_scan, cached):
+    cands, tickers = scan(markets, full_scan, cached)
+    rem = []
+    for p in st["positions"]:
+        cs = p["symbol"][0] if isinstance(p["symbol"], list) else str(p["symbol"]).split('/')[0]
+        p["symbol"] = cs
+        curr = float(tickers.get(p["full"], {}).get('last') or p['curr'])
+        p["curr"], raw = curr, ((curr - p["entry"]) / p["entry"]) * 100
+        p["pnl"] = (-raw if p["side"] == "SHORT" else raw) * LEV
+        if cs in STOCKS:
+            prof = p["margin"] * (p["pnl"] / 100); st["balance"] += p["margin"] + prof; log(st, "SELL", cs, "Hisse filtrelendi", f"{prof:+.2f}$")
             continue
+        if p["pnl"] >= 1.2 and not p.get("lock"):
+            p["lock"] = True; log(st, "LOCK", cs, "Stop maliyete cekildi")
+        if p["pnl"] >= 2.8:
+            prof = p["margin"] * (p["pnl"] / 100); st["balance"] += p["margin"] + prof; st["wins"] += 1; log(st, "SELL", cs, "Hedef kar", f"+${prof:.2f}")
+        elif p.get("lock") and p["pnl"] <= 0.15:
+            prof = p["margin"] * (p["pnl"] / 100); st["balance"] += p["margin"] + prof; st["wins"] += 1; log(st, "PROFIT", cs, "Sifir risk kapandi", f"+${prof:.2f}")
+        elif p["pnl"] <= -1.2:
+            loss = p["margin"] * (abs(p["pnl"]) / 100); st["balance"] += p["margin"] - loss; st["losses"] += 1; log(st, "STOP", cs, "Zarar kesildi", f"-${loss:.2f}")
+        else:
+            rem.append(p)
+    st["positions"] = rem
+    opens = [p["symbol"] for p in st["positions"]]
+    for c in cands:
+        if len(st["positions"]) >= MAX_P or c["symbol"] in opens: continue
+        m = st["balance"] * PCT
+        if m < 10: break
+        st["balance"] -= m
+        st["positions"].append({"symbol": c["symbol"], "full": c["full"], "side": c["side"], "entry": c["price"], "curr": c["price"], "margin": m, "pnl": 0.0, "lock": False})
+        log(st, "BUY", c["symbol"], f"{c['side']} {LEV}x ({c['reason']})")
+    json.dump(st, open(STATE, 'w', encoding='utf-8'), indent=2)
+    return cands
 
-        if lev_pct <= -0.04:
-            st['balance'] += max(margin + pnl, 0.0)
-            st['losses'] +=
+def main():
+    st, markets, cached, end_t = load(), ex.load_markets(), [], time.time() + 810
+    i = 0
+    while time.time() < end_t:
+        try:
+            cached = step(st, markets, i % 4 == 0, cached)
+            i += 1
+        except Exception:
+            pass
+        time.sleep(15)
+
+if __name__ == "__main__":
+    main()
