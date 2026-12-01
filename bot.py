@@ -9,7 +9,7 @@ STATE_FILE = "state.json"
 LEV = 5
 PCT = 0.08
 MAX_P = 3
-TOP_N = 25
+TOP_N = 40
 DEMO_MODE = True
 
 STOCKS = {"AAPL", "ACN", "ADBE", "ADI", "AMZN", "AMD"}
@@ -80,7 +80,7 @@ def scan_markets(ex, markets):
         t = tickers[sym]
         vol = float(t.get("quoteVolume") or 0)
         chg = abs(float(t.get("percentage") or 0))
-        if vol < 100000:
+        if vol < 50000:
             continue
         score = vol * (1 + chg / 2)
         universe.append((sym, score))
@@ -106,15 +106,16 @@ def scan_markets(ex, markets):
             last_e9 = float(e9.iloc[-1])
             last_e21 = float(e21.iloc[-1])
             last_rsi = float(rsi.iloc[-1])
-            vol_ok = float(df["v"].iloc[-1]) >= float(df["v"].rolling(10).mean().iloc[-1] or 0)
+            avg_vol = float(df["v"].rolling(10).mean().iloc[-1] or 0)
+            vol_ok = avg_vol <= 0 or float(df["v"].iloc[-1]) >= avg_vol * 0.7
 
             coin = sym.split("/")[0]
             trend_long = last_e9 >= last_e21
             trend_short = last_e9 <= last_e21
 
-            if vol_ok and trend_long and 50 < last_rsi < 75:
+            if vol_ok and trend_long and 45 <= last_rsi <= 78:
                 cands.append({"symbol": coin, "full": sym, "side": "LONG", "score": last_rsi})
-            elif vol_ok and trend_short and 25 < last_rsi < 50:
+            elif vol_ok and trend_short and 22 <= last_rsi <= 55:
                 cands.append({"symbol": coin, "full": sym, "side": "SHORT", "score": 100 - last_rsi})
         except Exception:
             continue
