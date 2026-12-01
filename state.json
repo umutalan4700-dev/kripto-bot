@@ -5,6 +5,13 @@
   "positions": [],
   "logs": [
     {
+      "time": "18:27:27",
+      "action": "SCAN",
+      "symbol": "BOT",
+      "reason": "0 aday tarandi",
+      "pnl": ""
+    },
+    {
       "time": "18:20:08",
       "action": "SCAN",
       "symbol": "BOT",
