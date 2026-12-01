@@ -133,16 +133,18 @@ def main():
         log(st, "ERR", "API", "Borsa baglantisi engellendi")
         json.dump(st, open(STATE, 'w', encoding='utf-8'), indent=2)
         return
-    log(st, "SYS", src, f"Motor aktif ({len(markets)} parite)")
-    cached, end_t, i = [], time.time() + 780, 0
+    log(st, "SYS", src, f"7/24 Motor ({len(markets)} parite)")
+    cached, end_t, i = [], time.time() + 180, 0
     while time.time() < end_t:
         try:
-            cached = step(ex, st, markets, i % 4 == 0, cached)
+            cached = step(ex, st, markets, i % 3 == 0, cached)
             i += 1
         except Exception as e:
             log(st, "ERR", "STEP", str(e)[:45])
             json.dump(st, open(STATE, 'w', encoding='utf-8'), indent=2)
-        time.sleep(15)
+        time.sleep(5)
 
 if __name__ == "__main__":
     main()
+
+    
