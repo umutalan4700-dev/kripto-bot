@@ -1,8 +1,8 @@
-Import os, json, time, ccxt, pandas as pd
+import os, json, time, ccxt, pandas as pd
 from datetime import datetime
 
 ex = ccxt.okx({'enableRateLimit': True, 'options': {'defaultType': 'swap'}})
-STATE, LEV, PCT, MAX_P = 'state.json', 5, 0.08, 6
+STATE, LEV, PCT = 'state.json', 5, 0.08
 STOCKS = {'AAPL','ACN','ADBE','ADI','AMZN','AMD','BABA','COIN','CRCL','GOOGL','INTC','META','MSFT','MSTR','NFLX','NVDA','ORCL','PLTR','TSLA','ACU','QQQ','SPY'}
 
 def load():
@@ -15,8 +15,7 @@ def log(st, act, sym, rsn, pnl=""):
     st["logs"] = st["logs"][:35]
 
 def is_crypto(sym, m):
-    base = sym.split('/')
-    base = base if isinstance(base, str) else base[0]
+    base = sym.split('/')[0]
     if base in STOCKS or str(m.get('info', {}).get('instFamily', '')).endswith('-USD'):
         return False
     return bool(m.get('swap') and m.get('quote') == 'USDT' and m.get('active', True))
@@ -80,10 +79,11 @@ def step(st, markets, full_scan, cached):
     st["positions"] = rem
     opens = [p["symbol"] for p in st["positions"]]
     for c in cands:
-        if len(st["positions"]) >= MAX_P or c["symbol"] in opens: continue
+        if c["symbol"] in opens: continue
         m = st["balance"] * PCT
         if m < 10: break
         st["balance"] -= m
+        opens.append(c["symbol"])
         st["positions"].append({"symbol": c["symbol"], "full": c["full"], "side": c["side"], "entry": c["price"], "curr": c["price"], "margin": m, "pnl": 0.0, "lock": False})
         log(st, "BUY", c["symbol"], f"{c['side']} {LEV}x ({c['reason']})")
     json.dump(st, open(STATE, 'w', encoding='utf-8'), indent=2)
