@@ -120,14 +120,14 @@
       "time": "12:24:56",
       "action": "BUY",
       "symbol": "ADI",
-      "reason": "LONG 5x • Skor:101.7 (15m EMA9>21 | RSI 64.7)",
+      "reason": "LONG 5x \u2022 Skor:101.7 (15m EMA9>21 | RSI 64.7)",
       "pnl": ""
     },
     {
       "time": "12:24:56",
       "action": "BUY",
       "symbol": "2Z",
-      "reason": "LONG 5x • Skor:104.1 (15m EMA9>21 | RSI 67.1)",
+      "reason": "LONG 5x \u2022 Skor:104.1 (15m EMA9>21 | RSI 67.1)",
       "pnl": ""
     },
     {
@@ -148,14 +148,14 @@
       "time": "11:13:18",
       "action": "BUY",
       "symbol": "OKB",
-      "reason": "LONG 5x • Skor:106.0 (15m EMA9>21 | RSI 69.0)",
+      "reason": "LONG 5x \u2022 Skor:106.0 (15m EMA9>21 | RSI 69.0)",
       "pnl": ""
     },
     {
       "time": "11:13:18",
       "action": "BUY",
       "symbol": "ANTHROPIC",
-      "reason": "LONG 5x • Skor:106.5 (15m EMA9>21 | RSI 69.5)",
+      "reason": "LONG 5x \u2022 Skor:106.5 (15m EMA9>21 | RSI 69.5)",
       "pnl": ""
     },
     {
@@ -176,14 +176,14 @@
       "time": "10:19:28",
       "action": "BUY",
       "symbol": "ZEC",
-      "reason": "SHORT 5x • Skor:108.1 (15m EMA9<21 | RSI 28.9)",
+      "reason": "SHORT 5x \u2022 Skor:108.1 (15m EMA9<21 | RSI 28.9)",
       "pnl": ""
     },
     {
       "time": "10:19:28",
       "action": "BUY",
       "symbol": "ALLO",
-      "reason": "SHORT 5x • Skor:108.7 (15m EMA9<21 | RSI 28.3)",
+      "reason": "SHORT 5x \u2022 Skor:108.7 (15m EMA9<21 | RSI 28.3)",
       "pnl": ""
     },
     {
@@ -204,21 +204,21 @@
       "time": "09:59:24",
       "action": "BUY",
       "symbol": "ACN",
-      "reason": "SHORT 5x • Skor:100.6 (15m EMA9<21 | RSI 31.4)",
+      "reason": "SHORT 5x \u2022 Skor:100.6 (15m EMA9<21 | RSI 31.4)",
       "pnl": ""
     },
     {
       "time": "09:59:24",
       "action": "BUY",
       "symbol": "ADA",
-      "reason": "SHORT 5x • Skor:102.4 (15m EMA9<21 | RSI 34.6)",
+      "reason": "SHORT 5x \u2022 Skor:102.4 (15m EMA9<21 | RSI 34.6)",
       "pnl": ""
     },
     {
       "time": "09:59:24",
       "action": "BUY",
       "symbol": "AAPL",
-      "reason": "SHORT 5x • Skor:103.7 (15m EMA9<21 | RSI 28.3)",
+      "reason": "SHORT 5x \u2022 Skor:103.7 (15m EMA9<21 | RSI 28.3)",
       "pnl": ""
     },
     {
