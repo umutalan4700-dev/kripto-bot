@@ -5,6 +5,13 @@
   "positions": [],
   "logs": [
     {
+      "time": "00:34:56",
+      "action": "SYS",
+      "symbol": "OKX",
+      "reason": "7/24 Motor (4543 parite)",
+      "pnl": ""
+    },
+    {
       "time": "23:01:20",
       "action": "SYS",
       "symbol": "OKX",
