@@ -1,48 +1,23 @@
 name: Kripto Terminal Bot
-
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
-
-concurrency:
-  group: quant-bot-loop
-  cancel-in-progress: false
-
 permissions:
   contents: write
-
 jobs:
   run-bot:
     runs-on: ubuntu-latest
     steps:
-      - name: Kodu Cek
-        uses: actions/checkout@v4
-
-      - name: Python Kur
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
-
-      - name: Kutuphaneleri Yukle
-        run: pip install ccxt pandas
-
-      - name: Canli Bot ve Anlik Senkronizasyon
-        run: |
-          git config --local user.email "bot@github.com"
-          git config --local user.name "Grok Terminal Bot"
-          python bot.py &
-          BOT_PID=$!
-          while kill -0 $BOT_PID 2>/dev/null; do
-            sleep 45
-            if [ -n "$(git status --porcelain state.json)" ]; then
-              git add state.json
-              git commit -m "Canli piyasa senkronizasyonu" || true
-              git pull --rebase || true
-              git push || true
-            fi
-          done
+          python-version: '3.11'
+      - run: pip install ccxt pandas
+      - run: python bot.py
+      - run: |
+          git config user.name "bot"
+          git config user.email "bot@://github.com"
           git add state.json
-          git commit -m "Dongu tamamlandi" || true
-          git pull --rebase || true
-          git push || true
+          git commit -m "update" || exit 0
+          git push
