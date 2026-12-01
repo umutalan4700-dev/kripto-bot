@@ -135,7 +135,6 @@ def push_state():
 
 
 def step(ex, st, markets):
-    before = json.dumps(st, sort_keys=True)
     cands, tickers = scan_markets(ex, markets)
     remaining = []
 
@@ -203,10 +202,9 @@ def step(ex, st, markets):
         open_syms.add(c["symbol"])
         add_log(st, "BUY", c["symbol"], f"{c['side']} sinyal", "")
 
-    after = json.dumps(st, sort_keys=True)
-    if before != after:
-        save_state(st)
-        push_state()
+    add_log(st, "SCAN", "BOT", f"{len(cands)} aday tarandi", "")
+    save_state(st)
+    push_state()
 
 
 def main():
