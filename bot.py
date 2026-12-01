@@ -2,7 +2,7 @@ import os, json, time, ccxt, pandas as pd
 from datetime import datetime
 
 ex = ccxt.okx({'enableRateLimit': True, 'options': {'defaultType': 'swap'}})
-STATE, LEV, PCT, MIN_CASH_RATIO = 'state.json', 5, 0.06, 0.20
+STATE, LEV, PCT = 'state.json', 5, 0.08
 STOCKS = {'AAPL','ACN','ADBE','ADI','AMZN','AMD','BABA','COIN','CRCL','GOOGL','INTC','META','MSFT','MSTR','NFLX','NVDA','ORCL','PLTR','TSLA','ACU','QQQ','SPY'}
 
 def load():
@@ -31,35 +31,28 @@ def scan(markets, full_scan=True, cached=[]):
         t = tickers[s]
         vol = float(t.get('quoteVolume') or 0)
         chg = abs(float(t.get('percentage') or 0))
-        if vol < 1000000:
+        if vol < 250000:
             continue
         scored_universe.append((s, vol * (1 + chg / 5)))
-    shortlist = [s for s, _ in sorted(scored_universe, key=lambda x: x[1], reverse=True)[:50]]
+    shortlist = [s for s, _ in sorted(scored_universe, key=lambda x: x[1], reverse=True)[:65]]
     cands = []
     for sym in shortlist:
         try:
-            b5 = ex.fetch_ohlcv(sym, timeframe='5m', limit=30)
-            b15 = ex.fetch_ohlcv(sym, timeframe='15m', limit=25)
-            df = pd.DataFrame(b5, columns=['t', 'o', 'h', 'l', 'c', 'v'])
-            df15 = pd.DataFrame(b15, columns=['t', 'o', 'h', 'l', 'c', 'v'])
+            bars = ex.fetch_ohlcv(sym, timeframe='5m', limit=30)
+            df = pd.DataFrame(bars, columns=['t', 'o', 'h', 'l', 'c', 'v'])
             e9, e21 = df['c'].ewm(span=9, adjust=False).mean(), df['c'].ewm(span=21, adjust=False).mean()
-            h9, h21 = df15['c'].ewm(span=9, adjust=False).mean().iloc[-1], df15['c'].ewm(span=21, adjust=False).mean().iloc[-1]
             d = df['c'].diff()
             rsi = 100 - (100 / (1 + (d.where(d > 0, 0).rolling(14).mean() / (-d.where(d < 0, 0)).rolling(14).mean())))
             last_e9, last_e21, last_rsi, price = e9.iloc[-1], e21.iloc[-1], rsi.iloc[-1], float(df.iloc[-1]['c'])
-            vol_ok = df['v'].iloc[-1] > df['v'].iloc[-10:-1].mean() * 0.95
             coin = sym.split('/')[0]
-            if vol_ok and last_e9 > last_e21 and h9 > h21 and 54 < last_rsi < 72:
-                sc = round(80 + (last_rsi - 50), 1)
-                if sc >= 85:
-                    cands.append({'symbol': coin, 'full': sym, 'side': 'LONG', 'score': sc, 'price': price, 'reason': f"5M+15M Bull RSI {last_rsi:.1f}"})
-            elif vol_ok and last_e9 < last_e21 and h9 < h21 and 28 < last_rsi < 46:
-                sc = round(80 + (50 - last_rsi), 1)
-                if sc >= 85:
-                    cands.append({'symbol': coin, 'full': sym, 'side': 'SHORT', 'score': sc, 'price': price, 'reason': f"5M+15M Bear RSI {last_rsi:.1f}"})
+            if last_e9 > last_e21 and 50 < last_rsi < 78:
+                cands.append({'symbol': coin, 'full': sym, 'side': 'LONG', 'score': round(80 + (last_rsi - 50), 1), 'price': price, 'reason': f"5M EMA9>21 RSI {last_rsi:.1f}"})
+            elif last_e9 < last_e21 and 22 < last_rsi < 50:
+                cands.append({'symbol': coin, 'full': sym, 'side': 'SHORT', 'score': round(80 + (50 - last_rsi), 1), 'price': price, 'reason': f"5M EMA9<21 RSI {last_rsi:.1f}"})
         except Exception:
             continue
     return sorted(cands, key=lambda x: x['score'], reverse=True), tickers
+
 def step(st, markets, full_scan, cached):
     cands, tickers = scan(markets, full_scan, cached)
     rem = []
@@ -84,12 +77,10 @@ def step(st, markets, full_scan, cached):
             rem.append(p)
     st["positions"] = rem
     opens = [p["symbol"] for p in st["positions"]]
-    total_eq = st["balance"] + sum(p["margin"] for p in st["positions"])
-    min_cash = total_eq * MIN_CASH_RATIO
     for c in cands:
         if c["symbol"] in opens: continue
-        m = total_eq * PCT
-        if st["balance"] - m < min_cash or m < 15: break
+        m = st["balance"] * PCT
+        if m < 10: break
         st["balance"] -= m
         opens.append(c["symbol"])
         st["positions"].append({"symbol": c["symbol"], "full": c["full"], "side": c["side"], "entry": c["price"], "curr": c["price"], "margin": m, "pnl": 0.0, "lock": False})
