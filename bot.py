@@ -1,18 +1,26 @@
 import os
 import json
+import time
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 import ccxt
 import pandas as pd
 
 STATE_FILE = "state.json"
 LEV = 5
 PCT = 0.08
-MAX_P = 3
-TOP_N = 40
+MAX_P = 5
+TOP_N = 60
+CYCLE_SECONDS = 60
+MAX_RUN_SECONDS = 50 * 60
 DEMO_MODE = True
 
+TR_TZ = timezone(timedelta(hours=3))
 STOCKS = {"AAPL", "ACN", "ADBE", "ADI", "AMZN", "AMD"}
+
+
+def now_tr():
+    return datetime.now(TR_TZ).strftime("%H:%M:%S")
 
 
 def create_exchange():
@@ -24,7 +32,10 @@ def create_exchange():
         "options": {"defaultType": "swap"},
     })
     if DEMO_MODE and hasattr(ex, "set_sandbox_mode"):
-        ex.set_sandbox_mode(True)
+        try:
+            ex.set_sandbox_mode(True)
+        except Exception:
+            pass
     return ex
 
 
@@ -54,20 +65,20 @@ def save_state(st):
 
 def add_log(st, action, symbol, reason, pnl=""):
     st["logs"].insert(0, {
-        "time": datetime.now().strftime("%H:%M:%S"),
+        "time": now_tr(),
         "action": action,
         "symbol": symbol,
         "reason": reason,
         "pnl": pnl,
     })
-    st["logs"] = st["logs"][:35]
+    st["logs"] = st["logs"][:40]
 
 
-def is_crypto(sym, market):
+def is_crypto_swap(sym, market):
     coin = str(sym).split("/")[0].upper()
     if coin in STOCKS:
         return False
-    return bool(market.get("swap")) and market.get("quote") == "USDT"
+    return bool(market.get("swap")) and market.get("quote") == "USDT" and market.get("active", True)
 
 
 def scan_markets(ex, markets):
@@ -75,14 +86,15 @@ def scan_markets(ex, markets):
     universe = []
 
     for sym, market in markets.items():
-        if not is_crypto(sym, market) or sym not in tickers:
+        if not is_crypto_swap(sym, market) or sym not in tickers:
             continue
         t = tickers[sym]
+        last_price = float(t.get("last") or 0)
+        if last_price <= 0:
+            continue
         vol = float(t.get("quoteVolume") or 0)
         chg = abs(float(t.get("percentage") or 0))
-        if vol < 50000:
-            continue
-        score = vol * (1 + chg / 2)
+        score = max(vol, 1.0) * (1.0 + chg)
         universe.append((sym, score))
 
     universe.sort(key=lambda x: x[1], reverse=True)
@@ -90,130 +102,58 @@ def scan_markets(ex, markets):
 
     for sym, _ in universe[:TOP_N]:
         try:
-            bars = ex.fetch_ohlcv(sym, timeframe="5m", limit=60)
-            if not bars or len(bars) < 25:
+            bars = ex.fetch_ohlcv(sym, timeframe="5m", limit=35)
+            if not bars or len(bars) < 22:
                 continue
             df = pd.DataFrame(bars, columns=["ts", "o", "h", "l", "c", "v"])
-            e9 = df["c"].ewm(span=9, adjust=False).mean()
-            e21 = df["c"].ewm(span=21, adjust=False).mean()
-
-            diff = df["c"].diff()
-            gain = diff.where(diff > 0, 0.0).rolling(14).mean()
-            loss = (-diff.where(diff < 0, 0.0)).rolling(14).mean()
-            rs = gain / loss.replace(0, 1e-9)
-            rsi = 100 - (100 / (1 + rs))
-
-            last_e9 = float(e9.iloc[-1])
-            last_e21 = float(e21.iloc[-1])
-            last_rsi = float(rsi.iloc[-1])
-            avg_vol = float(df["v"].rolling(10).mean().iloc[-1] or 0)
-            vol_ok = avg_vol <= 0 or float(df["v"].iloc[-1]) >= avg_vol * 0.7
-
+            e9 = float(df["c"].ewm(span=9, adjust=False).mean().iloc[-1])
+            e21 = float(df["c"].ewm(span=21, adjust=False).mean().iloc[-1])
+            last_close = float(df["c"].iloc[-1])
             coin = sym.split("/")[0]
-            trend_long = last_e9 >= last_e21
-            trend_short = last_e9 <= last_e21
 
-            if vol_ok and trend_long and 45 <= last_rsi <= 78:
-                cands.append({"symbol": coin, "full": sym, "side": "LONG", "score": last_rsi})
-            elif vol_ok and trend_short and 22 <= last_rsi <= 55:
-                cands.append({"symbol": coin, "full": sym, "side": "SHORT", "score": 100 - last_rsi})
+            if e9 > e21:
+                strength = ((e9 - e21) / e21) * 100.0
+                cands.append({
+                    "symbol": coin,
+                    "full": sym,
+                    "side": "LONG",
+                    "price": last_close,
+                    "score": strength,
+                })
+            elif e9 < e21:
+                strength = ((e21 - e9) / e21) * 100.0
+                cands.append({
+                    "symbol": coin,
+                    "full": sym,
+                    "side": "SHORT",
+                    "price": last_close,
+                    "score": strength,
+                })
         except Exception:
             continue
 
     cands.sort(key=lambda x: x["score"], reverse=True)
-    return cands, tickers
+    return cands, tickers, len(universe)
+
+
+def pull_latest_state():
+    try:
+        subprocess.run(["git", "pull", "--rebase", "--autostash"], check=True)
+    except Exception as e:
+        print("Git pull uyarisi:", e)
 
 
 def push_state():
     try:
+        subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
+        subprocess.run(["git", "config", "user.email", "github-actions[bot]@users.noreply.github.com"], check=True)
         subprocess.run(["git", "add", STATE_FILE], check=True)
         status = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True, check=True)
         if status.stdout.strip():
-            subprocess.run(["git", "commit", "-m", "Update bot state"], check=True)
+            subprocess.run(["git", "commit", "-m", f"Bot update {now_tr()}"], check=True)
             subprocess.run(["git", "push"], check=True)
     except Exception as e:
-        print("Git push uyarisi:", e)
+        print("Git push hatasi:", e)
 
 
-def step(ex, st, markets):
-    cands, tickers = scan_markets(ex, markets)
-    remaining = []
-
-    for p in st.get("positions", []):
-        sym_full = p.get("full")
-        if not sym_full or sym_full not in tickers:
-            remaining.append(p)
-            continue
-
-        curr = float(tickers[sym_full].get("last") or p.get("entry", 0))
-        entry = float(p.get("entry", curr))
-        margin = float(p.get("margin", 0))
-        side = p.get("side", "LONG")
-
-        raw_pct = ((curr - entry) / entry) * 100 * LEV if entry else 0.0
-        pnl_pct = -raw_pct if side == "SHORT" else raw_pct
-        p["curr"] = curr
-        p["pnl"] = round(pnl_pct, 2)
-
-        if pnl_pct >= 1.5 and not p.get("lock"):
-            p["lock"] = True
-            add_log(st, "LOCK", p["symbol"], "Stop maliyete cekildi", "")
-
-        if pnl_pct >= 3.2:
-            prof = round(margin * (pnl_pct / 100), 2)
-            st["balance"] = round(st["balance"] + margin + prof, 4)
-            st["wins"] += 1
-            add_log(st, "PROFIT", p["symbol"], "Hedef alindi", f"+${prof}")
-        elif p.get("lock") and pnl_pct <= 0.5:
-            prof = round(margin * (pnl_pct / 100), 2)
-            st["balance"] = round(st["balance"] + margin + prof, 4)
-            st["wins"] += 1
-            add_log(st, "SELL", p["symbol"], "Kilitli kar korundu", f"+${prof}")
-        elif pnl_pct <= -1.2:
-            loss = round(margin * (abs(pnl_pct) / 100), 2)
-            st["balance"] = round(max(0.0, st["balance"] + margin - loss), 4)
-            st["losses"] += 1
-            add_log(st, "SELL", p["symbol"], "Stop calisti", f"-${loss}")
-        else:
-            remaining.append(p)
-
-    st["positions"] = remaining
-    open_syms = {p["symbol"] for p in st["positions"]}
-
-    for c in cands:
-        if len(st["positions"]) >= MAX_P or c["symbol"] in open_syms:
-            continue
-        margin = round(st["balance"] * PCT, 2)
-        if margin < 10:
-            break
-        price = float(tickers[c["full"]].get("last") or 0)
-        if price <= 0:
-            continue
-        st["balance"] = round(st["balance"] - margin, 4)
-        st["positions"].append({
-            "symbol": c["symbol"],
-            "full": c["full"],
-            "side": c["side"],
-            "entry": price,
-            "curr": price,
-            "margin": margin,
-            "pnl": 0.0,
-            "lock": False,
-        })
-        open_syms.add(c["symbol"])
-        add_log(st, "BUY", c["symbol"], f"{c['side']} sinyal", "")
-
-    add_log(st, "SCAN", "BOT", f"{len(cands)} aday tarandi", "")
-    save_state(st)
-    push_state()
-
-
-def main():
-    ex = create_exchange()
-    st = load_state()
-    markets = ex.load_markets()
-    step(ex, st, markets)
-
-
-if __name__ == "__main__":
-    main()
+def step(ex
