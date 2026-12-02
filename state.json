@@ -5,6 +5,13 @@
   "positions": [],
   "logs": [
     {
+      "time": "19:25:50",
+      "action": "ERR",
+      "symbol": "API",
+      "reason": "HTTP Error 404: Not Found",
+      "pnl": ""
+    },
+    {
       "time": "17:28:55",
       "action": "ERR",
       "symbol": "API",
@@ -241,13 +248,6 @@
       "symbol": "ZEC",
       "reason": "Risk algilandi, zarari kesildi",
       "pnl": "-$26.23"
-    },
-    {
-      "time": "11:13:18",
-      "action": "STOP",
-      "symbol": "ALLO",
-      "reason": "Risk algilandi, zarari kesildi",
-      "pnl": "-$8.53"
     }
   ],
   "history": [
