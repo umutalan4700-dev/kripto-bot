@@ -13,7 +13,7 @@ def load():
     if os.path.exists(STATE):
         try: return json.load(open(STATE, 'r', encoding='utf-8'))
         except Exception: pass
-    return {"balance": 10000.0, "wins": 0, "losses": 0, "positions": [], "logs": []}
+    return {"balance": 10000.0, "wins": 0, "losses": 0, "positions": [], "logs": [], "candles": {}}
 
 def log(st, act, sym, rsn, pnl=""):
     t = datetime.now(ZoneInfo("Europe/Berlin")).strftime("%H:%M:%S")
@@ -23,17 +23,25 @@ def log(st, act, sym, rsn, pnl=""):
 def get_markets():
     data = get_json("https://gateio.ws")
     tickers = {x['contract']: float(x['last']) for x in data if float(x.get('last', 0)) > 0}
-    ranked = sorted([x for x in data if float(x.get('volume_24h_usd', 0)) > 500000], key=lambda x: abs(float(x.get('change_percentage', 0))), reverse=True)[:25]
+    ranked = sorted([x for x in data if float(x.get('volume_24h_usd', 0)) > 500000], key=lambda x: abs(float(x.get('change_percentage', 0))), reverse=True)[:20]
     return tickers, ranked
-def scan(ranked):
+def fetch_bars(sym):
+    bars = get_json(f"https://gateio.ws{sym}&interval=5m&limit=24")
+    return [[float(b['o']), float(b['h']), float(b['l']), float(b['c']), float(b.get('v', 1))] for b in bars]
+
+def scan(st, ranked):
+    st.setdefault("candles", {})
+    try: st["candles"]["BTC"] = fetch_bars("BTC_USDT")
+    except Exception: pass
     cands = []
     for item in ranked:
         sym = item['contract']
         coin = sym.replace('_USDT', '')
         try:
-            bars = get_json(f"https://gateio.ws{sym}&interval=5m&limit=30")
-            if len(bars) < 22: continue
-            closes = pd.Series([float(b['c']) for b in bars])
+            ohlc = fetch_bars(sym)
+            if len(ohlc) < 22: continue
+            st["candles"][coin] = ohlc
+            closes = pd.Series([b[3] for b in ohlc])
             e9 = closes.ewm(span=9, adjust=False).mean().iloc[-1]
             e21 = closes.ewm(span=21, adjust=False).mean().iloc[-1]
             d = closes.diff()
@@ -48,7 +56,7 @@ def scan(ranked):
 
 def step(st, full_scan, cached):
     tickers, ranked = get_markets()
-    cands = scan(ranked) if (full_scan or not cached) else cached
+    cands = scan(st, ranked) if (full_scan or not cached) else cached
     rem = []
     for p in st["positions"]:
         cs = p["symbol"]
