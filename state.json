@@ -5,6 +5,13 @@
   "positions": [],
   "logs": [
     {
+      "time": "23:20:03",
+      "action": "ERR",
+      "symbol": "API",
+      "reason": "HTTP Error 404: Not Found",
+      "pnl": ""
+    },
+    {
       "time": "21:31:54",
       "action": "ERR",
       "symbol": "API",
@@ -240,13 +247,6 @@
       "action": "BUY",
       "symbol": "OKB",
       "reason": "LONG 5x \u2022 Skor:106.0 (15m EMA9>21 | RSI 69.0)",
-      "pnl": ""
-    },
-    {
-      "time": "11:13:18",
-      "action": "BUY",
-      "symbol": "ANTHROPIC",
-      "reason": "LONG 5x \u2022 Skor:106.5 (15m EMA9>21 | RSI 69.5)",
       "pnl": ""
     }
   ],
