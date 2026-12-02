@@ -5,6 +5,13 @@
   "positions": [],
   "logs": [
     {
+      "time": "06:06:26",
+      "action": "SYS",
+      "symbol": "OKX",
+      "reason": "7/24 Motor (4553 parite)",
+      "pnl": ""
+    },
+    {
       "time": "04:04:20",
       "action": "SYS",
       "symbol": "OKX",
@@ -240,13 +247,6 @@
       "action": "BUY",
       "symbol": "ADA",
       "reason": "SHORT 5x \u2022 Skor:102.4 (15m EMA9<21 | RSI 34.6)",
-      "pnl": ""
-    },
-    {
-      "time": "09:59:24",
-      "action": "BUY",
-      "symbol": "AAPL",
-      "reason": "SHORT 5x \u2022 Skor:103.7 (15m EMA9<21 | RSI 28.3)",
       "pnl": ""
     }
   ],
