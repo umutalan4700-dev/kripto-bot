@@ -1,6 +1,582 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@keyframes cw{100%{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes ccw{100%{transform:translate(-50%,-50%) rotate(-360deg)}}@keyframes pls{0%,100%{box-shadow:0 0 18px rgba(56,189,248,.4)}50%{box-shadow:0 0 34px rgba(56,189,248,.95)}}*{box-sizing:border-box}body{background:#040507;color:#e2e8f0;font-family:sans-serif;margin:0;padding:7px;font-size:11px}.c{background:#111319;border:1px solid #1e222d;border-radius:10px;padding:9px;margin-bottom:7px}.tp{display:flex;justify-content:space-between;align-items:center}.g6{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:7px}.st{background:#141720;border:1px solid #1f2430;padding:5px;border-radius:6px;display:flex;justify-content:space-between;font-size:8.5px}.scr{position:relative;background:#06070a;border:1px solid #1e222d;border-radius:8px;padding:5px;overflow:hidden;margin-bottom:6px}.cur{position:absolute;z-index:9;background:#2563eb;border:1px solid #60a5fa;color:#fff;font-size:7.5px;font-weight:700;padding:2px 6px;border-radius:4px;transition:all .7s}.pos{background:#13161f;border:1px solid #1f2430;border-radius:7px;padding:6px 8px;margin-bottom:4px;cursor:pointer}.bar{height:3px;background:#1e222d;border-radius:2px;margin-top:4px;overflow:hidden}.nt{position:relative;height:245px;background:radial-gradient(circle,#0e172a,#050609 78%);border:1px solid #1c2333;border-radius:8px;overflow:hidden}.cr{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:#09101f;border:2px solid #38bdf8;animation:pls 2.4s infinite;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:7.5px;z-index:4}.rg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:76px;border:1.5px dashed #38bdf8;border-radius:50%;animation:cw 9s linear infinite;z-index:2}.rg2{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:98px;height:98px;border:1px dotted #f59e0b;border-radius:50%;animation:ccw 14s linear infinite;z-index:2}.nd{position:absolute;background:#0f131d;border:1px solid #283042;padding:2.5px 5px;border-radius:4px;font-size:6.5px;font-weight:700;transform:translate(-50%,-50%);color:#94a3b8;z-index:3;transition:all .3s}.nd.on{border-color:#38bdf8;color:#fff;background:#0e2138;box-shadow:0 0 12px rgba(56,189,248,.55)}.lg{height:88px;overflow-y:auto;background:#06070a;border:1px solid #181b24;padding:5px;border-radius:6px;font-size:8.5px;font-family:monospace}.tag{padding:1px 4px;border-radius:3px;font-weight:800;font-size:7.5px}</style></head><body>
-<div class="c"><div class="tp"><div><div style="display:flex;align-items:center;gap:6px"><b style="font-size:12px">GROK QUANT DESK</b><span style="background:rgba(16,185,129,.15);border:1px solid #10b981;color:#10b981;font-size:8px;font-weight:800;padding:1px 6px;border-radius:99px">● LIVE 5X</span></div><div style="font-size:8.5px;color:#64748b;margin-top:2px">GATE.IO CLOUD ENGINE • 7/24 AUTO</div></div><div style="text-align:right"><b style="font-size:21px;font-family:monospace" id="eq">$10,000.00</b><div id="eqd" style="font-size:8.5px;color:#10b981;font-family:monospace">+$0.00 (0.00%)</div></div></div><div class="g6"><div class="st"><span style="color:#64748b">BEST</span><b id="bst" style="color:#10b981">$0.00</b></div><div class="st"><span style="color:#64748b">WORST</span><b id="wst" style="color:#ef4444">$0.00</b></div><div class="st"><span style="color:#64748b">WIN RATE</span><b id="wr" style="color:#fbbf24">0.0%</b></div><div class="st"><span style="color:#64748b">RISK LOCK</span><b style="color:#38bdf8">+1.2% BE</b></div><div class="st"><span style="color:#64748b">TP / SL</span><b>+2.8 / -1.2</b></div><div class="st"><span style="color:#64748b">MESH</span><b style="color:#10b981">16/16 ON</b></div></div></div>
-<div class="c"><div style="display:flex;justify-content:space-between;font-size:8.5px;color:#64748b;margin-bottom:5px;font-family:monospace"><span id="ct">TERMINAL • BTC/USDT 5M</span><span id="cp" style="color:#10b981;font-weight:700"></span></div><div class="scr"><div class="cur" id="cur" style="top:35px;left:60px">Scanner • Live API</div><div style="display:grid;grid-template-columns:2.45fr 1fr;gap:5px"><svg viewBox="0 0 240 120" width="100%" height="120" id="cd" style="background:#040507;border-radius:5px;border:1px solid #161922"></svg><div id="ob" style="font-family:monospace;font-size:7.5px;background:#0a0c10;border:1px solid #161922;padding:4px;border-radius:5px;display:flex;flex-direction:column;justify-content:space-between"></div></div></div><div style="display:flex;justify-content:space-between;font-size:8px;color:#64748b;margin:4px 0;font-family:monospace"><span>ACTIVE POSITIONS (TAP TO INSPECT)</span><span id="pcnt">0 / 5 SLOTS</span></div><div id="pl"></div></div><div class="c"><div style="display:flex;justify-content:space-between;font-size:8.5px;color:#64748b;margin-bottom:5px;font-family:monospace"><span>NEURAL MESH • QUANT CORE</span><span id="agst" style="color:#38bdf8">SCANNING FUTURES</span></div><div class="nt" id="nt"><svg id="nl" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;z-index:1"></svg><div class="cr"><span>◈ EVİN</span><span style="font-size:6px;color:#38bdf8;margin-top:1px">v5.2 CLOUD</span></div><div class="rg"></div><div class="rg2"></div></div></div><div class="c"><div style="display:flex;justify-content:space-between;font-size:8px;color:#64748b;margin-bottom:4px;font-family:monospace"><span>EXECUTION STREAM</span><span style="color:#10b981">● LIVE SYNC</span></div><div class="lg" id="lg"></div></div>
-<script>const AG=["MOMENTUM","WHALE","SENTIMENT","GUARD","ORDERFLOW","VOLATILITY","EXECUTOR","PROFIT","LIQUIDITY","FUNDING","DEV WATCH","HOLDERS","AUDIT AI","SIZER","CORREL","TELEMETRY"],cl=s=>Array.isArray(s)?s[0]:String(s).split('/')[0].split('_')[0];let lh="",selSym="BTC";for(let i=0;i<16;i++){let a=(i/16)*6.283,x=50+Math.cos(a)*40.5,y=50+Math.sin(a)*40.5;lh+=`<line id="ln${i}" x1="50" y1="50" x2="${x}" y2="${y}" stroke="#253047" stroke-width="0.45"/>`;document.getElementById("nt").insertAdjacentHTML("beforeend",`<div class="nd" id="nd${i}" style="left:${x}%;top:${y}%">● ${AG[i]}</div>`)}document.getElementById("nl").innerHTML=lh;let ai=0;setInterval(()=>{document.querySelectorAll('.nd').forEach(n=>n.classList.remove('on'));document.querySelectorAll('#nl line').forEach(l=>{l.setAttribute('stroke','#253047');l.setAttribute('stroke-width','0.45')});let k=ai%16,k2=(ai+5)%16,k3=(ai+10)%16;[k,k2,k3].forEach(idx=>{let el=document.getElementById('nd'+idx),ln=document.getElementById('ln'+idx);if(el)el.classList.add('on');if(ln){ln.setAttribute('stroke','#38bdf8');ln.setAttribute('stroke-width','0.85')}});document.getElementById('agst').innerText=`SYNC: ${AG[k]} • ${AG[k2]}`;ai++},850);
-function drawChart(s,bars,px,pnl,entry){selSym=s;px=Number(px)||0;pnl=Number(pnl)||0;entry=Number(entry)||0;document.getElementById("ct").innerText=`TERMINAL • ${s}/USDT 5M`;let pe=document.getElementById("cp");pe.innerText=entry?`${pnl>=0?'+':''}${pnl.toFixed(2)}%`:"LIVE";pe.style.color=pnl>=0?'#10b981':'#ef4444';if(!bars||!bars.length){document.getElementById("cd").innerHTML=`<text x="120" y="62" fill="#64748b" font-size="8" font-family="monospace" text-anchor="middle">${s}/USDT CANLI MUM VERİSİ BEKLENİYOR...</text>`;return}let arr=bars.map(b=>({o:+b[0],hi:+b[1],lo:+b[2],c:+b[3],v:+b[4]||1}));px=arr[arr.length-1].c;let allH=arr.map(x=>x.hi),allL=arr.map(x=>x.lo);if(entry){allH.push(entry);allL.push(entry)}let mn=Math.min(...allL),mx=Math.max(...allH),rg=(mx-mn)||1,Y=v=>10+((mx-v)/rg)*80,mv=Math.max(...arr.map(x=>x.v))||1,ema=arr[0].c,pts="",h='<line x1="0" y1="25" x2="202" y2="25" stroke="#13161f"/><line x1="0" y1="52" x2="202" y2="52" stroke="#13161f"/><line x1="0" y1="79" x2="202" y2="79" stroke="#13161f"/>';arr.forEach((b,i)=>{let x=5+i*8.2,u=b.c>=b.o,col=u?'#10b981':'#ef4444',y1=Y(Math.max(b.o,b.c)),y2=Y(Math.min(b.o,b.c)),ht=Math.max(2,y2-y1),vh=Math.max(2,(b.v/mv)*18);ema=ema*0.75+b.c*0.25;pts+=`${x+2.2},${Y(ema)} `;h+=`<rect x="${x}" y="${118-vh}" width="4.5" height="${vh}" fill="${u?'rgba(16,185,129,.28)':'rgba(239,68,68,.28)'}"/><line x1="${x+2.2}" y1="${Y(b.hi)}" x2="${x+2.2}" y2="${Y(b.lo)}" stroke="${col}" stroke-width="1"/><rect x="${x}" y="${y1}" width="4.5" height="${ht}" fill="${col}" rx="0.5"/>`});h+=`<polyline fill="none" stroke="#f59e0b" stroke-width="1" opacity="0.85" points="${pts}"/>`;if(entry){let ey=Y(entry);h+=`<line x1="0" y1="${ey}" x2="202" y2="${ey}" stroke="#38bdf8" stroke-width="0.8" stroke-dasharray="3,2"/><text x="4" y="${ey-2}" fill="#38bdf8" font-size="6" font-weight="bold">ENTRY ${entry}</text>`}let ly=Y(px),lcCol=pnl>=0?'#10b981':'#ef4444';h+=`<line x1="0" y1="${ly}" x2="202" y2="${ly}" stroke="${lcCol}" stroke-width="0.7" stroke-dasharray="2,2"/><rect x="200" y="${ly-6}" width="40" height="12" fill="${lcCol}" rx="2"/><text x="220" y="${ly+2.5}" fill="#000" font-size="6.5" font-weight="bold" text-anchor="middle">${px>=100?px.toFixed(1):px.toFixed(4)}</text>`;document.getElementById("cd").innerHTML=h;let f=px>=100?2:4;document.getElementById("ob").innerHTML=`<div><div style="color:#ef4444;background:linear-gradient(90deg,transparent 25%,rgba(239,68,68,.22));padding:1px 2px">${(px*1.0022).toFixed(f)}</div><div style="color:#ef4444;background:linear-gradient(90deg,transparent 45%,rgba(239,68,68,.22));padding:1px 2px">${(px*1.0011).toFixed(f)}</div></div><div style="color:#fbbf24;font-weight:800;font-size:9px;border-top:1px solid #1f2430;border-bottom:1px solid #1f2430;padding:2px;text-align:center">${px.toFixed(f)}</div><div><div style="color:#10b981;background:linear-gradient(90deg,transparent 40%,rgba(16,185,129,.22));padding:1px 2px">${(px*0.9989).toFixed(f)}</div><div style="color:#10b981;background:linear-gradient(90deg,transparent 20%,rgba(16,185,129,.22));padding:1px 2px">${(px*0.9978).toFixed(f)}</div></div><div style="background:linear-gradient(90deg,#059669,#10b981);color:#000;text-align:center;border-radius:3px;font-weight:800;padding:2.5px 0">LIVE 5X</div>`}
-function sync(){fetch('state.json?t='+Date.now()).then(r=>r.json()).then(d=>{window._c=d.candles||{};let lk=(d.positions||[]).reduce((a,p)=>a+p.margin*(1+p.pnl/100),0),tot=d.balance+lk,df=tot-10000;document.getElementById("eq").innerText="$"+tot.toFixed(2);let eqd=document.getElementById("eqd");eqd.innerText=`${df>=0?'+':''}$${df.toFixed(2)} (${((df/10000)*100).toFixed(2)}%)`;eqd.style.color=df>=0?'#10b981':'#ef4444';let w=Number(d.wins||0),lo=Number(d.losses||0),wr=(w+lo)>0?((w/(w+lo))*100).toFixed(1):"0.0";document.getElementById("wr").innerText=`${wr}% (${w}W/${lo}L)`;let nums=(d.logs||[]).map(x=>parseFloat(String(x.pnl||"").replace(/[^0-9.-]/g,''))).filter(n=>!isNaN(n));if(nums.length){document.getElementById("bst").innerText=`+$${Math.max(...nums,0).toFixed(2)}`;document.getElementById("wst").innerText=`-$${Math.abs(Math.min(...nums,0)).toFixed(2)}`}document.getElementById("pcnt").innerText=`${(d.positions||[]).length} / 5 SLOTS`;document.getElementById("pl").innerHTML=(d.positions||[]).map(p=>{let s=cl(p.symbol),up=p.pnl>=0,usd=p.margin*(p.pnl/100),bw=Math.min(100,Math.max(8,Math.abs(p.pnl)*35));return`<div class="pos" onclick="drawChart('${s}',window._c['${s}'],${p.curr},${p.pnl},${p.entry})"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>${s}/USDT</b> <span style="font-size:7.5px;color:#38bdf8;background:rgba(56,189,248,.12);padding:1px 4px;border-radius:3px">${p.side||'LONG'} 5X</span></div><div style="text-align:right;font-family:monospace"><b style="color:${up?'#10b981':'#ef4444'}">${up?'+':''}${Number(p.pnl).toFixed(2)}%</b> <span style="font-size:8.5px;color:#94a3b8">(${up?'+':''}$${usd.toFixed(2)})</span></div></div><div style="display:flex;justify-content:space-between;font-size:8px;color:#64748b;margin-top:3px;font-family:monospace"><span>ENTRY ${p.entry} → ${p.curr}</span><span>MARGIN $${Number(p.margin).toFixed(0)}</span></div><div class="bar"><div style="width:${bw}%;height:100%;background:${up?'#10b981':'#ef4444'}"></div></div></div>`}).join("");document.getElementById("lg").innerHTML=(d.logs||[]).map(l=>{let ac=String(l.action||"").toUpperCase(),bg=ac.includes("BUY")?"rgba(16,185,129,.18);color:#10b981":ac.includes("STOP")?"rgba(239,68,68,.18);color:#ef4444":"rgba(56,189,248,.18);color:#38bdf8";return`<div style="padding:3px 0;border-bottom:1px solid #12151e;display:flex;justify-content:space-between;align-items:center"><div><span style="color:#64748b">${l.time}</span> <span class="tag" style="background:${bg}">${ac}</span> <b>${cl(l.symbol)}</b> <span style="color:#64748b;font-size:7.5px">${l.reason||""}</span></div><span style="font-weight:700;color:${String(l.pnl).includes('-')?'#ef4444':'#10b981'}">${l.pnl||""}</span></div>`}).join("");let fp=(d.positions||[]).find(p=>cl(p.symbol)===selSym)||(d.positions||[])[0];if(fp){let s=cl(fp.symbol);drawChart(s,window._c[s],fp.curr,fp.pnl,fp.entry)}else{drawChart("BTC",window._c["BTC"],0,0,0)}}).catch(()=>{})}sync();setInterval(sync,5000);setInterval(()=>{const m=["Scanner • Gate Futures","Analyst • 5M EMA/RSI","Executor • 5X Perp","Guard • BE +1.2%"],c=document.getElementById("cur");c.style.left=(18+Math.random()*115)+"px";c.style.top=(16+Math.random()*65)+"px";c.innerText=m[Math.floor(Math.random()*4)]},1200);</script></body></html>
+
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07090e">
+<title>GROK QUANT DESK V6</title>
+<style>
+:root{color-scheme:dark;--bg:#07090e;--panel:#111722;--line:#253044;--muted:#8290a8;--cyan:#38bdf8;--green:#22c55e;--red:#ef4444;--amber:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:radial-gradient(ellipse at 50% -20%,#14243b 0,transparent 55%),var(--bg);color:#e5edf8;font:13px Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1180px;margin:auto}
+.panel{background:linear-gradient(145deg,#121a27,#0d121b);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 10px 30px #0003}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:850;font-size:19px;letter-spacing:.04em}
+.sub,.muted{color:var(--muted)}
+.sub{font-size:11px;margin-top:4px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid #166534;color:#86efac;background:#052e1b;padding:4px 9px;border-radius:99px;font-size:10px;font-weight:800}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.pricebox{text-align:right}
+.price{font:800 clamp(22px,4vw,32px) ui-monospace,monospace}
+.change{font:12px ui-monospace,monospace}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px}
+.stat{background:#0b111b;border:1px solid #202b3d;border-radius:9px;padding:9px}
+.stat label{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}
+.stat b{font:700 14px ui-monospace,monospace}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr);gap:12px}
+.section-title{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:11px;color:#a8b5c9;font-weight:800;letter-spacing:.08em;margin-bottom:12px}
+#chart{width:100%;height:310px;display:block;background:#080d15;border:1px solid #202b3d;border-radius:9px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.field{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:11px}
+.field input,.field select{background:#080d15;border:1px solid #2b374b;border-radius:8px;padding:10px;color:#e5edf8;min-width:0}
+.btn{border:0;border-radius:9px;padding:11px 12px;font-weight:800;cursor:pointer;color:#061018}
+.buy{background:var(--green)}
+.sell{background:var(--red);color:white}
+.close{background:#263449;color:#e5edf8}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.bookrow,.position,.logrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #202b3d;font:11px ui-monospace,monospace}
+.ask{color:#fb7185}
+.bid{color:#4ade80}
+.notice{padding:10px;border:1px solid #7c5b19;background:#2b210b;color:#fcd78b;border-radius:9px;font-size:11px;line-height:1.5;margin-top:10px}
+.tablehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.empty{color:var(--muted);text-align:center;padding:24px 8px;font-size:12px}
+.tag{border-radius:5px;padding:3px 6px;background:#17283b;color:#7dd3fc;font-size:10px}
+.good{color:var(--green)!important}
+.bad{color:var(--red)!important}
+.mesh{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.node{background:#0a111c;border:1px solid #26364d;border-radius:8px;padding:9px 6px;text-align:center;color:#a9bad0;font-size:10px}
+.node.active{border-color:var(--cyan);color:white;box-shadow:0 0 12px #38bdf833}
+footer{color:#66758d;font-size:10px;text-align:center;padding:8px}
+@media(max-width:850px){.stats{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:480px){body{padding:8px}.panel{padding:11px}.stats{grid-template-columns:repeat(2,1fr)}#chart{height:250px}.mesh{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section class="panel">
+<header>
+<div>
+<div class="brand">◈ GROK QUANT DESK <span style="color:var(--cyan)">V6</span></div>
+<div class="sub">OKX MARKET DATA · PAPER EXECUTION · 5X LEVERAGE</div>
+</div>
+<div><span class="pill"><i class="dot"></i> PAPER MODE · NO REAL ORDERS</span></div>
+<div class="pricebox">
+<div class="price" id="last">Bağlanıyor…</div>
+<div class="change" id="dayChange">OKX BTC-USDT</div>
+</div>
+</header>
+
+<div class="stats">
+<div class="stat"><label>SIMULATED EQUITY</label><b id="equity">10,000.00 USDT</b></div>
+<div class="stat"><label>AVAILABLE BALANCE</label><b id="balance">10,000.00 USDT</b></div>
+<div class="stat"><label>UNREALIZED PNL</label><b id="unrealized">0.00 USDT</b></div>
+<div class="stat"><label>REALIZED PNL</label><b id="realized">0.00 USDT</b></div>
+<div class="stat"><label>WIN RATE</label><b id="winrate">—</b></div>
+<div class="stat"><label>CONNECTION</label><b id="connection">CONNECTING</b></div>
+</div>
+</section>
+
+<div class="grid">
+<section class="panel">
+<div class="section-title">
+<span>BTC-USDT · 5 MIN CANDLES</span>
+<span class="tag" id="candleState">WAITING FOR MARKET</span>
+</div>
+
+<svg id="chart" viewBox="0 0 800 310" preserveAspectRatio="none" aria-label="BTC USDT candlestick chart"></svg>
+
+<div class="controls">
+<label class="field">Paper margin (USDT)
+<input id="margin" type="number" min="10" max="1000" step="10" value="100">
+</label>
+<label class="field">Stop loss (%)
+<input id="stop" type="number" min=".1" max="20" step=".1" value="1.2">
+</label>
+<label class="field">Take profit (%)
+<input id="take" type="number" min=".1" max="50" step=".1" value="2.8">
+</label>
+<label class="field">Market
+<select id="symbol">
+<option value="BTC-USDT">BTC-USDT</option>
+<option value="ETH-USDT">ETH-USDT</option>
+<option value="SOL-USDT">SOL-USDT</option>
+</select>
+</label>
+</div>
+
+<div class="actions">
+<button class="btn buy" id="longBtn">OPEN LONG · 5X</button>
+<button class="btn sell" id="shortBtn">OPEN SHORT · 5X</button>
+</div>
+
+<div class="notice">
+Demo only: trades are simulated in this browser. No API key is requested and no order is sent to OKX. Leverage magnifies both gains and losses; paper results do not predict live execution.
+</div>
+</section>
+
+<aside class="panel">
+<div class="section-title"><span>MARKET SNAPSHOT</span><span class="tag">PUBLIC DATA</span></div>
+<div class="bookrow"><span class="muted">24H HIGH</span><b id="high">—</b></div>
+<div class="bookrow"><span class="muted">24H LOW</span><b id="low">—</b></div>
+<div class="bookrow"><span class="muted">BEST BID</span><b class="bid" id="bid">—</b></div>
+<div class="bookrow"><span class="muted">BEST ASK</span><b class="ask" id="ask">—</b></div>
+<div class="bookrow"><span class="muted">24H VOLUME</span><b id="volume">—</b></div>
+<div class="bookrow"><span class="muted">LAST UPDATE</span><b id="updated">—</b></div>
+
+<div class="section-title" style="margin-top:20px">
+<span>QUANT SIGNALS</span><span id="signal" class="tag">CALCULATING</span>
+</div>
+<div class="mesh">
+<div class="node" id="nTrend">EMA TREND</div>
+<div class="node" id="nRsi">RSI</div>
+<div class="node" id="nMom">MOMENTUM</div>
+<div class="node" id="nVol">VOLUME</div>
+</div>
+<p class="muted" id="signalText" style="font-size:11px;line-height:1.5">
+Sinyaller yeterli mum verisi geldikten sonra hesaplanır. Bunlar yatırım tavsiyesi değildir.
+</p>
+</aside>
+</div>
+
+<section class="panel">
+<div class="tablehead">
+<div class="section-title" style="margin:0">OPEN PAPER POSITIONS</div>
+<span class="tag" id="slots">0 / 5</span>
+</div>
+<div id="positions"><div class="empty">Henüz açık sanal pozisyon yok.</div></div>
+</section>
+
+<section class="panel">
+<div class="tablehead">
+<div class="section-title" style="margin:0">PAPER EXECUTION LOG</div>
+<button class="btn close" id="reset">RESET PAPER ACCOUNT</button>
+</div>
+<div id="logs"><div class="empty">İşlem geçmişi boş.</div></div>
+</section>
+
+<footer>GROK QUANT DESK V6 · Public market data from OKX · Paper trading only</footer>
+</main>
+
+<script>
+(()=>{'use strict';
+
+const $=id=>document.getElementById(id);
+const START=10000, LEV=5, FEE=.0005, MAX_POS=5;
+
+let price=0,ticker=null,candles=[],positions=[],logs=[];
+let realized=0,wins=0,losses=0,ws=null,reconnectTimer=null;
+let activeSymbol=$('symbol').value,lastMessage=0;
+let balance=START;
+
+const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{
+ minimumFractionDigits:d,maximumFractionDigits:d
+});
+const money=n=>`${n>=0?'+':''}${fmt(n)} USDT`;
+
+const persist=()=>{
+ try{
+  localStorage.setItem('grokV6Paper',JSON.stringify({
+   balance,positions,logs,realized,wins,losses
+  }));
+ }catch(e){console.warn('Storage unavailable',e)}
+};
+
+function restore(){
+ try{
+  const x=JSON.parse(localStorage.getItem('grokV6Paper')||'null');
+  if(x){
+   balance=Number(x.balance)||START;
+   positions=Array.isArray(x.positions)?x.positions:[];
+   logs=Array.isArray(x.logs)?x.logs:[];
+   realized=Number(x.realized)||0;
+   wins=Number(x.wins)||0;
+   losses=Number(x.losses)||0;
+  }
+ }catch(e){console.warn(e)}
+}
+
+function status(s,ok=false){
+ $('connection').textContent=s;
+ $('connection').className=ok?'good':'bad';
+}
+
+function log(action,text,pnl=''){
+ logs.unshift({time:new Date().toLocaleTimeString(),action,text,pnl});
+ logs=logs.slice(0,60);
+ renderLogs();
+ persist();
+}
+
+function markToMarket(){
+ return positions.reduce((sum,p)=>{
+  const raw=p.margin*((price/p.entry-1)*(p.side==='LONG'?1:-1))*LEV;
+  return sum+raw;
+ },0);
+}
+
+function renderStats(){
+ const u=markToMarket();
+ const eq=balance+positions.reduce((s,p)=>{
+  return s+p.margin+p.margin*((price/p.entry-1)*(p.side==='LONG'?1:-1))*LEV;
+ },0);
+
+ $('equity').textContent=fmt(eq)+' USDT';
+ $('balance').textContent=fmt(balance)+' USDT';
+ $('unrealized').textContent=money(u);
+ $('unrealized').className=u>=0?'good':'bad';
+ $('realized').textContent=money(realized);
+ $('realized').className=realized>=0?'good':'bad';
+ $('winrate').textContent=(wins+losses)?fmt(wins/(wins+losses)*100,1)+'%':'—';
+ $('slots').textContent=`${positions.length} / ${MAX_POS}`;
+}
+
+function openPosition(side){
+ if(!price){
+  alert('Önce OKX fiyat verisinin gelmesini bekle.');
+  return;
+ }
+ if(positions.length>=MAX_POS){
+  alert('En fazla 5 açık sanal pozisyon olabilir.');
+  return;
+ }
+
+ const margin=Number($('margin').value);
+ const sl=Number($('stop').value);
+ const tp=Number($('take').value);
+
+ if(!Number.isFinite(margin)||margin<10||margin>1000||margin>balance){
+  alert('Margin 10–1.000 USDT arasında olmalı ve kullanılabilir bakiyeyi aşmamalı.');
+  return;
+ }
+ if(!(sl>0&&tp>0)){
+  alert('Stop loss ve take profit pozitif olmalı.');
+  return;
+ }
+
+ const fee=margin*LEV*FEE;
+ if(balance<margin+fee){
+  alert('Komisyon için yeterli bakiye yok.');
+  return;
+ }
+
+ balance-=margin+fee;
+ positions.push({
+  id:Date.now()+Math.random(),
+  symbol:activeSymbol,
+  side,
+  entry:price,
+  margin,
+  leverage:LEV,
+  sl,tp,
+  opened:new Date().toISOString(),
+  entryFee:fee
+ });
+
+ log('OPEN '+side,
+  `${activeSymbol} · entry ${fmt(price,price<10?4:2)} · margin ${fmt(margin)} · 5x`
+ );
+ renderAll();
+}
+
+function closePosition(id,reason='MANUAL'){
+ const i=positions.findIndex(p=>p.id===id);
+ if(i<0||!price)return;
+
+ const p=positions[i];
+ const raw=p.margin*((price/p.entry-1)*(p.side==='LONG'?1:-1))*LEV;
+ const exitFee=p.margin*LEV*FEE;
+ const net=raw-exitFee;
+
+ balance+=p.margin+net;
+ realized+=net;
+ if(net>=0)wins++;else losses++;
+
+ positions.splice(i,1);
+
+ log('CLOSE '+p.side,
+  `${p.symbol} · ${reason} · net ${money(net)}`,
+  money(net)
+ );
+ renderAll();
+}
+
+function checkStops(){
+ for(const p of [...positions]){
+  const pct=(price/p.entry-1)*(p.side==='LONG'?1:-1)*100*LEV;
+  if(pct<=-p.sl)closePosition(p.id,'STOP LOSS');
+  else if(pct>=p.tp)closePosition(p.id,'TAKE PROFIT');
+ }
+}
+
+function renderPositions(){
+ if(!positions.length){
+  $('positions').innerHTML='<div class="empty">Henüz açık sanal pozisyon yok.</div>';
+  return;
+ }
+
+ $('positions').innerHTML=positions.map(p=>{
+  const pnl=p.margin*((price/p.entry-1)*(p.side==='LONG'?1:-1))*LEV;
+  const pc=(price/p.entry-1)*(p.side==='LONG'?1:-1)*LEV*100;
+
+  return `<div class="position">
+   <div>
+    <b>${p.symbol}</b> <span class="tag">${p.side} ${p.leverage}X</span>
+    <div class="muted">Entry ${fmt(p.entry,p.entry<10?4:2)} · Margin ${fmt(p.margin)} · SL ${p.sl}% / TP ${p.tp}%</div>
+   </div>
+   <div style="text-align:right">
+    <b class="${pnl>=0?'good':'bad'}">${money(pnl)}</b>
+    <div class="muted">${pc>=0?'+':''}${fmt(pc,2)}%</div>
+    <button class="btn close" style="padding:5px 8px;margin-top:4px" data-close="${p.id}">CLOSE</button>
+   </div>
+  </div>`;
+ }).join('');
+}
+
+function renderLogs(){
+ $('logs').innerHTML=logs.length?logs.map(l=>`
+  <div class="position">
+   <span><b>${l.action}</b> · ${l.text}<div class="muted">${l.time}</div></span>
+   <b>${l.pnl||''}</b>
+  </div>
+ `).join(''):'<div class="empty">İşlem geçmişi boş.</div>';
+}
+
+function renderAll(){
+ renderStats();
+ renderPositions();
+ renderLogs();
+}
+
+function draw(){
+ const svg=$('chart');
+
+ if(!candles.length){
+  svg.innerHTML='<text x="400" y="155" fill="#8290a8" font-size="14" text-anchor="middle">OKX mum verisi bekleniyor…</text>';
+  return;
+ }
+
+ const data=candles.slice(-65);
+ const hi=Math.max(...data.map(x=>x.h));
+ const lo=Math.min(...data.map(x=>x.l));
+ const range=hi-lo||1;
+ const Y=v=>18+(hi-v)/range*245;
+ const step=800/data.length;
+ const w=Math.max(3,step*.55);
+ let out='';
+
+ for(let j=0;j<5;j++){
+  let y=20+j*60;
+  out+=`<line x1="0" y1="${y}" x2="800" y2="${y}" stroke="#1b2636"/>`;
+ }
+
+ data.forEach((c,i)=>{
+  const x=i*step+step/2;
+  const col=c.c>=c.o?'#22c55e':'#ef4444';
+  const top=Y(Math.max(c.o,c.c));
+  const bottom=Y(Math.min(c.o,c.c));
+
+  out+=`<line x1="${x}" y1="${Y(c.h)}" x2="${x}" y2="${Y(c.l)}" stroke="${col}" stroke-width="1.4"/>
+  <rect x="${x-w/2}" y="${top}" width="${w}" height="${Math.max(1,bottom-top)}" fill="${col}" rx="1"/>`;
+ });
+
+ const y=Y(price);
+ out+=`<line x1="0" y1="${y}" x2="800" y2="${y}" stroke="#38bdf8" stroke-dasharray="5 4"/>
+ <text x="792" y="${Math.max(12,y-5)}" fill="#7dd3fc" font-size="11" text-anchor="end">${fmt(price,price<10?4:2)}</text>`;
+
+ svg.innerHTML=out;
+}
+
+function calcSignals(){
+ if(candles.length<30)return;
+
+ const closes=candles.map(c=>c.c);
+
+ const ema=(arr,n)=>{
+  let a=arr[0],k=2/(n+1);
+  for(let i=1;i<arr.length;i++)a=arr[i]*k+a*(1-k);
+  return a;
+ };
+
+ let gains=0,loss=0;
+ for(let i=closes.length-15;i<closes.length;i++){
+  let d=closes[i]-closes[i-1];
+  if(d>0)gains+=d;
+  else loss-=d;
+ }
+
+ const rsi=loss===0?100:100-100/(1+(gains/14)/(loss/14));
+ const e9=ema(closes.slice(-40),9);
+ const e21=ema(closes.slice(-60),21);
+ const mom=closes.at(-1)-closes.at(-6);
+ const trend=e9>e21?'BULLISH':'BEARISH';
+
+ $('nTrend').textContent='EMA '+trend;
+ $('nRsi').textContent='RSI '+fmt(rsi,1);
+ $('nMom').textContent='MOM '+(mom>=0?'UP':'DOWN');
+ $('nVol').textContent='VOL '+(
+  candles.at(-1).v>candles.slice(-20).reduce((a,c)=>a+c.v,0)/20?'HIGH':'NORMAL'
+ );
+
+ ['nTrend','nRsi','nMom','nVol'].forEach(id=>$(id).classList.remove('active'));
+ $('nTrend').classList.add('active');
+
+ let signal=(e9>e21&&rsi<70&&mom>0)?'BULLISH BIAS':
+  (e9<e21&&rsi>30&&mom<0)?'BEARISH BIAS':'NEUTRAL';
+
+ $('signal').textContent=signal;
+ $('signalText').textContent=`EMA9 ${fmt(e9,2)} · EMA21 ${fmt(e21,2)} · RSI ${fmt(rsi,1)}. Bu göstergeler yalnızca bilgilendirme amaçlıdır; otomatik sinyal emir açmaz.`;
+}
+
+function updateTicker(d){
+ ticker=d;
+ price=Number(d.last);
+ if(!price)return;
+
+ $('last').textContent=fmt(price,price<10?4:2)+' USDT';
+
+ const pct=Number(d.open24h)?(price/Number(d.open24h)-1)*100:0;
+
+ $('dayChange').textContent=(pct>=0?'+':'')+fmt(pct,2)+'% 24H';
+ $('dayChange').className='change '+(pct>=0?'good':'bad');
+
+ $('high').textContent=fmt(d.high24h,2);
+ $('low').textContent=fmt(d.low24h,2);
+ $('bid').textContent=d.bidPx||'—';
+ $('ask').textContent=d.askPx||'—';
+ $('volume').textContent=fmt(Number(d.volCcy24h)||0,0)+' USDT';
+ $('updated').textContent=new Date(Number(d.ts)||Date.now()).toLocaleTimeString();
+ $('candleState').textContent='LIVE · '+activeSymbol;
+
+ checkStops();
+ renderAll();
+ draw();
+}
+
+async function loadCandles(){
+ const url=`https://eea.okx.com/api/v5/market/candles?instId=${encodeURIComponent(activeSymbol)}&bar=5m&limit=100`;
+
+ const r=await fetch(url);
+ if(!r.ok)throw new Error('Candle REST HTTP '+r.status);
+
+ const j=await r.json();
+ if(j.code!=='0')throw new Error(j.msg||'OKX candle API error');
+
+ candles=(j.data||[]).reverse().map(a=>({
+  ts:+a[0],o:+a[1],h:+a[2],l:+a[3],c:+a[4],v:+a[5]
+ }));
+
+ draw();
+ calcSignals();
+}
+
+function connect(){
+ clearTimeout(reconnectTimer);
+ try{if(ws)ws.close()}catch(e){}
+
+ status('CONNECTING');
+ ws=new WebSocket('wss://wseea.okx.com/ws/v5/public');
+
+ ws.onopen=()=>{
+  status('LIVE WS',true);
+  ws.send(JSON.stringify({
+   op:'subscribe',
+   args:[{channel:'tickers',instId:activeSymbol}]
+  }));
+ };
+
+ ws.onmessage=ev=>{
+  lastMessage=Date.now();
+  if(ev.data==='pong')return;
+
+  let m;
+  try{m=JSON.parse(ev.data)}catch{return}
+
+  if(m.event==='error'){
+   status('WS '+m.msg);
+   return;
+  }
+
+  if(m.arg?.channel==='tickers'&&m.data?.[0]){
+   updateTicker(m.data[0]);
+  }
+ };
+
+ ws.onerror=()=>status('WS ERROR');
+
+ ws.onclose=()=>{
+  status('RECONNECTING');
+  reconnectTimer=setTimeout(connect,3000);
+ };
+
+ setTimeout(()=>{
+  if(!lastMessage&&ws?.readyState===1)status('WS OPEN · WAITING',true);
+ },5000);
+}
+
+async function boot(){
+ restore();
+ renderAll();
+
+ try{
+  await loadCandles();
+  status('REST OK',true);
+ }catch(e){
+  status('REST ERROR');
+  $('candleState').textContent=e.message;
+  console.error(e);
+ }
+
+ connect();
+
+ setInterval(async()=>{
+  try{
+   await loadCandles();
+   if(!ws||ws.readyState!==1)status('REST FALLBACK',true);
+  }catch(e){console.warn(e)}
+ },60000);
+
+ setInterval(()=>{
+  if(ws&&ws.readyState===1&&Date.now()-lastMessage>20000)ws.send('ping');
+ },15000);
+}
+
+$('longBtn').onclick=()=>openPosition('LONG');
+$('shortBtn').onclick=()=>openPosition('SHORT');
+
+$('positions').onclick=e=>{
+ const b=e.target.closest('[data-close]');
+ if(b)closePosition(Number(b.dataset.close));
+};
+
+$('reset').onclick=()=>{
+ if(!confirm('Sanal hesap bakiyesi, pozisyonlar ve işlem geçmişi sıfırlansın mı?'))return;
+ balance=START;
+ positions=[];
+ logs=[];
+ realized=0;
+ wins=0;
+ losses=0;
+ persist();
+ renderAll();
+};
+
+$('symbol').onchange=async()=>{
+ activeSymbol=$('symbol').value;
+ price=0;
+ candles=[];
+ $('last').textContent='Bağlanıyor…';
+
+ try{await loadCandles()}
+ catch(e){$('candleState').textContent=e.message}
+
+ connect();
+};
+
+boot();
+})();
+</script>
+</body>
+</html>
