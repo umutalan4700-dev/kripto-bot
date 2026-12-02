@@ -1,31 +1,18 @@
-import os, json, time, ccxt, pandas as pd
+import os, json, time, urllib.request, pandas as pd
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
 STATE, LEV, PCT, MAX_POS = 'state.json', 5, 0.08, 5
-STOCKS = {'AAPL','ACN','ADBE','ADI','AMZN','AMD','BABA','COIN','CRCL','GOOGL','INTC','META','MSFT','MSTR','NFLX','NVDA','ORCL','PLTR','TSLA','ACU','QQQ','SPY'}
 
-def get_exchange():
-    for name, opts in [
-        ('okx', {'enableRateLimit': True, 'hostname': 'okx.com', 'options': {'defaultType': 'swap'}, 'headers': {'User-Agent': 'Mozilla/5.0'}}),
-        ('bybit', {'enableRateLimit': True, 'options': {'defaultType': 'linear'}}),
-        ('kucoinfutures', {'enableRateLimit': True}),
-        ('gateio', {'enableRateLimit': True, 'options': {'defaultType': 'swap'}})
-    ]:
-        try:
-            ex = getattr(ccxt, name)(opts)
-            mk = ex.load_markets()
-            if mk:
-                return ex, mk, name.upper()
-        except Exception:
-            continue
-    return None, {}, "NONE"
+def get_json(url):
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return json.loads(r.read().decode())
+
 def load():
     if os.path.exists(STATE):
-        try:
-            return json.load(open(STATE, 'r', encoding='utf-8'))
-        except Exception:
-            pass
+        try: return json.load(open(STATE, 'r', encoding='utf-8'))
+        except Exception: pass
     return {"balance": 10000.0, "wins": 0, "losses": 0, "positions": [], "logs": []}
 
 def log(st, act, sym, rsn, pnl=""):
@@ -33,56 +20,40 @@ def log(st, act, sym, rsn, pnl=""):
     st["logs"].insert(0, {"time": t, "action": act, "symbol": sym, "reason": rsn, "pnl": pnl})
     st["logs"] = st["logs"][:35]
 
-def is_crypto(sym, m):
-    base = sym.split('/')[0]
-    if base in STOCKS or str(m.get('info', {}).get('instFamily', '')).endswith('-USD'):
-        return False
-    return bool(m.get('swap') and m.get('quote') == 'USDT' and m.get('active', True))
-def scan(ex, markets, full_scan=True, cached=[]):
-    tickers = ex.fetch_tickers()
-    if not full_scan and cached:
-        return cached, tickers
-    scored = []
-    for s, m in markets.items():
-        if not is_crypto(s, m) or s not in tickers:
-            continue
-        t = tickers[s]
-        vol = float(t.get('quoteVolume') or 0)
-        chg = abs(float(t.get('percentage') or 0))
-        if vol < 100000:
-            continue
-        scored.append((s, vol * (1 + chg / 5)))
-    shortlist = [s for s, _ in sorted(scored, key=lambda x: x[1], reverse=True)[:45]]
+def get_markets():
+    data = get_json("https://gateio.ws")
+    tickers = {x['contract']: float(x['last']) for x in data if float(x.get('last', 0)) > 0}
+    ranked = sorted([x for x in data if float(x.get('volume_24h_usd', 0)) > 500000], key=lambda x: abs(float(x.get('change_percentage', 0))), reverse=True)[:25]
+    return tickers, ranked
+def scan(ranked):
     cands = []
-    for sym in shortlist:
+    for item in ranked:
+        sym = item['contract']
+        coin = sym.replace('_USDT', '')
         try:
-            bars = ex.fetch_ohlcv(sym, timeframe='5m', limit=30)
-            if not bars or len(bars) < 22:
-                continue
-            df = pd.DataFrame(bars, columns=['t', 'o', 'h', 'l', 'c', 'v'])
-            e9 = df['c'].ewm(span=9, adjust=False).mean()
-            e21 = df['c'].ewm(span=21, adjust=False).mean()
-            d = df['c'].diff()
-            gain = d.where(d > 0, 0).rolling(14).mean()
-            loss = (-d.where(d < 0, 0)).rolling(14).mean().replace(0, 1e-9)
+            bars = get_json(f"https://gateio.ws{sym}&interval=5m&limit=30")
+            if len(bars) < 22: continue
+            closes = pd.Series([float(b['c']) for b in bars])
+            e9 = closes.ewm(span=9, adjust=False).mean().iloc[-1]
+            e21 = closes.ewm(span=21, adjust=False).mean().iloc[-1]
+            d = closes.diff()
+            gain = d.where(d > 0, 0).rolling(14).mean().iloc[-1]
+            loss = (-d.where(d < 0, 0)).rolling(14).mean().iloc[-1] or 1e-9
             rsi = 100 - (100 / (1 + (gain / loss)))
-            last_e9, last_e21, last_rsi, price = e9.iloc[-1], e21.iloc[-1], rsi.iloc[-1], float(df.iloc[-1]['c'])
-            coin = sym.split('/')[0]
-            if last_e9 >= last_e21:
-                cands.append({'symbol': coin, 'full': sym, 'side': 'LONG', 'score': round(80 + abs(last_rsi - 50), 1), 'price': price, 'reason': f"5M LONG RSI {last_rsi:.1f}"})
-            else:
-                cands.append({'symbol': coin, 'full': sym, 'side': 'SHORT', 'score': round(80 + abs(50 - last_rsi), 1), 'price': price, 'reason': f"5M SHORT RSI {last_rsi:.1f}"})
-        except Exception:
-            continue
-    return sorted(cands, key=lambda x: x['score'], reverse=True), tickers
-def step(ex, st, markets, full_scan, cached):
-    cands, tickers = scan(ex, markets, full_scan, cached)
+            price = float(closes.iloc[-1])
+            side = 'LONG' if e9 >= e21 else 'SHORT'
+            cands.append({'symbol': coin, 'full': sym, 'side': side, 'score': round(80 + abs(rsi - 50), 1), 'price': price, 'reason': f"5M {side} RSI {rsi:.1f}"})
+        except Exception: continue
+    return sorted(cands, key=lambda x: x['score'], reverse=True)
+
+def step(st, full_scan, cached):
+    tickers, ranked = get_markets()
+    cands = scan(ranked) if (full_scan or not cached) else cached
     rem = []
     for p in st["positions"]:
-        cs = p["symbol"][0] if isinstance(p["symbol"], list) else str(p["symbol"]).split('/')[0]
-        p["symbol"] = cs
-        t_data = tickers.get(p["full"]) or tickers.get(f"{cs}/USDT:USDT") or {}
-        curr = float(t_data.get('last') or p['curr'])
+        cs = p["symbol"]
+        sym = p.get("full") or f"{cs}_USDT"
+        curr = tickers.get(sym, p["curr"])
         p["curr"] = curr
         raw = ((curr - p["entry"]) / p["entry"]) * 100
         p["pnl"] = (-raw if p["side"] == "SHORT" else raw) * LEV
@@ -104,18 +75,14 @@ def step(ex, st, markets, full_scan, cached):
             st["balance"] += p["margin"] - loss
             st["losses"] += 1
             log(st, "STOP", cs, "Zarar kesildi", f"-${loss:.2f}")
-        else:
-            rem.append(p)
+        else: rem.append(p)
     st["positions"] = rem
     opens = [p["symbol"] for p in st["positions"]]
     for c in cands:
-        if len(st["positions"]) >= MAX_POS:
-            break
-        if c["symbol"] in opens:
-            continue
+        if len(st["positions"]) >= MAX_POS: break
+        if c["symbol"] in opens: continue
         m = st["balance"] * PCT
-        if m < 10:
-            break
+        if m < 10: break
         st["balance"] -= m
         opens.append(c["symbol"])
         st["positions"].append({"symbol": c["symbol"], "full": c["full"], "side": c["side"], "entry": c["price"], "curr": c["price"], "margin": m, "pnl": 0.0, "lock": False})
@@ -125,16 +92,17 @@ def step(ex, st, markets, full_scan, cached):
 
 def main():
     st = load()
-    ex, markets, src = get_exchange()
-    if not ex:
-        log(st, "ERR", "API", "Borsa baglantisi engellendi")
+    try:
+        tickers, _ = get_markets()
+        log(st, "SYS", "GATE", f"7/24 Motor ({len(tickers)} parite)")
+    except Exception as e:
+        log(st, "ERR", "API", str(e)[:45])
         json.dump(st, open(STATE, 'w', encoding='utf-8'), indent=2)
         return
-    log(st, "SYS", src, f"7/24 Motor ({len(markets)} parite)")
     cached, end_t, i = [], time.time() + 180, 0
     while time.time() < end_t:
         try:
-            cached = step(ex, st, markets, i % 3 == 0, cached)
+            cached = step(st, i % 3 == 0, cached)
             i += 1
         except Exception as e:
             log(st, "ERR", "STEP", str(e)[:45])
