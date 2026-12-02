@@ -5,6 +5,13 @@
   "positions": [],
   "logs": [
     {
+      "time": "15:11:58",
+      "action": "ERR",
+      "symbol": "API",
+      "reason": "HTTP Error 404: Not Found",
+      "pnl": ""
+    },
+    {
       "time": "13:05:32",
       "action": "SYS",
       "symbol": "OKX",
@@ -240,13 +247,6 @@
       "action": "BUY",
       "symbol": "ZEC",
       "reason": "SHORT 5x \u2022 Skor:108.1 (15m EMA9<21 | RSI 28.9)",
-      "pnl": ""
-    },
-    {
-      "time": "10:19:28",
-      "action": "BUY",
-      "symbol": "ALLO",
-      "reason": "SHORT 5x \u2022 Skor:108.7 (15m EMA9<21 | RSI 28.3)",
       "pnl": ""
     }
   ],
