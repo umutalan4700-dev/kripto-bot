@@ -5,6 +5,13 @@
   "positions": [],
   "logs": [
     {
+      "time": "10:57:42",
+      "action": "SYS",
+      "symbol": "OKX",
+      "reason": "7/24 Motor (4510 parite)",
+      "pnl": ""
+    },
+    {
       "time": "10:54:04",
       "action": "SYS",
       "symbol": "OKX",
@@ -241,13 +248,6 @@
       "symbol": "ADA",
       "reason": "Risk algilandi, zarari kesildi",
       "pnl": "-$16.34"
-    },
-    {
-      "time": "10:19:28",
-      "action": "PROFIT",
-      "symbol": "SOL",
-      "reason": "Sifir risk kilidi ile kapandi",
-      "pnl": "+$-3.79"
     }
   ],
   "history": [
