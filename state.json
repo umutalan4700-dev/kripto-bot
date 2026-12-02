@@ -5,6 +5,13 @@
   "positions": [],
   "logs": [
     {
+      "time": "13:05:32",
+      "action": "SYS",
+      "symbol": "OKX",
+      "reason": "7/24 Motor (4514 parite)",
+      "pnl": ""
+    },
+    {
       "time": "10:57:42",
       "action": "SYS",
       "symbol": "OKX",
@@ -241,13 +248,6 @@
       "symbol": "ALLO",
       "reason": "SHORT 5x \u2022 Skor:108.7 (15m EMA9<21 | RSI 28.3)",
       "pnl": ""
-    },
-    {
-      "time": "10:19:28",
-      "action": "STOP",
-      "symbol": "ADA",
-      "reason": "Risk algilandi, zarari kesildi",
-      "pnl": "-$16.34"
     }
   ],
   "history": [
