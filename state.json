@@ -5,6 +5,13 @@
   "positions": [],
   "logs": [
     {
+      "time": "10:54:04",
+      "action": "SYS",
+      "symbol": "OKX",
+      "reason": "7/24 Motor (4510 parite)",
+      "pnl": ""
+    },
+    {
       "time": "08:23:19",
       "action": "SYS",
       "symbol": "OKX",
@@ -241,13 +248,6 @@
       "symbol": "SOL",
       "reason": "Sifir risk kilidi ile kapandi",
       "pnl": "+$-3.79"
-    },
-    {
-      "time": "09:59:24",
-      "action": "BUY",
-      "symbol": "ACN",
-      "reason": "SHORT 5x \u2022 Skor:100.6 (15m EMA9<21 | RSI 31.4)",
-      "pnl": ""
     }
   ],
   "history": [
