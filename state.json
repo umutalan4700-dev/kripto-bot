@@ -5,6 +5,13 @@
   "positions": [],
   "logs": [
     {
+      "time": "21:31:54",
+      "action": "ERR",
+      "symbol": "API",
+      "reason": "HTTP Error 404: Not Found",
+      "pnl": ""
+    },
+    {
       "time": "19:25:50",
       "action": "ERR",
       "symbol": "API",
@@ -241,13 +248,6 @@
       "symbol": "ANTHROPIC",
       "reason": "LONG 5x \u2022 Skor:106.5 (15m EMA9>21 | RSI 69.5)",
       "pnl": ""
-    },
-    {
-      "time": "11:13:18",
-      "action": "STOP",
-      "symbol": "ZEC",
-      "reason": "Risk algilandi, zarari kesildi",
-      "pnl": "-$26.23"
     }
   ],
   "history": [
