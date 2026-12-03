@@ -5,6 +5,13 @@
   "positions": [],
   "logs": [
     {
+      "time": "14:25:45",
+      "action": "SCAN",
+      "symbol": "OKX",
+      "reason": "30 piyasa tarandi | 0 guclu sinyal | BTC: SHORT",
+      "pnl": ""
+    },
+    {
       "time": "14:16:19",
       "action": "SCAN",
       "symbol": "OKX",
@@ -346,13 +353,6 @@
       "symbol": "MON",
       "reason": "Kar hedefi",
       "pnl": "+$11.28"
-    },
-    {
-      "time": "12:22:34",
-      "action": "LOCK",
-      "symbol": "MON",
-      "reason": "Kar koruma seviyesi etkin",
-      "pnl": ""
     }
   ],
   "history": [
@@ -381,6 +381,7 @@
     10153.0,
     10145.25,
     10144.55,
+    10133.86,
     10133.86
   ],
   "engine": {
@@ -6006,7 +6007,7 @@
       ]
     ]
   },
-  "last_update": "2026-12-03T14:16:19.367675+00:00",
+  "last_update": "2026-12-03T14:25:45.731424+00:00",
   "risk_day": "2026-12-03",
   "daily_start_equity": 10145.24529313975,
   "daily_halted": false,
