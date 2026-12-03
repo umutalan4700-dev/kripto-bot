@@ -32,14 +32,32 @@ MIN_VOTES = 12
 
 DAILY_LOSS_LIMIT = 2.0
 
-# Tahmini toplam acilis/kapanis maliyeti.
-# Gercek OKX komisyonu veya fonlama orani degildir.
 ESTIMATED_ROUND_TRIP_COST_NOTIONAL_PCT = 0.14
 ESTIMATED_COST_ON_MARGIN_PCT = (
     ESTIMATED_ROUND_TRIP_COST_NOTIONAL_PCT * LEVERAGE
 )
 
 RISK_TRACKING_VERSION = 2
+
+# Gercek analiz kontrolleri. Arayuz bu listeyi dinamik okuyabilir.
+ANALYSIS_MODULES = [
+    {"id": "ema_trend", "name": "5m EMA Trend"},
+    {"id": "trend_15m", "name": "15m Trend"},
+    {"id": "trend_1h", "name": "1h Trend"},
+    {"id": "rsi", "name": "RSI"},
+    {"id": "macd", "name": "MACD"},
+    {"id": "volume", "name": "Hacim Onayi"},
+    {"id": "candle_body", "name": "Mum Govdesi"},
+    {"id": "close_position", "name": "Mum Kapanis Konumu"},
+    {"id": "breakout", "name": "Aralik Kirilimi"},
+    {"id": "ema_slope", "name": "EMA Egimi"},
+    {"id": "price_ema9", "name": "Fiyat / EMA9"},
+    {"id": "price_ema21", "name": "Fiyat / EMA21"},
+    {"id": "rsi_momentum", "name": "RSI Momentumu"},
+    {"id": "swing_structure", "name": "Salinim Yapisi"},
+    {"id": "btc_direction", "name": "BTC Yon Kontrolu"},
+    {"id": "volatility", "name": "Volatilite Filtresi"}
+]
 
 
 def now():
@@ -73,7 +91,6 @@ def load_state():
     else:
         state = {}
 
-    # Mevcut hesap ve gecmis korunur.
     state.setdefault("balance", START_BALANCE)
     state.setdefault("wins", 0)
     state.setdefault("losses", 0)
@@ -116,6 +133,75 @@ def add_log(state, action, symbol, reason, pnl=""):
     })
 
     state["logs"] = state["logs"][:50]
+
+
+def create_module_stats():
+    stats = {}
+
+    for module in ANALYSIS_MODULES:
+        stats[module["id"]] = {
+            "id": module["id"],
+            "name": module["name"],
+            "evaluated": 0,
+            "long": 0,
+            "short": 0,
+            "neutral": 0,
+            "passed": 0,
+            "failed": 0,
+            "last_signal": "WAIT",
+            "last_result": "WAIT",
+            "status": "WAIT"
+        }
+
+    return stats
+
+
+def record_vote(module_stats, module_id, vote):
+    item = module_stats[module_id]
+
+    item["evaluated"] += 1
+    item["status"] = "ACTIVE"
+
+    if vote == 1:
+        item["long"] += 1
+        item["last_signal"] = "LONG"
+        item["last_result"] = "LONG"
+
+    elif vote == -1:
+        item["short"] += 1
+        item["last_signal"] = "SHORT"
+        item["last_result"] = "SHORT"
+
+    else:
+        item["neutral"] += 1
+        item["last_signal"] = "NEUTRAL"
+        item["last_result"] = "NEUTRAL"
+
+
+def record_filter(module_stats, module_id, passed):
+    item = module_stats[module_id]
+
+    item["evaluated"] += 1
+    item["status"] = "ACTIVE"
+
+    if passed:
+        item["passed"] += 1
+        item["last_result"] = "PASS"
+    else:
+        item["failed"] += 1
+        item["last_result"] = "FAIL"
+
+    item["last_signal"] = item["last_result"]
+
+
+def get_module_status(module_stats):
+    result = []
+
+    for module in ANALYSIS_MODULES:
+        item = module_stats[module["id"]]
+        result.append(dict(item))
+
+    return result
 
 
 def get_usdt_swap_markets():
@@ -179,7 +265,6 @@ def get_candles(inst_id, timeframe):
 
     rows = api_get(path)
 
-    # OKX isteklerini aralikli gonder.
     time.sleep(0.12)
 
     rows.reverse()
@@ -187,7 +272,6 @@ def get_candles(inst_id, timeframe):
 
     for row in rows:
         try:
-            # OKX confirm=1 kapanmis mum anlamina gelir.
             if len(row) > 8 and str(row[8]) != "1":
                 continue
 
@@ -316,10 +400,33 @@ def get_btc_direction():
         return 0
 
 
-def analyze_market(market, state, btc_direction):
+def save_market_candles(state, inst_id, candles):
+    """Grafik verisini sinyal olusmasini beklemeden kaydet."""
+    if len(candles) < 2:
+        return
+
+    coin = inst_id.replace("-USDT-SWAP", "")
+
+    state["candles"][coin] = [
+        [
+            item["open"],
+            item["high"],
+            item["low"],
+            item["close"],
+            item["volume"]
+        ]
+        for item in candles[-60:]
+    ]
+
+
+def analyze_market(market, state, btc_direction, module_stats):
     inst_id = market["instId"]
 
     candles_5m = get_candles(inst_id, "5m")
+
+    # Mumlar sinyal olmasa bile grafik icin saklanir.
+    save_market_candles(state, inst_id, candles_5m)
+
     candles_15m = get_candles(inst_id, "15m")
     candles_1h = get_candles(inst_id, "1H")
 
@@ -358,6 +465,10 @@ def analyze_market(market, state, btc_direction):
     atr = calculate_atr(candles_5m)
     atr_percent = (atr / price) * 100
 
+    # 16. Volatilite uygunlugu: yon oyu degil, risk filtresi.
+    volatility_ok = 0.05 <= atr_percent <= 2.0
+    record_filter(module_stats, "volatility", volatility_ok)
+
     previous_high = max(highs[-21:-1])
     previous_low = min(lows[-21:-1])
 
@@ -373,7 +484,6 @@ def analyze_market(market, state, btc_direction):
     direction_15m = timeframe_direction(candles_15m)
     direction_1h = timeframe_direction(candles_1h)
 
-    # 16 teknik kontrol
     votes = []
 
     # 1. 5m EMA trend
@@ -480,11 +590,30 @@ def analyze_market(market, state, btc_direction):
     # 15. BTC yonu
     votes.append(btc_direction)
 
-    # 16. Volatilite uygunlugu
-    # Yon oyu degil, ayri bir risk filtresidir.
-    votes.append(0)
+    # Ilk 15 kontrolun gercek sonucunu kaydet.
+    vote_module_ids = [
+        "ema_trend",
+        "trend_15m",
+        "trend_1h",
+        "rsi",
+        "macd",
+        "volume",
+        "candle_body",
+        "close_position",
+        "breakout",
+        "ema_slope",
+        "price_ema9",
+        "price_ema21",
+        "rsi_momentum",
+        "swing_structure",
+        "btc_direction"
+    ]
 
-    if not 0.05 <= atr_percent <= 2.0:
+    for module_id, vote in zip(vote_module_ids, votes):
+        record_vote(module_stats, module_id, vote)
+
+    # Volatilite uygun degilse yeni sinyal arama.
+    if not volatility_ok:
         return None
 
     bullish_votes = sum(1 for vote in votes if vote == 1)
@@ -506,7 +635,6 @@ def analyze_market(market, state, btc_direction):
 
     score = round((vote_count / 16) * 100, 2)
 
-    # Ust zaman dilimleri ayni yonu onaylamali.
     if side == "LONG" and (
         direction_15m != 1 or direction_1h != 1
     ):
@@ -517,7 +645,6 @@ def analyze_market(market, state, btc_direction):
     ):
         return None
 
-    # BTC ters yondeyse yeni pozisyon acma.
     if side == "LONG" and btc_direction == -1:
         return None
 
@@ -531,17 +658,6 @@ def analyze_market(market, state, btc_direction):
         return None
 
     coin = inst_id.replace("-USDT-SWAP", "")
-
-    state["candles"][coin] = [
-        [
-            item["open"],
-            item["high"],
-            item["low"],
-            item["close"],
-            item["volume"]
-        ]
-        for item in candles_5m[-24:]
-    ]
 
     return {
         "symbol": coin,
@@ -575,7 +691,6 @@ def calculate_equity(state):
 def start_daily_risk_tracking(state):
     current_day = today()
 
-    # Ilk calisma veya eski risk sistemi icin bir defalik gecis.
     if (
         state.get("risk_day") != current_day
         or state.get("risk_tracking_version") != RISK_TRACKING_VERSION
@@ -619,7 +734,6 @@ def daily_risk_check(state):
 
         state["daily_halted"] = True
 
-    # Kilit gun sonuna kadar devam eder.
     return bool(state.get("daily_halted"))
 
 
@@ -677,7 +791,6 @@ def update_positions(state, ticker_map):
 
         pnl = raw_change * LEVERAGE
 
-        # Eski pozisyonlarda bu alan yoksa maliyet sifir kalir.
         cost = float(position.get("estimated_cost_pct", 0))
         pnl -= cost
 
@@ -774,7 +887,6 @@ def main():
     state = load_state()
 
     try:
-        # Gunluk baslangic degeri, pozisyonlar kapanmadan once kaydedilir.
         start_daily_risk_tracking(state)
 
         markets, ticker_map = get_usdt_swap_markets()
@@ -784,21 +896,21 @@ def main():
                 "OKX USDT swap piyasasi bulunamadi"
             )
 
-        # Once acik sanal pozisyonlari guncelle.
         update_positions(state, ticker_map)
 
-        # Sonra gunluk zarar sinirini kontrol et.
         trading_halted = daily_risk_check(state)
 
         candidates = []
         btc_direction = get_btc_direction()
+        module_stats = create_module_stats()
 
         for market in markets:
             try:
                 result = analyze_market(
                     market,
                     state,
-                    btc_direction
+                    btc_direction,
+                    module_stats
                 )
 
                 if result:
@@ -831,6 +943,14 @@ def main():
             timezone.utc
         ).isoformat()
 
+        # Her tarama sonrasi gercek modul istatistikleri.
+        state["module_status"] = get_module_status(module_stats)
+
+        active_modules = sum(
+            1 for item in state["module_status"]
+            if item["evaluated"] > 0
+        )
+
         state["engine"] = {
             "exchange": "OKX",
             "mode": "PAPER",
@@ -838,7 +958,8 @@ def main():
             "markets_scanned": len(markets),
             "signals_found": len(candidates),
             "leverage": LEVERAGE,
-            "analysis_modules": 16,
+            "analysis_modules": len(ANALYSIS_MODULES),
+            "modules_evaluated": active_modules,
             "daily_halted": trading_halted,
             "btc_direction": (
                 "LONG" if btc_direction == 1
@@ -870,6 +991,7 @@ def main():
             f" | Market: {len(markets)}"
             f" | Signals: {len(candidates)}"
             f" | Positions: {len(state['positions'])}"
+            f" | Modules: {active_modules}/{len(ANALYSIS_MODULES)}"
             f" | Equity: {equity:.2f}"
         )
 
