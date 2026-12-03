@@ -34,10 +34,10 @@ main{max-width:1500px;margin:auto;padding:14px}
 .red{color:var(--red)!important}
 .gold{color:var(--gold)!important}
 
-/* Dairesel Neural Mesh */
+/* Dinamik dairesel Neural Mesh */
 .meshwrap{padding:12px 15px 15px}
 .meshmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:9px;margin-bottom:10px;gap:8px}
-.mesh{position:relative;width:100%;min-height:360px;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}
+.mesh{position:relative;width:100%;min-height:180px;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}
 .meshstage{position:absolute;left:50%;top:0;transform-origin:top center}
 .meshring{position:absolute;border:1px dashed #9bbbd8;border-radius:50%;transform:translate(-50%,-50%);opacity:.55;pointer-events:none}
 .meshcore{position:absolute;transform:translate(-50%,-50%);width:104px;height:104px;border-radius:50%;background:radial-gradient(circle,#d9f3ff 0%,#3478c8 48%,#102d50 100%);border:3px solid #55bfff;box-shadow:0 0 25px #55bfff88,inset 0 0 18px #ffffff55;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;z-index:2}
@@ -54,6 +54,7 @@ main{max-width:1500px;margin:auto;padding:14px}
 .meshnode.fail small{color:#df4560}
 .meshnode.wait{border-color:#d5dce3}
 .meshnode.wait small{color:#87929e}
+.meshempty{text-align:center;color:var(--muted);padding:55px 12px;font-size:11px}
 .meshlegend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:9px;color:var(--muted);padding:4px 0 2px}
 .meshlegend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:#aeb9c4}
 .meshlegend .lgactive:before{background:#079b70}
@@ -124,14 +125,14 @@ td{padding:11px 12px;border-top:1px solid #edf0f2;font-size:10px}
  <div class="cardhead">
   <div>
    <div class="heading">QUANT NEURAL MESH</div>
-   <div class="sub">Dinamik dairesel analiz ağı · Tüm gerçek modüller</div>
+   <div class="sub">Dinamik dairesel analiz ağı · Botun gönderdiği tüm gerçek modüller</div>
   </div>
   <div class="status" id="meshstatus">● MOTOR BEKLENİYOR</div>
  </div>
  <div class="meshwrap">
   <div class="meshmeta">
    <span>ANALİZ MODÜLLERİ</span>
-   <span id="meshcount">Durum doğrulanmadı</span>
+   <span id="meshcount">Bot verisi bekleniyor</span>
   </div>
   <div class="mesh" id="mesh"></div>
   <div class="meshlegend">
@@ -186,24 +187,22 @@ const money=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,
 const priceFmt=n=>{n=Number(n||0);return n?(n<1?n.toFixed(6):n.toLocaleString('en-US',{maximumFractionDigits:4})):'—'};
 const pct=n=>(Number(n||0)>=0?'+':'')+Number(n||0).toFixed(2)+'%';
 
-/* Botun mevcut 16 gerçek kontrolü.
-   Gelecekte state.json daha fazla modül gönderirse hepsi otomatik eklenir. */
-const fallbackModules=[
- '5M EMA TREND','15M TREND','1H TREND','RSI',
- 'MACD','VOLUME CONFIRMATION','CANDLE BODY','CLOSE POSITION',
- 'RANGE BREAKOUT','EMA SLOPE','PRICE / EMA9','PRICE / EMA21',
- 'RSI MOMENTUM','SWING STRUCTURE','BTC DIRECTION','ATR VOLATILITY FILTER'
-];
-
 function drawMesh(data){
  const host=$('mesh');
- const supplied=Array.isArray(data.module_status)&&data.module_status.length>0;
- const modules=supplied?data.module_status:fallbackModules.map((name,i)=>({
-  id:String(i),name,status:'WAIT'
- }));
+ const modules=Array.isArray(data.module_status)?data.module_status:[];
+ window.lastMeshData=data;
 
+ if(!modules.length){
+  host.innerHTML='<div class="meshempty">Bot henüz modül durum verisi göndermedi.<br>İlk başarılı tarama bekleniyor…</div>';
+  host.style.height='180px';
+  $('meshcount').textContent='Modül verisi bekleniyor';
+  $('meshstatus').textContent='● VERİ BEKLENİYOR';
+  return;
+ }
+
+ // Sabit modül sınırı yok. Her 8 modül için yeni bir halka açılır.
  const perRing=8;
- const ringCount=Math.max(1,Math.ceil(modules.length/perRing));
+ const ringCount=Math.ceil(modules.length/perRing);
  const outerRadius=105+(ringCount-1)*76;
  const totalSize=outerRadius*2+110;
  const availableWidth=Math.max(250,host.clientWidth||340);
@@ -251,10 +250,17 @@ function drawMesh(data){
   const y=totalSize/2+Math.sin(angle)*radius;
 
   const status=String(module.status||'WAIT').toUpperCase();
+  const result=String(module.last_result||'').toUpperCase();
   let css='wait',label='BEKLEMEDE';
 
   if(status==='ACTIVE'||status==='RUNNING'){
-   css='active';label='AKTİF';
+   css='active';
+   if(result==='PASS')label='AKTİF · GEÇTİ';
+   else if(result==='FAIL')label='AKTİF · BAŞARISIZ';
+   else if(result==='LONG')label='AKTİF · LONG';
+   else if(result==='SHORT')label='AKTİF · SHORT';
+   else if(result==='NEUTRAL')label='AKTİF · NÖTR';
+   else label='AKTİF';
   }else if(status==='PASS'||status==='PASSED'){
    css='pass';label='GEÇTİ';
   }else if(status==='FAIL'||status==='FAILED'){
@@ -283,13 +289,8 @@ function drawMesh(data){
   return s==='ACTIVE'||s==='RUNNING';
  }).length;
 
- $('meshcount').textContent=supplied
-  ?`${modules.length} modül · ${activeCount} aktif`
-  :`${modules.length} kontrol tanımlı · gerçek durum verisi bekleniyor`;
-
- $('meshstatus').textContent=supplied
-  ?`${activeCount} AKTİF / ${modules.length} MODÜL`
-  :'● DURUM DOĞRULANMADI';
+ $('meshcount').textContent=`${modules.length} gerçek modül · ${activeCount} değerlendirildi`;
+ $('meshstatus').textContent=`${activeCount} AKTİF / ${modules.length} MODÜL`;
 }
 
 function ema(a,p){
@@ -376,6 +377,7 @@ function render(d){
   return `<div class="log"><span class="logtime">${l.time||'—'}</span><b class="action ${cls}">${l.action||'INFO'}</b><b>${l.symbol||'SYSTEM'}</b><span class="muted">${l.reason||''} ${l.pnl||''}</span></div>`;
  }).join('')||'<div class="empty">Henüz kayıt yok</div>';
 
+ window.lastMeshData=d;
  drawMesh(d);
  drawChart(d);
 }
@@ -393,7 +395,9 @@ async function load(){
 }
 load();
 setInterval(load,5000);
-window.addEventListener('resize',()=>{if(window.lastMeshData)drawMesh(window.lastMeshData)});
+window.addEventListener('resize',()=>{
+ if(window.lastMeshData)drawMesh(window.lastMeshData);
+});
 </script>
 </body>
 </html>
