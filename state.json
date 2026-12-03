@@ -1,32 +1,30 @@
 {
-  "balance": 10045.24529313975,
+  "balance": 10133.856393670107,
   "wins": 41,
-  "losses": 36,
-  "positions": [
+  "losses": 38,
+  "positions": [],
+  "logs": [
     {
-      "symbol": "H",
-      "full": "H-USDT-SWAP",
-      "side": "SHORT",
-      "entry": 0.006378,
-      "curr": 0.006378,
-      "margin": 50.0,
-      "pnl": -0.7000000000000001,
-      "lock": false,
-      "estimated_cost_pct": 0.7000000000000001
+      "time": "14:16:19",
+      "action": "SCAN",
+      "symbol": "OKX",
+      "reason": "30 piyasa tarandi | 0 guclu sinyal | BTC: SHORT",
+      "pnl": ""
     },
     {
+      "time": "14:15:36",
+      "action": "STOP",
       "symbol": "BILL",
-      "full": "BILL-USDT-SWAP",
-      "side": "SHORT",
-      "entry": 0.004649,
-      "curr": 0.004649,
-      "margin": 50.0,
-      "pnl": -0.7000000000000001,
-      "lock": false,
-      "estimated_cost_pct": 0.7000000000000001
-    }
-  ],
-  "logs": [
+      "reason": "Zarar durdur",
+      "pnl": "-$7.82"
+    },
+    {
+      "time": "14:15:36",
+      "action": "STOP",
+      "symbol": "H",
+      "reason": "Zarar durdur",
+      "pnl": "-$3.56"
+    },
     {
       "time": "13:55:36",
       "action": "SCAN",
@@ -355,27 +353,6 @@
       "symbol": "MON",
       "reason": "Kar koruma seviyesi etkin",
       "pnl": ""
-    },
-    {
-      "time": "12:22:34",
-      "action": "SELL",
-      "symbol": "WLFI",
-      "reason": "Kar hedefi",
-      "pnl": "+$3.40"
-    },
-    {
-      "time": "12:22:34",
-      "action": "LOCK",
-      "symbol": "WLFI",
-      "reason": "Kar koruma seviyesi etkin",
-      "pnl": ""
-    },
-    {
-      "time": "12:22:34",
-      "action": "STOP",
-      "symbol": "SPACE",
-      "reason": "Zarar durdur",
-      "pnl": "-$4.84"
     }
   ],
   "history": [
@@ -403,14 +380,15 @@
     10175.05,
     10153.0,
     10145.25,
-    10144.55
+    10144.55,
+    10133.86
   ],
   "engine": {
     "exchange": "OKX",
     "mode": "PAPER",
     "status": "RUNNING",
     "markets_scanned": 30,
-    "signals_found": 2,
+    "signals_found": 0,
     "leverage": 5,
     "analysis_modules": 16,
     "daily_halted": false,
@@ -6028,7 +6006,7 @@
       ]
     ]
   },
-  "last_update": "2026-12-03T13:55:36.338914+00:00",
+  "last_update": "2026-12-03T14:16:19.367675+00:00",
   "risk_day": "2026-12-03",
   "daily_start_equity": 10145.24529313975,
   "daily_halted": false,
