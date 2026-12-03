@@ -1,14 +1,399 @@
 
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GROK QUANT DESK</title>
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--ink:#17212b;--muted:#7c8793;--line:#e6eaee;--green:#079b70;--red:#df4560;--blue:#3478c8;--gold:#bd8b21;--shadow:0 5px 22px #17212b0c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:42px;height:42px;border-radius:13px;background:#111;color:#fff;display:grid;place-items:center;font-size:23px;font-weight:900}
+.brand h1{font-size:17px;margin:0;font-weight:800}
+.brand h1 span{color:var(--green)}
+.brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px;letter-spacing:.5px}
+.headright{text-align:right}
+.balance-label{font-size:9px;color:var(--muted);letter-spacing:1.2px}
+.balance{font-size:25px;font-weight:800;letter-spacing:-1px}
+.status{font-size:10px;color:var(--green)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px}
+main{max-width:1500px;margin:auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin-bottom:13px;overflow:hidden}
+.cardhead{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.heading{font-weight:800;font-size:11px;letter-spacing:.8px}
+.sub{color:var(--muted);font-size:10px}
+.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:13px}
+.metric{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;box-shadow:var(--shadow);min-width:0}
+.metric label{font-size:9px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase}
+.value{font-size:21px;font-weight:800;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hint{font-size:10px;color:var(--muted);margin-top:4px}
+.green{color:var(--green)!important}
+.red{color:var(--red)!important}
+.gold{color:var(--gold)!important}
+
+/* Dairesel Neural Mesh */
+.meshwrap{padding:12px 15px 15px}
+.meshmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:9px;margin-bottom:10px;gap:8px}
+.mesh{position:relative;width:100%;min-height:360px;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}
+.meshstage{position:absolute;left:50%;top:0;transform-origin:top center}
+.meshring{position:absolute;border:1px dashed #9bbbd8;border-radius:50%;transform:translate(-50%,-50%);opacity:.55;pointer-events:none}
+.meshcore{position:absolute;transform:translate(-50%,-50%);width:104px;height:104px;border-radius:50%;background:radial-gradient(circle,#d9f3ff 0%,#3478c8 48%,#102d50 100%);border:3px solid #55bfff;box-shadow:0 0 25px #55bfff88,inset 0 0 18px #ffffff55;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;z-index:2}
+.meshcore b{font-size:17px;letter-spacing:1px}
+.meshcore small{font-size:9px;margin-top:5px}
+.meshnode{position:absolute;transform:translate(-50%,-50%);width:82px;min-height:48px;padding:7px 4px;border:1.5px solid #aeb9c4;border-radius:10px;background:#fff;text-align:center;box-shadow:0 0 12px #17212b12;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.meshnode b{font-size:9px;color:#17212b;overflow-wrap:anywhere;line-height:1.2}
+.meshnode small{font-size:8px;color:#87929e}
+.meshnode.active{border-color:#079b70;background:#f1fbf7;box-shadow:0 0 13px #079b7033}
+.meshnode.active small{color:#079b70}
+.meshnode.pass{border-color:#3478c8;background:#f2f7ff}
+.meshnode.pass small{color:#3478c8}
+.meshnode.fail{border-color:#df4560;background:#fff4f5}
+.meshnode.fail small{color:#df4560}
+.meshnode.wait{border-color:#d5dce3}
+.meshnode.wait small{color:#87929e}
+.meshlegend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:9px;color:var(--muted);padding:4px 0 2px}
+.meshlegend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:#aeb9c4}
+.meshlegend .lgactive:before{background:#079b70}
+.meshlegend .lgpass:before{background:#3478c8}
+.meshlegend .lgfail:before{background:#df4560}
+
+.ticker{display:flex;gap:8px;padding:10px;overflow-x:auto}
+.tickeritem{flex:0 0 125px;border:1px solid var(--line);border-radius:10px;padding:9px}
+.tickeritem b{font-size:11px}
+.tickeritem small{display:block;color:var(--muted);font-size:9px;margin-top:5px}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,.8fr);gap:13px;align-items:start}
+.chartinfo{display:flex;gap:16px;flex-wrap:wrap;padding:11px 15px;color:var(--muted);font-size:10px}
+.chartinfo b{color:var(--ink);margin-left:4px}
+.chartwrap{padding:0 10px 10px}
+svg{display:block;width:100%;height:auto;min-height:230px}
+.legend{padding:0 15px 13px;color:var(--muted);font-size:9px;display:flex;gap:13px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;color:var(--muted);font-size:9px;font-weight:600;background:#fafbfc;padding:11px 12px}
+td{padding:11px 12px;border-top:1px solid #edf0f2;font-size:10px}
+.scroll{overflow-x:auto}
+.empty{text-align:center;color:var(--muted);padding:22px;font-size:11px}
+.sidepad{padding:12px 15px}
+.coin{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eff1f3;gap:8px}
+.coin:last-child{border:0}
+.coin b{font-size:11px}
+.coin small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.coinright{text-align:right;font-size:10px}
+.logs{max-height:350px;overflow:auto}
+.log{display:grid;grid-template-columns:62px 52px 70px minmax(0,1fr);gap:7px;padding:10px 13px;border-bottom:1px solid #eff1f3;font-size:9px;align-items:start}
+.logtime,.muted{color:var(--muted)}
+.action{font-weight:800}
+.footer{text-align:center;color:#8a949e;font-size:9px;padding:10px}
+@media(max-width:850px){
+ .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .grid{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+ header{padding:10px 12px}
+ .brand h1{font-size:14px}
+ .logo{width:36px;height:36px}
+ .balance{font-size:19px}
+ main{padding:9px}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .metric{padding:10px}
+ .value{font-size:18px}
+ .log{grid-template-columns:44px 43px 54px minmax(0,1fr);gap:5px;padding:9px 8px;font-size:8px}
+ .cardhead{padding:11px}
+ .chartinfo{gap:9px;padding:9px 11px}
+ .tickeritem{flex-basis:112px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">G</div><div><h1>GROK <span>QUANT DESK</span></h1><small>OKX · QUANTITATIVE TRADING TERMINAL · PAPER MODE</small></div></div>
+ <div class="headright"><div class="balance-label">TOTAL EQUITY</div><div class="balance" id="equity">$—</div><div class="status" id="status"><i class="dot"></i>VERİ BEKLENİYOR</div></div>
+</header>
+<main>
+<section class="metrics">
+ <div class="metric"><label>Toplam varlık</label><div class="value" id="mEquity">—</div><div class="hint">Açık pozisyonlar dahil</div></div>
+ <div class="metric"><label>Serbest bakiye</label><div class="value" id="balance">—</div><div class="hint">Sanal kullanılabilir bakiye</div></div>
+ <div class="metric"><label>Açık kâr / zarar</label><div class="value" id="openpnl">—</div><div class="hint">Açık pozisyonların toplamı</div></div>
+ <div class="metric"><label>Kazanma oranı</label><div class="value" id="winrate">—</div><div class="hint" id="winloss">—</div></div>
+ <div class="metric"><label>Açık pozisyon</label><div class="value" id="positioncount">—</div><div class="hint" id="scaninfo">Tarama bekleniyor</div></div>
+</section>
+
 <section class="card">
  <div class="cardhead">
   <div>
    <div class="heading">QUANT NEURAL MESH</div>
-   <div class="sub">GERÇEK ANALİZ MODÜLLERİ · DİNAMİK AI AĞI</div>
+   <div class="sub">Dinamik dairesel analiz ağı · Tüm gerçek modüller</div>
   </div>
-  <div class="status" id="meshstatus">● VERİ BEKLENİYOR</div>
+  <div class="status" id="meshstatus">● MOTOR BEKLENİYOR</div>
  </div>
- <div style="padding:12px;overflow:hidden">
-  <div id="meshcount" style="text-align:center;color:#7c8793;font-size:10px;margin-bottom:8px">Modüller bekleniyor</div>
-  <div id="mesh" style="position:relative;width:100%;min-height:390px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div>
+ <div class="meshwrap">
+  <div class="meshmeta">
+   <span>ANALİZ MODÜLLERİ</span>
+   <span id="meshcount">Durum doğrulanmadı</span>
+  </div>
+  <div class="mesh" id="mesh"></div>
+  <div class="meshlegend">
+   <span class="lgactive">AKTİF</span>
+   <span class="lgpass">GEÇTİ</span>
+   <span class="lgfail">BAŞARISIZ</span>
+   <span>BEKLEMEDE</span>
+  </div>
  </div>
 </section>
+
+<section class="card">
+ <div class="cardhead"><div class="heading">MARKET WATCH · İZLENEN VARLIKLAR</div><div class="sub" id="marketcount">—</div></div>
+ <div class="ticker" id="markets"><div class="empty">Piyasa verisi bekleniyor…</div></div>
+</section>
+
+<div class="grid">
+ <section>
+  <div class="card">
+   <div class="cardhead"><div><div class="heading">LIVE MARKET CHART</div><div class="sub" id="chartSymbol">Seçili varlık · 5 dakika</div></div><div class="sub">OKX · PAPER DATA</div></div>
+   <div class="chartinfo"><span>FİYAT <b id="chartPrice">—</b></span><span>EMA 9 <b id="ema9">—</b></span><span>EMA 21 <b id="ema21">—</b></span><span>YÖN <b id="direction">—</b></span></div>
+   <div class="chartwrap"><svg id="chart" viewBox="0 0 900 390" role="img" aria-label="Mum grafik"><text x="450" y="190" text-anchor="middle" fill="#7c8793">Piyasa mum verisi bekleniyor…</text></svg></div>
+   <div class="legend"><span>🟢 Yükseliş</span><span>🔴 Düşüş</span><span>🔵 EMA 9</span><span>🟡 EMA 21</span><span>Hacim</span></div>
+  </div>
+  <div class="card"><div class="cardhead"><div class="heading">OPEN POSITIONS · AÇIK İŞLEMLER</div><div class="sub" id="positionSummary">0 işlem</div></div><div class="scroll"><table><thead><tr><th>COIN</th><th>YÖN</th><th>GİRİŞ</th><th>SON</th><th>MARJİN</th><th>K/Z %</th><th>K/Z $</th></tr></thead><tbody id="positions"><tr><td colspan="7" class="empty">Veri bekleniyor</td></tr></tbody></table></div></div>
+  <div class="card"><div class="cardhead"><div class="heading">EXECUTION TAPE · SON BOT KAYITLARI</div><div class="sub">state.json içindeki mevcut kayıtlar</div></div><div class="logs" id="logs"><div class="empty">Kayıt bekleniyor…</div></div></div>
+ </section>
+ <aside>
+  <div class="card"><div class="cardhead"><div class="heading">ENGINE STATUS</div></div><div class="sidepad">
+   <div class="coin"><span class="muted">Borsa</span><b id="exchange">OKX</b></div>
+   <div class="coin"><span class="muted">Çalışma modu</span><b class="green">PAPER · SANAL</b></div>
+   <div class="coin"><span class="muted">Kaldıraç</span><b id="leverage">—</b></div>
+   <div class="coin"><span class="muted">Taranan piyasa</span><b id="scanned">—</b></div>
+   <div class="coin"><span class="muted">Sinyal sayısı</span><b id="signals">—</b></div>
+   <div class="coin"><span class="muted">Son bot güncellemesi</span><b id="updated">—</b></div>
+   <div class="coin"><span class="muted">Panel veri kontrolü</span><b id="refresh">—</b></div>
+  </div></div>
+  <div class="card"><div class="cardhead"><div class="heading">PERFORMANCE</div></div><div class="sidepad">
+   <div class="coin"><span>Toplam kapanan işlem</span><b id="closed">—</b></div>
+   <div class="coin"><span>Kazanç</span><b class="green" id="wins">—</b></div>
+   <div class="coin"><span>Kayıp</span><b class="red" id="losses">—</b></div>
+   <div class="coin"><span>Özsermaye geçmişi</span><b id="historycount">—</b></div>
+  </div></div>
+ </aside>
+</div>
+<div class="footer">GROK QUANT DESK · GERÇEK PİYASA VERİSİ / SANAL İŞLEM · BU PANEL GERÇEK EMİR GÖNDERMEZ</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const priceFmt=n=>{n=Number(n||0);return n?(n<1?n.toFixed(6):n.toLocaleString('en-US',{maximumFractionDigits:4})):'—'};
+const pct=n=>(Number(n||0)>=0?'+':'')+Number(n||0).toFixed(2)+'%';
+
+/* Botun mevcut 16 gerçek kontrolü.
+   Gelecekte state.json daha fazla modül gönderirse hepsi otomatik eklenir. */
+const fallbackModules=[
+ '5M EMA TREND','15M TREND','1H TREND','RSI',
+ 'MACD','VOLUME CONFIRMATION','CANDLE BODY','CLOSE POSITION',
+ 'RANGE BREAKOUT','EMA SLOPE','PRICE / EMA9','PRICE / EMA21',
+ 'RSI MOMENTUM','SWING STRUCTURE','BTC DIRECTION','ATR VOLATILITY FILTER'
+];
+
+function drawMesh(data){
+ const host=$('mesh');
+ const supplied=Array.isArray(data.module_status)&&data.module_status.length>0;
+ const modules=supplied?data.module_status:fallbackModules.map((name,i)=>({
+  id:String(i),name,status:'WAIT'
+ }));
+
+ const perRing=8;
+ const ringCount=Math.max(1,Math.ceil(modules.length/perRing));
+ const outerRadius=105+(ringCount-1)*76;
+ const totalSize=outerRadius*2+110;
+ const availableWidth=Math.max(250,host.clientWidth||340);
+ const scale=Math.min(1,(availableWidth-8)/totalSize);
+
+ host.innerHTML='';
+ host.style.height=(totalSize*scale)+'px';
+
+ const stage=document.createElement('div');
+ stage.className='meshstage';
+ stage.style.width=totalSize+'px';
+ stage.style.height=totalSize+'px';
+ stage.style.transform=`translateX(-50%) scale(${scale})`;
+
+ for(let r=0;r<ringCount;r++){
+  const radius=105+r*76;
+  const ring=document.createElement('div');
+  ring.className='meshring';
+  ring.style.width=(radius*2)+'px';
+  ring.style.height=(radius*2)+'px';
+  ring.style.left='50%';
+  ring.style.top='50%';
+  stage.appendChild(ring);
+ }
+
+ const core=document.createElement('div');
+ core.className='meshcore';
+ core.style.left='50%';
+ core.style.top='50%';
+ const coreTitle=document.createElement('b');
+ coreTitle.textContent='GROK AI';
+ const coreSub=document.createElement('small');
+ coreSub.textContent='QUANT CORE';
+ core.append(coreTitle,coreSub);
+ stage.appendChild(core);
+
+ modules.forEach((module,index)=>{
+  const ringIndex=Math.floor(index/perRing);
+  const indexInRing=index%perRing;
+  const firstIndex=ringIndex*perRing;
+  const countInRing=Math.min(perRing,modules.length-firstIndex);
+  const angle=(Math.PI*2*indexInRing/countInRing)-Math.PI/2;
+  const radius=105+ringIndex*76;
+  const x=totalSize/2+Math.cos(angle)*radius;
+  const y=totalSize/2+Math.sin(angle)*radius;
+
+  const status=String(module.status||'WAIT').toUpperCase();
+  let css='wait',label='BEKLEMEDE';
+
+  if(status==='ACTIVE'||status==='RUNNING'){
+   css='active';label='AKTİF';
+  }else if(status==='PASS'||status==='PASSED'){
+   css='pass';label='GEÇTİ';
+  }else if(status==='FAIL'||status==='FAILED'){
+   css='fail';label='BAŞARISIZ';
+  }
+
+  const node=document.createElement('div');
+  node.className='meshnode '+css;
+  node.style.left=x+'px';
+  node.style.top=y+'px';
+
+  const title=document.createElement('b');
+  title.textContent=module.name||module.id||('MODÜL '+(index+1));
+
+  const detail=document.createElement('small');
+  detail.textContent=label;
+
+  node.append(title,detail);
+  stage.appendChild(node);
+ });
+
+ host.appendChild(stage);
+
+ const activeCount=modules.filter(m=>{
+  const s=String(m.status||'').toUpperCase();
+  return s==='ACTIVE'||s==='RUNNING';
+ }).length;
+
+ $('meshcount').textContent=supplied
+  ?`${modules.length} modül · ${activeCount} aktif`
+  :`${modules.length} kontrol tanımlı · gerçek durum verisi bekleniyor`;
+
+ $('meshstatus').textContent=supplied
+  ?`${activeCount} AKTİF / ${modules.length} MODÜL`
+  :'● DURUM DOĞRULANMADI';
+}
+
+function ema(a,p){
+ if(!a.length)return[];
+ let k=2/(p+1),r=[a[0]];
+ for(let i=1;i<a.length;i++)r.push(a[i]*k+r[i-1]*(1-k));
+ return r;
+}
+
+function getChartData(d){
+ let all=d.candles||{},keys=Object.keys(all);
+ if(!keys.length)return[null,[]];
+ let key=(d.positions||[]).find(p=>all[p.symbol]?.length)?.symbol||keys[0];
+ return[key,all[key]||[]];
+}
+
+function drawChart(d){
+ let [key,data]=getChartData(d),svg=$('chart');
+ if(!data||data.length<2){
+  svg.innerHTML='<text x="450" y="190" text-anchor="middle" fill="#7c8793">Henüz yeterli mum verisi yok</text>';
+  return;
+ }
+ let a=data.slice(-60),cl=a.map(c=>+c[3]),vol=a.map(c=>+(c[4]||0)),hi=a.map(c=>+c[1]),lo=a.map(c=>+c[2]),e9=ema(cl,9),e21=ema(cl,21),min=Math.min(...lo),max=Math.max(...hi),range=max-min||1,L=12,R=830,T=18,B=260,step=(R-L)/a.length,w=Math.max(3,step*.55),y=v=>B-(v-min)/range*(B-T),out='';
+ for(let i=0;i<5;i++){
+  let gy=T+i*(B-T)/4;
+  out+=`<line x1="${L}" y1="${gy}" x2="${R}" y2="${gy}" stroke="#edf0f2" stroke-dasharray="4 5"/>`;
+ }
+ a.forEach((c,i)=>{
+  let x=L+i*step+step/2,o=+c[0],h=+c[1],l=+c[2],z=+c[3],color=z>=o?'#079b70':'#df4560',yo=y(o),yz=y(z),vh=vol[i]/Math.max(1,...vol)*55;
+  out+=`<line x1="${x}" y1="${y(h)}" x2="${x}" y2="${y(l)}" stroke="${color}" stroke-width="1.5"/><rect x="${x-w/2}" y="${Math.min(yo,yz)}" width="${w}" height="${Math.max(1.5,Math.abs(yz-yo))}" fill="${color}" rx="1"/><rect x="${x-w/2}" y="${365-vh}" width="${w}" height="${vh}" fill="${color}" opacity=".22"/>`;
+ });
+ const path=v=>v.map((n,i)=>(i?'L':'M')+(L+i*step+step/2)+' '+y(n)).join(' ');
+ out+=`<path d="${path(e9)}" fill="none" stroke="#3478c8" stroke-width="2"/><path d="${path(e21)}" fill="none" stroke="#bd8b21" stroke-width="2"/>`;
+ svg.innerHTML=out;
+ $('chartSymbol').textContent=key+' · 5M';
+ $('chartPrice').textContent=priceFmt(cl.at(-1));
+ $('ema9').textContent=priceFmt(e9.at(-1));
+ $('ema21').textContent=priceFmt(e21.at(-1));
+ $('direction').textContent=e9.at(-1)>=e21.at(-1)?'YUKARI':'AŞAĞI';
+ $('direction').className=e9.at(-1)>=e21.at(-1)?'green':'red';
+}
+
+function render(d){
+ const pos=d.positions||[],wins=+(d.wins||0),losses=+(d.losses||0),total=wins+losses,open=pos.reduce((s,p)=>s+(+p.margin||0)*(+p.pnl||0)/100,0),equity=(+d.balance||0)+pos.reduce((s,p)=>s+(+p.margin||0)*(1+(+p.pnl||0)/100),0);
+
+ $('equity').textContent=money(equity);
+ $('mEquity').textContent=money(equity);
+ $('balance').textContent=money(d.balance);
+ $('openpnl').textContent=(open>=0?'+':'')+money(open);
+ $('openpnl').className='value '+(open>=0?'green':'red');
+ $('winrate').textContent=(total?(wins/total*100).toFixed(1):'0.0')+'%';
+ $('winloss').textContent=`${wins} kazanç · ${losses} kayıp`;
+ $('positioncount').textContent=pos.length;
+ $('positionSummary').textContent=pos.length+' açık işlem';
+ $('scaninfo').textContent=`${d.engine?.markets_scanned??'—'} piyasa tarandı`;
+
+ $('status').innerHTML='<i class="dot"></i>'+((d.engine?.status||'VERİ ALINDI'));
+ $('exchange').textContent=d.engine?.exchange||'OKX';
+ $('leverage').textContent=(d.engine?.leverage??'—')+'X';
+ $('scanned').textContent=d.engine?.markets_scanned??'—';
+ $('signals').textContent=d.engine?.signals_found??'—';
+ $('updated').textContent=d.last_update?new Date(d.last_update).toLocaleString('tr-TR'):'—';
+ $('refresh').textContent=new Date().toLocaleTimeString('tr-TR');
+ $('closed').textContent=total;
+ $('wins').textContent=wins;
+ $('losses').textContent=losses;
+ $('historycount').textContent=(d.history||[]).length+' kayıt';
+
+ $('positions').innerHTML=pos.length?pos.map(p=>{
+  let profit=(+p.margin||0)*(+p.pnl||0)/100,side=(p.side||'').toUpperCase();
+  return `<tr><td><b>${p.symbol}</b></td><td class="${side==='LONG'?'green':'red'}">${side}</td><td>${priceFmt(p.entry)}</td><td>${priceFmt(p.curr)}</td><td>${money(p.margin)}</td><td class="${+p.pnl>=0?'green':'red'}">${pct(p.pnl)}</td><td class="${profit>=0?'green':'red'}">${money(profit)}</td></tr>`;
+ }).join(''):'<tr><td colspan="7" class="empty">Şu anda açık pozisyon yok.</td></tr>';
+
+ const candles=d.candles||{},keys=Object.keys(candles);
+ $('marketcount').textContent=keys.length+' sembol';
+ $('markets').innerHTML=keys.slice(0,20).map(k=>{
+  let a=candles[k]||[],last=a.at(-1),prev=a.at(-2),price=last?+last[3]:0,change=last&&prev&&+prev[3]?(price/+prev[3]-1)*100:0;
+  return `<div class="tickeritem"><b>${k}</b><small>${priceFmt(price)}</small><small class="${change>=0?'green':'red'}">${pct(change)}</small></div>`;
+ }).join('')||'<div class="empty">Piyasa verisi yok</div>';
+
+ const logs=d.logs||[];
+ $('logs').innerHTML=logs.slice(0,80).map(l=>{
+  let cls=['BUY','SELL','LOCK'].includes(l.action)?'green':['STOP','ERR','WARN'].includes(l.action)?'red':'muted';
+  return `<div class="log"><span class="logtime">${l.time||'—'}</span><b class="action ${cls}">${l.action||'INFO'}</b><b>${l.symbol||'SYSTEM'}</b><span class="muted">${l.reason||''} ${l.pnl||''}</span></div>`;
+ }).join('')||'<div class="empty">Henüz kayıt yok</div>';
+
+ drawMesh(d);
+ drawChart(d);
+}
+
+async function load(){
+ try{
+  let r=await fetch('state.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  render(await r.json());
+ }catch(e){
+  $('status').innerHTML='<i class="dot"></i>VERİ BAĞLANTISI HATASI';
+  $('status').className='status red';
+  console.error(e);
+ }
+}
+load();
+setInterval(load,5000);
+window.addEventListener('resize',()=>{if(window.lastMeshData)drawMesh(window.lastMeshData)});
+</script>
+</body>
+</html>
