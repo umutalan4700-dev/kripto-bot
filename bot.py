@@ -7,8 +7,8 @@ from datetime import datetime, timezone
 
 # ============================================================
 # GROK QUANT DESK — OKX PAPER ENGINE
-# 16 teknik kontrol | Çoklu zaman dilimi | Kontrollü risk
-# YALNIZCA SANAL İŞLEM — GERÇEK EMİR GÖNDERMEZ
+# 16 teknik kontrol | 3 zaman dilimi | Risk yonetimi
+# SADECE SANAL ISLEM — GERCEK EMIR GONDERMEZ
 # ============================================================
 
 BASE_URL = "https://eea.okx.com"
@@ -32,19 +32,14 @@ MIN_VOTES = 12
 
 DAILY_LOSS_LIMIT = 2.0
 
-# Tahmini toplam açılış/kapanış maliyeti:
-# %0.14 notional maliyet x 5 kaldıraç = %0.70 teminat etkisi.
-# Gerçek borsa komisyonu veya fonlama oranı değildir.
+# Tahmini toplam acilis/kapanis maliyeti.
+# Gercek OKX komisyonu veya fonlama orani degildir.
 ESTIMATED_ROUND_TRIP_COST_NOTIONAL_PCT = 0.14
 ESTIMATED_COST_ON_MARGIN_PCT = (
     ESTIMATED_ROUND_TRIP_COST_NOTIONAL_PCT * LEVERAGE
 )
 
-TIMEFRAMES = {
-    "5m": "5m",
-    "15m": "15m",
-    "1h": "1H",
-}
+RISK_TRACKING_VERSION = 2
 
 
 def now():
@@ -59,7 +54,7 @@ def api_get(path):
     url = BASE_URL + path
     request = urllib.request.Request(
         url,
-        headers={"User-Agent": "GROK-QUANT-DESK/2.0"}
+        headers={"User-Agent": "GROK-QUANT-DESK/2.1"}
     )
 
     with urllib.request.urlopen(request, timeout=20) as response:
@@ -78,7 +73,7 @@ def load_state():
     else:
         state = {}
 
-    # Eski kayıtları koru; yalnızca eksik alanları oluştur.
+    # Mevcut hesap ve gecmis korunur.
     state.setdefault("balance", START_BALANCE)
     state.setdefault("wins", 0)
     state.setdefault("losses", 0)
@@ -92,6 +87,12 @@ def load_state():
 
     if not isinstance(state["logs"], list):
         raise RuntimeError("state.json logs alani hatali.")
+
+    if not isinstance(state["candles"], dict):
+        state["candles"] = {}
+
+    if not isinstance(state["history"], list):
+        state["history"] = [float(state["balance"])]
 
     return state
 
@@ -177,14 +178,16 @@ def get_candles(inst_id, timeframe):
     )
 
     rows = api_get(path)
-    rows.reverse()
 
+    # OKX isteklerini aralikli gonder.
+    time.sleep(0.12)
+
+    rows.reverse()
     candles = []
 
     for row in rows:
         try:
-            # OKX: timestamp, open, high, low, close,
-            # volume, volCcy, volCcyQuote, confirm
+            # OKX confirm=1 kapanmis mum anlamina gelir.
             if len(row) > 8 and str(row[8]) != "1":
                 continue
 
@@ -194,7 +197,11 @@ def get_candles(inst_id, timeframe):
                 "high": float(row[2]),
                 "low": float(row[3]),
                 "close": float(row[4]),
-                "volume": float(row[7]) if len(row) > 7 else float(row[5])
+                "volume": (
+                    float(row[7])
+                    if len(row) > 7
+                    else float(row[5])
+                )
             })
 
         except (ValueError, TypeError, IndexError):
@@ -323,10 +330,10 @@ def analyze_market(market, state, btc_direction):
     ):
         return None
 
-    closes = [candle["close"] for candle in candles_5m]
-    highs = [candle["high"] for candle in candles_5m]
-    lows = [candle["low"] for candle in candles_5m]
-    volumes = [candle["volume"] for candle in candles_5m]
+    closes = [item["close"] for item in candles_5m]
+    highs = [item["high"] for item in candles_5m]
+    lows = [item["low"] for item in candles_5m]
+    volumes = [item["volume"] for item in candles_5m]
 
     price = closes[-1]
 
@@ -349,14 +356,13 @@ def analyze_market(market, state, btc_direction):
     )
 
     atr = calculate_atr(candles_5m)
-    atr_percent = (atr / price) * 100 if price else 0
+    atr_percent = (atr / price) * 100
 
     previous_high = max(highs[-21:-1])
     previous_low = min(lows[-21:-1])
 
     candle = candles_5m[-1]
     candle_range = candle["high"] - candle["low"]
-
     body = candle["close"] - candle["open"]
 
     close_position = (
@@ -367,85 +373,86 @@ def analyze_market(market, state, btc_direction):
     direction_15m = timeframe_direction(candles_15m)
     direction_1h = timeframe_direction(candles_1h)
 
+    # 16 teknik kontrol
     votes = []
 
-    # 1 — 5m EMA trend
+    # 1. 5m EMA trend
     votes.append(
         1 if fast_ema[-1] > slow_ema[-1]
         else -1 if fast_ema[-1] < slow_ema[-1]
         else 0
     )
 
-    # 2 — 15m trend
+    # 2. 15m trend
     votes.append(direction_15m)
 
-    # 3 — 1h trend
+    # 3. 1h trend
     votes.append(direction_1h)
 
-    # 4 — RSI direction
+    # 4. RSI
     votes.append(
         1 if 52 <= rsi <= 68
         else -1 if 32 <= rsi <= 48
         else 0
     )
 
-    # 5 — MACD direction
+    # 5. MACD
     votes.append(
         1 if macd > macd_signal and macd > 0
         else -1 if macd < macd_signal and macd < 0
         else 0
     )
 
-    # 6 — Volume confirmation
+    # 6. Hacim onayi
     votes.append(
         1 if volume_ratio >= MIN_VOLUME_RATIO and body > 0
         else -1 if volume_ratio >= MIN_VOLUME_RATIO and body < 0
         else 0
     )
 
-    # 7 — Candle body momentum
+    # 7. Mum govdesi
     votes.append(
         1 if body > 0
         else -1 if body < 0
         else 0
     )
 
-    # 8 — Candle close location
+    # 8. Mum kapanis konumu
     votes.append(
         1 if close_position >= 0.70
         else -1 if close_position <= 0.30
         else 0
     )
 
-    # 9 — Previous range breakout
+    # 9. Onceki aralik kirilimi
     votes.append(
         1 if price > previous_high
         else -1 if price < previous_low
         else 0
     )
 
-    # 10 — EMA slope
+    # 10. EMA egimi
     votes.append(
         1 if fast_ema[-1] > fast_ema[-4]
         else -1 if fast_ema[-1] < fast_ema[-4]
         else 0
     )
 
-    # 11 — Price versus EMA9
+    # 11. Fiyat EMA9 ustunde mi?
     votes.append(
         1 if price > fast_ema[-1]
         else -1 if price < fast_ema[-1]
         else 0
     )
 
-    # 12 — Price versus EMA21
+    # 12. Fiyat EMA21 ustunde mi?
     votes.append(
         1 if price > slow_ema[-1]
         else -1 if price < slow_ema[-1]
         else 0
     )
 
-    # 13 — RSI momentum
+    # 13. RSI momentumu
     previous_rsi = calculate_rsi(closes[:-3])
 
     votes.append(
@@ -454,28 +461,31 @@ def analyze_market(market, state, btc_direction):
         else 0
     )
 
-    # 14 — Recent swing structure
+    # 14. Son salinim yapisi
     recent_highs = highs[-6:]
     recent_lows = lows[-6:]
 
     votes.append(
-        1 if recent_highs[-1] > recent_highs[0]
-        and recent_lows[-1] > recent_lows[0]
-        else -1 if recent_highs[-1] < recent_highs[0]
-        and recent_lows[-1] < recent_lows[0]
+        1 if (
+            recent_highs[-1] > recent_highs[0]
+            and recent_lows[-1] > recent_lows[0]
+        )
+        else -1 if (
+            recent_highs[-1] < recent_highs[0]
+            and recent_lows[-1] < recent_lows[0]
+        )
         else 0
     )
 
-    # 15 — BTC market direction
+    # 15. BTC yonu
     votes.append(btc_direction)
 
-    # 16 — Volatility suitability
-    volatility_vote = (
-        1 if 0.05 <= atr_percent <= 2.0 and body > 0
-        else -1 if 0.05 <= atr_percent <= 2.0 and body < 0
-        else 0
-    )
-    votes.append(volatility_vote)
+    # 16. Volatilite uygunlugu
+    # Yon oyu degil, ayri bir risk filtresidir.
+    votes.append(0)
+
+    if not 0.05 <= atr_percent <= 2.0:
+        return None
 
     bullish_votes = sum(1 for vote in votes if vote == 1)
     bearish_votes = sum(1 for vote in votes if vote == -1)
@@ -496,7 +506,7 @@ def analyze_market(market, state, btc_direction):
 
     score = round((vote_count / 16) * 100, 2)
 
-    # Üst zaman dilimleri aynı yönü onaylamıyorsa işlem açma.
+    # Ust zaman dilimleri ayni yonu onaylamali.
     if side == "LONG" and (
         direction_15m != 1 or direction_1h != 1
     ):
@@ -507,7 +517,7 @@ def analyze_market(market, state, btc_direction):
     ):
         return None
 
-    # BTC yönü tersse yeni pozisyon açma.
+    # BTC ters yondeyse yeni pozisyon acma.
     if side == "LONG" and btc_direction == -1:
         return None
 
@@ -518,9 +528,6 @@ def analyze_market(market, state, btc_direction):
         return None
 
     if volume_ratio < MIN_VOLUME_RATIO:
-        return None
-
-    if not 0.05 <= atr_percent <= 2.0:
         return None
 
     coin = inst_id.replace("-USDT-SWAP", "")
@@ -565,13 +572,63 @@ def calculate_equity(state):
     return equity
 
 
+def start_daily_risk_tracking(state):
+    current_day = today()
+
+    # Ilk calisma veya eski risk sistemi icin bir defalik gecis.
+    if (
+        state.get("risk_day") != current_day
+        or state.get("risk_tracking_version") != RISK_TRACKING_VERSION
+        or "daily_start_equity" not in state
+    ):
+        state["risk_day"] = current_day
+        state["daily_start_equity"] = calculate_equity(state)
+        state["daily_halted"] = False
+        state["risk_tracking_version"] = RISK_TRACKING_VERSION
+
+        add_log(
+            state,
+            "INFO",
+            "RISK",
+            "Gunluk baslangic ozsermayesi kaydedildi"
+        )
+
+
+def daily_risk_check(state):
+    equity = calculate_equity(state)
+
+    start_equity = float(
+        state.get("daily_start_equity", equity)
+    )
+
+    if start_equity <= 0:
+        return True
+
+    daily_change = (
+        (equity - start_equity) / start_equity
+    ) * 100
+
+    if daily_change <= -DAILY_LOSS_LIMIT:
+        if not state.get("daily_halted"):
+            add_log(
+                state,
+                "HALT",
+                "RISK",
+                f"Gunluk zarar limiti: {daily_change:.2f}%"
+            )
+
+        state["daily_halted"] = True
+
+    # Kilit gun sonuna kadar devam eder.
+    return bool(state.get("daily_halted"))
+
+
 def close_position(state, position, reason):
     pnl_percent = float(position.get("pnl", 0))
     margin = float(position["margin"])
 
     profit = margin * pnl_percent / 100
 
-    # Teminatı ve gerçekleşen kar/zararı nakit bakiyeye yansıt.
     state["balance"] += max(0, margin + profit)
 
     if profit > 0:
@@ -620,8 +677,7 @@ def update_positions(state, ticker_map):
 
         pnl = raw_change * LEVERAGE
 
-        # Yeni açılan işlemlere tahmini maliyet uygula.
-        # Eski açık işlemlerin geçmiş PNL hesabını değiştirme.
+        # Eski pozisyonlarda bu alan yoksa maliyet sifir kalir.
         cost = float(position.get("estimated_cost_pct", 0))
         pnl -= cost
 
@@ -663,47 +719,6 @@ def update_positions(state, ticker_map):
             remaining.append(position)
 
     state["positions"] = remaining
-
-
-def daily_risk_check(state):
-    current_day = today()
-    equity = calculate_equity(state)
-
-    if state.get("risk_day") != current_day:
-        state["risk_day"] = current_day
-        state["daily_start_equity"] = equity
-        state["daily_halted"] = False
-
-        add_log(
-            state,
-            "INFO",
-            "RISK",
-            "Yeni gun: gunluk risk takibi basladi"
-        )
-
-    start_equity = float(
-        state.get("daily_start_equity", equity)
-    )
-
-    if start_equity <= 0:
-        return True
-
-    daily_change = (
-        (equity - start_equity) / start_equity
-    ) * 100
-
-    if daily_change <= -DAILY_LOSS_LIMIT:
-        if not state.get("daily_halted"):
-            add_log(
-                state,
-                "HALT",
-                "RISK",
-                f"Gunluk zarar limiti: {daily_change:.2f}%"
-            )
-
-        state["daily_halted"] = True
-
-    return bool(state.get("daily_halted"))
 
 
 def open_positions(state, candidates):
@@ -759,6 +774,9 @@ def main():
     state = load_state()
 
     try:
+        # Gunluk baslangic degeri, pozisyonlar kapanmadan once kaydedilir.
+        start_daily_risk_tracking(state)
+
         markets, ticker_map = get_usdt_swap_markets()
 
         if not markets:
@@ -766,10 +784,10 @@ def main():
                 "OKX USDT swap piyasasi bulunamadi"
             )
 
-        # Önce mevcut sanal işlemleri yönet.
+        # Once acik sanal pozisyonlari guncelle.
         update_positions(state, ticker_map)
 
-        # Günlük zarar sınırı yeni işlem açılmasını engeller.
+        # Sonra gunluk zarar sinirini kontrol et.
         trading_halted = daily_risk_check(state)
 
         candidates = []
@@ -794,8 +812,6 @@ def main():
                     str(error)[:120]
                 )
 
-            time.sleep(0.12)
-
         candidates.sort(
             key=lambda item: item["score"],
             reverse=True
@@ -808,7 +824,7 @@ def main():
                 state,
                 "HALT",
                 "RISK",
-                "Gunluk zarar limiti nedeniyle yeni islem acilmadi"
+                "Gunluk limit nedeniyle yeni islem acilmadi"
             )
 
         state["last_update"] = datetime.now(
