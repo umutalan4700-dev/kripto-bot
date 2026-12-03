@@ -5,6 +5,13 @@
   "positions": [],
   "logs": [
     {
+      "time": "14:49:34",
+      "action": "SCAN",
+      "symbol": "OKX",
+      "reason": "30 piyasa tarandi | 0 guclu sinyal | BTC: SHORT",
+      "pnl": ""
+    },
+    {
       "time": "14:25:45",
       "action": "SCAN",
       "symbol": "OKX",
@@ -346,13 +353,6 @@
       "symbol": "MEME",
       "reason": "PAPER SHORT 5X | Skor 71.79 | 5M EMA9/21 | RSI 36.8 | Hacim 1.7x",
       "pnl": ""
-    },
-    {
-      "time": "12:22:34",
-      "action": "SELL",
-      "symbol": "MON",
-      "reason": "Kar hedefi",
-      "pnl": "+$11.28"
     }
   ],
   "history": [
@@ -381,6 +381,7 @@
     10153.0,
     10145.25,
     10144.55,
+    10133.86,
     10133.86,
     10133.86
   ],
@@ -6007,7 +6008,7 @@
       ]
     ]
   },
-  "last_update": "2026-12-03T14:25:45.731424+00:00",
+  "last_update": "2026-12-03T14:49:34.360013+00:00",
   "risk_day": "2026-12-03",
   "daily_start_equity": 10145.24529313975,
   "daily_halted": false,
