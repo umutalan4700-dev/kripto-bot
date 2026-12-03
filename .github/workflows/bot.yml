@@ -1,23 +1,45 @@
-name: Kripto Terminal Bot
+
+name: GROK QUANT DESK - OKX Engine
+
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: "*/5 * * * *"
   workflow_dispatch:
+
 permissions:
   contents: write
+
+concurrency:
+  group: grok-quant-engine
+  cancel-in-progress: false
+
 jobs:
   run-bot:
     runs-on: ubuntu-latest
+    timeout-minutes: 4
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Download repository
+        uses: actions/checkout@v4
         with:
-          python-version: '3.11'
-      - run: pip install ccxt pandas
-      - run: python bot.py
-      - run: |
-          git config user.name "bot"
-          git config user.email "bot@://github.com"
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run OKX engine
+        run: python bot.py
+
+      - name: Save updated state
+        run: |
+          git config user.name "GROK QUANT BOT"
+          git config user.email "grok-quant-bot@users.noreply.github.com"
           git add state.json
-          git commit -m "update" || exit 0
-          git push
+          if git diff --cached --quiet; then
+            echo "No state changes."
+          else
+            git commit -m "Update OKX trading state"
+            git push
+          fi
