@@ -5,6 +5,13 @@
   "positions": [],
   "logs": [
     {
+      "time": "16:36:24",
+      "action": "SCAN",
+      "symbol": "OKX",
+      "reason": "30 piyasa tarandi | 0 guclu sinyal | BTC: NEUTRAL",
+      "pnl": ""
+    },
+    {
       "time": "15:41:35",
       "action": "SCAN",
       "symbol": "OKX",
@@ -346,13 +353,6 @@
       "symbol": "STRK",
       "reason": "PAPER LONG 5X | Skor 70.85 | 5M EMA9/21 | RSI 63.4 | Hacim 1.5x",
       "pnl": ""
-    },
-    {
-      "time": "12:22:49",
-      "action": "BUY",
-      "symbol": "WLFI",
-      "reason": "PAPER SHORT 5X | Skor 71.06 | 5M EMA9/21 | RSI 39.7 | Hacim 2.2x",
-      "pnl": ""
     }
   ],
   "history": [
@@ -384,6 +384,7 @@
     10133.86,
     10133.86,
     10133.86,
+    10133.86,
     10133.86
   ],
   "engine": {
@@ -395,7 +396,7 @@
     "leverage": 5,
     "analysis_modules": 16,
     "daily_halted": false,
-    "btc_direction": "SHORT"
+    "btc_direction": "NEUTRAL"
   },
   "candles": {
     "SATS": [
@@ -6009,7 +6010,7 @@
       ]
     ]
   },
-  "last_update": "2026-12-03T15:41:35.337079+00:00",
+  "last_update": "2026-12-03T16:36:24.961233+00:00",
   "risk_day": "2026-12-03",
   "daily_start_equity": 10145.24529313975,
   "daily_halted": false,
