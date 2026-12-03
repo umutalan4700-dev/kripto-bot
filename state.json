@@ -265,5 +265,9 @@
     10118.76,
     10082.68,
     10044.31
-  ]
+  ]"engine": {
+  "exchange": "OKX",
+  "mode": "PAPER",
+  "status": "RUNNING"
+}
 }
