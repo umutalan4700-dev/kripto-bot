@@ -5,39 +5,64 @@ import time
 import urllib.request
 from datetime import datetime, timezone
 
-# =========================================================
-# GROK QUANT DESK - OKX MARKET ENGINE
-# İlk aşama: güvenli sanal (paper) işlem motoru
-# =========================================================
+# ============================================================
+# GROK QUANT DESK — OKX PAPER ENGINE
+# 16 teknik kontrol | Çoklu zaman dilimi | Kontrollü risk
+# YALNIZCA SANAL İŞLEM — GERÇEK EMİR GÖNDERMEZ
+# ============================================================
 
 BASE_URL = "https://eea.okx.com"
 STATE_FILE = "state.json"
 
 START_BALANCE = 10000.0
 LEVERAGE = 5
-MARGIN_PCT = 0.08
-MAX_POSITIONS = 5
+
 MAX_SCAN = 30
+MAX_POSITIONS = 5
+MARGIN_PER_TRADE = 50.0
 
-TAKE_PROFIT = 2.8       # Kaldıraçlı pozisyon getirisi %
+TAKE_PROFIT = 2.0
 STOP_LOSS = -1.2
-LOCK_TRIGGER = 1.2
-LOCK_EXIT = 0.30
+LOCK_TRIGGER = 1.0
+LOCK_EXIT = 0.25
 
-TIMEFRAME = "5m"
+MIN_SCORE = 75.0
+MIN_VOLUME_RATIO = 1.0
+MIN_VOTES = 12
+
+DAILY_LOSS_LIMIT = 2.0
+
+# Tahmini toplam açılış/kapanış maliyeti:
+# %0.14 notional maliyet x 5 kaldıraç = %0.70 teminat etkisi.
+# Gerçek borsa komisyonu veya fonlama oranı değildir.
+ESTIMATED_ROUND_TRIP_COST_NOTIONAL_PCT = 0.14
+ESTIMATED_COST_ON_MARGIN_PCT = (
+    ESTIMATED_ROUND_TRIP_COST_NOTIONAL_PCT * LEVERAGE
+)
+
+TIMEFRAMES = {
+    "5m": "5m",
+    "15m": "15m",
+    "1h": "1H",
+}
 
 
 def now():
     return datetime.now(timezone.utc).astimezone().strftime("%H:%M:%S")
 
 
+def today():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
 def api_get(path):
     url = BASE_URL + path
-    req = urllib.request.Request(
+    request = urllib.request.Request(
         url,
-        headers={"User-Agent": "GROK-QUANT-DESK/1.0"}
+        headers={"User-Agent": "GROK-QUANT-DESK/2.0"}
     )
-    with urllib.request.urlopen(req, timeout=20) as response:
+
+    with urllib.request.urlopen(request, timeout=20) as response:
         result = json.loads(response.read().decode("utf-8"))
 
     if result.get("code") != "0":
@@ -48,16 +73,12 @@ def api_get(path):
 
 def load_state():
     if os.path.exists(STATE_FILE):
-        try:
-            with open(STATE_FILE, "r", encoding="utf-8") as f:
-                state = json.load(f)
-        except Exception:
-            raise RuntimeError(
-                "state.json okunamadi. Dosyayi sifirlamak yerine kontrol et."
-            )
+        with open(STATE_FILE, "r", encoding="utf-8") as file:
+            state = json.load(file)
     else:
         state = {}
 
+    # Eski kayıtları koru; yalnızca eksik alanları oluştur.
     state.setdefault("balance", START_BALANCE)
     state.setdefault("wins", 0)
     state.setdefault("losses", 0)
@@ -66,13 +87,21 @@ def load_state():
     state.setdefault("candles", {})
     state.setdefault("history", [START_BALANCE])
 
+    if not isinstance(state["positions"], list):
+        raise RuntimeError("state.json positions alani hatali.")
+
+    if not isinstance(state["logs"], list):
+        raise RuntimeError("state.json logs alani hatali.")
+
     return state
 
 
 def save_state(state):
     temp_file = STATE_FILE + ".tmp"
-    with open(temp_file, "w", encoding="utf-8") as f:
-        json.dump(state, f, indent=2, ensure_ascii=False)
+
+    with open(temp_file, "w", encoding="utf-8") as file:
+        json.dump(state, file, indent=2, ensure_ascii=False)
+
     os.replace(temp_file, STATE_FILE)
 
 
@@ -81,15 +110,21 @@ def add_log(state, action, symbol, reason, pnl=""):
         "time": now(),
         "action": action,
         "symbol": symbol,
-        "reason": reason,
+        "reason": str(reason)[:180],
         "pnl": pnl
     })
+
     state["logs"] = state["logs"][:50]
 
 
 def get_usdt_swap_markets():
-    instruments = api_get("/api/v5/public/instruments?instType=SWAP")
-    tickers = api_get("/api/v5/market/tickers?instType=SWAP")
+    instruments = api_get(
+        "/api/v5/public/instruments?instType=SWAP"
+    )
+
+    tickers = api_get(
+        "/api/v5/market/tickers?instType=SWAP"
+    )
 
     ticker_map = {
         item["instId"]: item
@@ -127,30 +162,41 @@ def get_usdt_swap_markets():
             "volume": volume
         })
 
-    markets.sort(key=lambda x: x["volume"], reverse=True)
+    markets.sort(
+        key=lambda item: item["volume"],
+        reverse=True
+    )
+
     return markets[:MAX_SCAN], ticker_map
 
 
-def get_candles(inst_id):
+def get_candles(inst_id, timeframe):
     path = (
         "/api/v5/market/candles"
-        f"?instId={inst_id}&bar={TIMEFRAME}&limit=100"
+        f"?instId={inst_id}&bar={timeframe}&limit=100"
     )
-    rows = api_get(path)
 
-    # OKX mumlari yeninden eskiye gelir; eskiden yeniye sirala.
+    rows = api_get(path)
     rows.reverse()
 
     candles = []
+
     for row in rows:
         try:
-            candles.append([
-                float(row[1]),  # open
-                float(row[2]),  # high
-                float(row[3]),  # low
-                float(row[4]),  # close
-                float(row[7]) if len(row) > 7 else float(row[5])
-            ])
+            # OKX: timestamp, open, high, low, close,
+            # volume, volCcy, volCcyQuote, confirm
+            if len(row) > 8 and str(row[8]) != "1":
+                continue
+
+            candles.append({
+                "time": int(row[0]),
+                "open": float(row[1]),
+                "high": float(row[2]),
+                "low": float(row[3]),
+                "close": float(row[4]),
+                "volume": float(row[7]) if len(row) > 7 else float(row[5])
+            })
+
         except (ValueError, TypeError, IndexError):
             continue
 
@@ -158,12 +204,17 @@ def get_candles(inst_id):
 
 
 def ema(values, period):
-    if not values:
+    if len(values) < period:
         return []
-    alpha = 2 / (period + 1)
+
+    alpha = 2.0 / (period + 1.0)
     result = [values[0]]
+
     for value in values[1:]:
-        result.append(alpha * value + (1 - alpha) * result[-1])
+        result.append(
+            alpha * value + (1 - alpha) * result[-1]
+        )
+
     return result
 
 
@@ -172,12 +223,12 @@ def calculate_rsi(values, period=14):
         return 50.0
 
     changes = [
-        values[i] - values[i - 1]
-        for i in range(1, len(values))
+        values[index] - values[index - 1]
+        for index in range(1, len(values))
     ]
 
-    gains = [max(x, 0) for x in changes]
-    losses = [max(-x, 0) for x in changes]
+    gains = [max(change, 0) for change in changes]
+    losses = [max(-change, 0) for change in changes]
 
     avg_gain = sum(gains[-period:]) / period
     avg_loss = sum(losses[-period:]) / period
@@ -189,68 +240,338 @@ def calculate_rsi(values, period=14):
     return 100 - (100 / (1 + rs))
 
 
-def analyze_market(market, state):
-    inst_id = market["instId"]
-    candles = get_candles(inst_id)
+def calculate_macd(values):
+    fast = ema(values, 12)
+    slow = ema(values, 26)
 
+    if not fast or not slow:
+        return 0.0, 0.0
+
+    macd_line = [
+        fast[index] - slow[index]
+        for index in range(len(values))
+    ]
+
+    signal_line = ema(macd_line, 9)
+
+    if not signal_line:
+        return 0.0, 0.0
+
+    return macd_line[-1], signal_line[-1]
+
+
+def calculate_atr(candles, period=14):
+    if len(candles) <= period:
+        return 0.0
+
+    true_ranges = []
+
+    for index in range(1, len(candles)):
+        current = candles[index]
+        previous = candles[index - 1]
+
+        true_range = max(
+            current["high"] - current["low"],
+            abs(current["high"] - previous["close"]),
+            abs(current["low"] - previous["close"])
+        )
+
+        true_ranges.append(true_range)
+
+    return sum(true_ranges[-period:]) / period
+
+
+def timeframe_direction(candles):
     if len(candles) < 30:
+        return 0
+
+    closes = [candle["close"] for candle in candles]
+    fast = ema(closes, 9)
+    slow = ema(closes, 21)
+
+    if not fast or not slow:
+        return 0
+
+    if fast[-1] > slow[-1] and closes[-1] > fast[-1]:
+        return 1
+
+    if fast[-1] < slow[-1] and closes[-1] < fast[-1]:
+        return -1
+
+    return 0
+
+
+def get_btc_direction():
+    try:
+        candles = get_candles("BTC-USDT-SWAP", "1H")
+        return timeframe_direction(candles)
+    except Exception:
+        return 0
+
+
+def analyze_market(market, state, btc_direction):
+    inst_id = market["instId"]
+
+    candles_5m = get_candles(inst_id, "5m")
+    candles_15m = get_candles(inst_id, "15m")
+    candles_1h = get_candles(inst_id, "1H")
+
+    if (
+        len(candles_5m) < 35
+        or len(candles_15m) < 30
+        or len(candles_1h) < 30
+    ):
         return None
 
-    # Son mum tamamlanmamis olabilir; onceki tamamlanmis mumu kullan.
-    closed = candles[:-1]
-    if len(closed) < 25:
-        return None
+    closes = [candle["close"] for candle in candles_5m]
+    highs = [candle["high"] for candle in candles_5m]
+    lows = [candle["low"] for candle in candles_5m]
+    volumes = [candle["volume"] for candle in candles_5m]
 
-    closes = [c[3] for c in closed]
-    volumes = [c[4] for c in closed]
-
-    ema9 = ema(closes, 9)[-1]
-    ema21 = ema(closes, 21)[-1]
-    rsi = calculate_rsi(closes)
     price = closes[-1]
 
-    avg_volume = sum(volumes[-20:]) / 20
-    current_volume = volumes[-1]
-    volume_ratio = current_volume / avg_volume if avg_volume else 0
+    if price <= 0:
+        return None
+
+    fast_ema = ema(closes, 9)
+    slow_ema = ema(closes, 21)
+
+    if not fast_ema or not slow_ema:
+        return None
+
+    rsi = calculate_rsi(closes)
+    macd, macd_signal = calculate_macd(closes)
+
+    avg_volume = sum(volumes[-21:-1]) / 20
+    volume_ratio = (
+        volumes[-1] / avg_volume
+        if avg_volume > 0 else 0
+    )
+
+    atr = calculate_atr(candles_5m)
+    atr_percent = (atr / price) * 100 if price else 0
+
+    previous_high = max(highs[-21:-1])
+    previous_low = min(lows[-21:-1])
+
+    candle = candles_5m[-1]
+    candle_range = candle["high"] - candle["low"]
+
+    body = candle["close"] - candle["open"]
+
+    close_position = (
+        (candle["close"] - candle["low"]) / candle_range
+        if candle_range > 0 else 0.5
+    )
+
+    direction_15m = timeframe_direction(candles_15m)
+    direction_1h = timeframe_direction(candles_1h)
+
+    votes = []
+
+    # 1 — 5m EMA trend
+    votes.append(
+        1 if fast_ema[-1] > slow_ema[-1]
+        else -1 if fast_ema[-1] < slow_ema[-1]
+        else 0
+    )
+
+    # 2 — 15m trend
+    votes.append(direction_15m)
+
+    # 3 — 1h trend
+    votes.append(direction_1h)
+
+    # 4 — RSI direction
+    votes.append(
+        1 if 52 <= rsi <= 68
+        else -1 if 32 <= rsi <= 48
+        else 0
+    )
+
+    # 5 — MACD direction
+    votes.append(
+        1 if macd > macd_signal and macd > 0
+        else -1 if macd < macd_signal and macd < 0
+        else 0
+    )
+
+    # 6 — Volume confirmation
+    votes.append(
+        1 if volume_ratio >= MIN_VOLUME_RATIO and body > 0
+        else -1 if volume_ratio >= MIN_VOLUME_RATIO and body < 0
+        else 0
+    )
+
+    # 7 — Candle body momentum
+    votes.append(
+        1 if body > 0
+        else -1 if body < 0
+        else 0
+    )
+
+    # 8 — Candle close location
+    votes.append(
+        1 if close_position >= 0.70
+        else -1 if close_position <= 0.30
+        else 0
+    )
+
+    # 9 — Previous range breakout
+    votes.append(
+        1 if price > previous_high
+        else -1 if price < previous_low
+        else 0
+    )
+
+    # 10 — EMA slope
+    votes.append(
+        1 if fast_ema[-1] > fast_ema[-4]
+        else -1 if fast_ema[-1] < fast_ema[-4]
+        else 0
+    )
+
+    # 11 — Price versus EMA9
+    votes.append(
+        1 if price > fast_ema[-1]
+        else -1 if price < fast_ema[-1]
+        else 0
+    )
+
+    # 12 — Price versus EMA21
+    votes.append(
+        1 if price > slow_ema[-1]
+        else -1 if price < slow_ema[-1]
+        else 0
+    )
+
+    # 13 — RSI momentum
+    previous_rsi = calculate_rsi(closes[:-3])
+
+    votes.append(
+        1 if rsi > previous_rsi + 1
+        else -1 if rsi < previous_rsi - 1
+        else 0
+    )
+
+    # 14 — Recent swing structure
+    recent_highs = highs[-6:]
+    recent_lows = lows[-6:]
+
+    votes.append(
+        1 if recent_highs[-1] > recent_highs[0]
+        and recent_lows[-1] > recent_lows[0]
+        else -1 if recent_highs[-1] < recent_highs[0]
+        and recent_lows[-1] < recent_lows[0]
+        else 0
+    )
+
+    # 15 — BTC market direction
+    votes.append(btc_direction)
+
+    # 16 — Volatility suitability
+    volatility_vote = (
+        1 if 0.05 <= atr_percent <= 2.0 and body > 0
+        else -1 if 0.05 <= atr_percent <= 2.0 and body < 0
+        else 0
+    )
+    votes.append(volatility_vote)
+
+    bullish_votes = sum(1 for vote in votes if vote == 1)
+    bearish_votes = sum(1 for vote in votes if vote == -1)
 
     side = None
-    score = 0
+    vote_count = 0
 
-    if ema9 > ema21 and 50 <= rsi <= 68:
+    if bullish_votes >= MIN_VOTES:
         side = "LONG"
-        score = 50 + (rsi - 50) + min(volume_ratio * 5, 15)
+        vote_count = bullish_votes
 
-    elif ema9 < ema21 and 32 <= rsi <= 50:
+    elif bearish_votes >= MIN_VOTES:
         side = "SHORT"
-        score = 50 + (50 - rsi) + min(volume_ratio * 5, 15)
+        vote_count = bearish_votes
+
+    if side is None:
+        return None
+
+    score = round((vote_count / 16) * 100, 2)
+
+    # Üst zaman dilimleri aynı yönü onaylamıyorsa işlem açma.
+    if side == "LONG" and (
+        direction_15m != 1 or direction_1h != 1
+    ):
+        return None
+
+    if side == "SHORT" and (
+        direction_15m != -1 or direction_1h != -1
+    ):
+        return None
+
+    # BTC yönü tersse yeni pozisyon açma.
+    if side == "LONG" and btc_direction == -1:
+        return None
+
+    if side == "SHORT" and btc_direction == 1:
+        return None
+
+    if score < MIN_SCORE:
+        return None
+
+    if volume_ratio < MIN_VOLUME_RATIO:
+        return None
+
+    if not 0.05 <= atr_percent <= 2.0:
+        return None
 
     coin = inst_id.replace("-USDT-SWAP", "")
 
-    # Eski HTML grafiğinin beklediği mum formatı korunur.
-    state["candles"][coin] = candles[-24:]
-
-    if not side:
-        return None
+    state["candles"][coin] = [
+        [
+            item["open"],
+            item["high"],
+            item["low"],
+            item["close"],
+            item["volume"]
+        ]
+        for item in candles_5m[-24:]
+    ]
 
     return {
         "symbol": coin,
         "full": inst_id,
         "side": side,
         "price": market["price"],
-        "score": round(score, 2),
+        "score": score,
+        "votes": vote_count,
+        "volume_ratio": round(volume_ratio, 2),
+        "rsi": round(rsi, 1),
         "reason": (
-            f"5M EMA9/21 | RSI {rsi:.1f} | "
-            f"Hacim {volume_ratio:.1f}x"
+            f"16 kontrol: {vote_count}/16"
+            f" | RSI {rsi:.1f}"
+            f" | Hacim {volume_ratio:.1f}x"
+            f" | 15m/1h onayli"
         )
     }
+
+
+def calculate_equity(state):
+    equity = float(state["balance"])
+
+    for position in state["positions"]:
+        margin = float(position.get("margin", 0))
+        pnl = float(position.get("pnl", 0))
+        equity += margin * (1 + pnl / 100)
+
+    return equity
 
 
 def close_position(state, position, reason):
     pnl_percent = float(position.get("pnl", 0))
     margin = float(position["margin"])
+
     profit = margin * pnl_percent / 100
 
-    # Teminat + net kar/zarar bakiyeye geri eklenir.
+    # Teminatı ve gerçekleşen kar/zararı nakit bakiyeye yansıt.
     state["balance"] += max(0, margin + profit)
 
     if profit > 0:
@@ -262,15 +583,20 @@ def close_position(state, position, reason):
         action = "STOP"
         pnl_text = f"-${abs(profit):.2f}"
 
-    add_log(state, action, position["symbol"], reason, pnl_text)
+    add_log(
+        state,
+        action,
+        position["symbol"],
+        reason,
+        pnl_text
+    )
 
 
 def update_positions(state, ticker_map):
     remaining = []
 
     for position in state["positions"]:
-        inst_id = position["full"]
-        ticker = ticker_map.get(inst_id)
+        ticker = ticker_map.get(position.get("full"))
 
         if not ticker:
             remaining.append(position)
@@ -287,37 +613,103 @@ def update_positions(state, ticker_map):
             remaining.append(position)
             continue
 
-        raw_change = (current - entry) / entry * 100
+        raw_change = ((current - entry) / entry) * 100
 
-        if position["side"] == "SHORT":
+        if position.get("side") == "SHORT":
             raw_change *= -1
 
         pnl = raw_change * LEVERAGE
+
+        # Yeni açılan işlemlere tahmini maliyet uygula.
+        # Eski açık işlemlerin geçmiş PNL hesabını değiştirme.
+        cost = float(position.get("estimated_cost_pct", 0))
+        pnl -= cost
+
         position["curr"] = current
         position["pnl"] = pnl
 
         if pnl >= LOCK_TRIGGER and not position.get("lock"):
             position["lock"] = True
+
             add_log(
-                state, "LOCK", position["symbol"],
+                state,
+                "LOCK",
+                position["symbol"],
                 "Kar koruma seviyesi etkin"
             )
 
         if pnl >= TAKE_PROFIT:
-            close_position(state, position, "Kar hedefi")
+            close_position(
+                state,
+                position,
+                "Kar hedefi"
+            )
+
         elif position.get("lock") and pnl <= LOCK_EXIT:
-            close_position(state, position, "Korunan kar seviyesi")
+            close_position(
+                state,
+                position,
+                "Korunan kar seviyesi"
+            )
+
         elif pnl <= STOP_LOSS:
-            close_position(state, position, "Zarar durdur")
+            close_position(
+                state,
+                position,
+                "Zarar durdur"
+            )
+
         else:
             remaining.append(position)
 
     state["positions"] = remaining
 
 
+def daily_risk_check(state):
+    current_day = today()
+    equity = calculate_equity(state)
+
+    if state.get("risk_day") != current_day:
+        state["risk_day"] = current_day
+        state["daily_start_equity"] = equity
+        state["daily_halted"] = False
+
+        add_log(
+            state,
+            "INFO",
+            "RISK",
+            "Yeni gun: gunluk risk takibi basladi"
+        )
+
+    start_equity = float(
+        state.get("daily_start_equity", equity)
+    )
+
+    if start_equity <= 0:
+        return True
+
+    daily_change = (
+        (equity - start_equity) / start_equity
+    ) * 100
+
+    if daily_change <= -DAILY_LOSS_LIMIT:
+        if not state.get("daily_halted"):
+            add_log(
+                state,
+                "HALT",
+                "RISK",
+                f"Gunluk zarar limiti: {daily_change:.2f}%"
+            )
+
+        state["daily_halted"] = True
+
+    return bool(state.get("daily_halted"))
+
+
 def open_positions(state, candidates):
     open_symbols = {
-        p["symbol"] for p in state["positions"]
+        position["symbol"]
+        for position in state["positions"]
     }
 
     for candidate in candidates:
@@ -328,8 +720,8 @@ def open_positions(state, candidates):
             continue
 
         margin = min(
-            float(state["balance"]) * MARGIN_PCT,
-            100.0
+            MARGIN_PER_TRADE,
+            float(state["balance"])
         )
 
         if margin < 10:
@@ -344,8 +736,9 @@ def open_positions(state, candidates):
             "entry": candidate["price"],
             "curr": candidate["price"],
             "margin": margin,
-            "pnl": 0.0,
-            "lock": False
+            "pnl": -ESTIMATED_COST_ON_MARGIN_PCT,
+            "lock": False,
+            "estimated_cost_pct": ESTIMATED_COST_ON_MARGIN_PCT
         })
 
         open_symbols.add(candidate["symbol"])
@@ -354,8 +747,11 @@ def open_positions(state, candidates):
             state,
             "BUY",
             candidate["symbol"],
-            f"PAPER {candidate['side']} {LEVERAGE}X | "
-            f"Skor {candidate['score']} | {candidate['reason']}"
+            (
+                f"PAPER {candidate['side']} {LEVERAGE}X"
+                f" | Skor {candidate['score']}"
+                f" | {candidate['reason']}"
+            )
         )
 
 
@@ -366,22 +762,36 @@ def main():
         markets, ticker_map = get_usdt_swap_markets()
 
         if not markets:
-            raise RuntimeError("OKX USDT swap piyasasi bulunamadi")
+            raise RuntimeError(
+                "OKX USDT swap piyasasi bulunamadi"
+            )
 
+        # Önce mevcut sanal işlemleri yönet.
         update_positions(state, ticker_map)
 
+        # Günlük zarar sınırı yeni işlem açılmasını engeller.
+        trading_halted = daily_risk_check(state)
+
         candidates = []
+        btc_direction = get_btc_direction()
 
         for market in markets:
             try:
-                result = analyze_market(market, state)
+                result = analyze_market(
+                    market,
+                    state,
+                    btc_direction
+                )
+
                 if result:
                     candidates.append(result)
+
             except Exception as error:
                 add_log(
-                    state, "WARN",
+                    state,
+                    "WARN",
                     market["instId"],
-                    str(error)[:100]
+                    str(error)[:120]
                 )
 
             time.sleep(0.12)
@@ -391,7 +801,15 @@ def main():
             reverse=True
         )
 
-        open_positions(state, candidates)
+        if not trading_halted:
+            open_positions(state, candidates)
+        else:
+            add_log(
+                state,
+                "HALT",
+                "RISK",
+                "Gunluk zarar limiti nedeniyle yeni islem acilmadi"
+            )
 
         state["last_update"] = datetime.now(
             timezone.utc
@@ -403,14 +821,18 @@ def main():
             "status": "RUNNING",
             "markets_scanned": len(markets),
             "signals_found": len(candidates),
-            "leverage": LEVERAGE
+            "leverage": LEVERAGE,
+            "analysis_modules": 16,
+            "daily_halted": trading_halted,
+            "btc_direction": (
+                "LONG" if btc_direction == 1
+                else "SHORT" if btc_direction == -1
+                else "NEUTRAL"
+            )
         }
 
-        # Son bakiyeyi grafik gecmisi icin sakla.
-        equity = state["balance"] + sum(
-            p["margin"] * (1 + p["pnl"] / 100)
-            for p in state["positions"]
-        )
+        equity = calculate_equity(state)
+
         state["history"].append(round(equity, 2))
         state["history"] = state["history"][-100:]
 
@@ -418,20 +840,31 @@ def main():
             state,
             "SCAN",
             "OKX",
-            f"{len(markets)} piyasa tarandi, "
-            f"{len(candidates)} sinyal bulundu"
+            (
+                f"{len(markets)} piyasa tarandi"
+                f" | {len(candidates)} guclu sinyal"
+                f" | BTC: {state['engine']['btc_direction']}"
+            )
         )
 
         save_state(state)
 
         print(
-            f"OKX OK | Market: {len(markets)} | "
-            f"Signals: {len(candidates)} | "
-            f"Positions: {len(state['positions'])}"
+            "OKX PAPER OK"
+            f" | Market: {len(markets)}"
+            f" | Signals: {len(candidates)}"
+            f" | Positions: {len(state['positions'])}"
+            f" | Equity: {equity:.2f}"
         )
 
     except Exception as error:
-        add_log(state, "ERR", "OKX", str(error)[:120])
+        add_log(
+            state,
+            "ERR",
+            "OKX",
+            str(error)[:150]
+        )
+
         save_state(state)
         raise
 
