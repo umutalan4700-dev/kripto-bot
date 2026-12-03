@@ -1,21 +1,30 @@
 {
-  "balance": 10083.856393670107,
-  "wins": 41,
+  "balance": 10148.991706569213,
+  "wins": 42,
   "losses": 38,
-  "positions": [
-    {
-      "symbol": "H",
-      "full": "H-USDT-SWAP",
-      "side": "SHORT",
-      "entry": 0.006264,
-      "curr": 0.006264,
-      "margin": 50.0,
-      "pnl": -0.7000000000000001,
-      "lock": false,
-      "estimated_cost_pct": 0.7000000000000001
-    }
-  ],
+  "positions": [],
   "logs": [
+    {
+      "time": "18:40:25",
+      "action": "SCAN",
+      "symbol": "OKX",
+      "reason": "30 piyasa tarandi | 0 guclu sinyal | BTC: SHORT",
+      "pnl": ""
+    },
+    {
+      "time": "18:39:40",
+      "action": "SELL",
+      "symbol": "H",
+      "reason": "Kar hedefi",
+      "pnl": "+$15.14"
+    },
+    {
+      "time": "18:39:40",
+      "action": "LOCK",
+      "symbol": "H",
+      "reason": "Kar koruma seviyesi etkin",
+      "pnl": ""
+    },
     {
       "time": "16:45:31",
       "action": "SCAN",
@@ -344,27 +353,6 @@
       "symbol": "WLFI",
       "reason": "Kar koruma seviyesi etkin",
       "pnl": ""
-    },
-    {
-      "time": "12:48:18",
-      "action": "STOP",
-      "symbol": "MEME",
-      "reason": "Zarar durdur",
-      "pnl": "-$3.92"
-    },
-    {
-      "time": "12:22:49",
-      "action": "SCAN",
-      "symbol": "OKX",
-      "reason": "30 piyasa tarandi, 17 sinyal bulundu",
-      "pnl": ""
-    },
-    {
-      "time": "12:22:49",
-      "action": "BUY",
-      "symbol": "MEW",
-      "reason": "PAPER SHORT 5X | Skor 67.67 | 5M EMA9/21 | RSI 43.4 | Hacim 2.2x",
-      "pnl": ""
     }
   ],
   "history": [
@@ -398,18 +386,19 @@
     10133.86,
     10133.86,
     10133.86,
-    10133.51
+    10133.51,
+    10148.99
   ],
   "engine": {
     "exchange": "OKX",
     "mode": "PAPER",
     "status": "RUNNING",
     "markets_scanned": 30,
-    "signals_found": 1,
+    "signals_found": 0,
     "leverage": 5,
     "analysis_modules": 16,
     "daily_halted": false,
-    "btc_direction": "NEUTRAL"
+    "btc_direction": "SHORT"
   },
   "candles": {
     "SATS": [
@@ -6023,7 +6012,7 @@
       ]
     ]
   },
-  "last_update": "2026-12-03T16:45:31.285389+00:00",
+  "last_update": "2026-12-03T18:40:25.168964+00:00",
   "risk_day": "2026-12-03",
   "daily_start_equity": 10145.24529313975,
   "daily_halted": false,
