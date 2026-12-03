@@ -1,60 +1,65 @@
 {
-  "balance": 9653.00140178006,
-  "wins": 40,
-  "losses": 32,
-  "positions": [
-    {
-      "symbol": "ONE",
-      "full": "ONE-USDT-SWAP",
-      "side": "SHORT",
-      "entry": 0.0008473,
-      "curr": 0.0008473,
-      "margin": 100.0,
-      "pnl": 0.0,
-      "lock": false
-    },
-    {
-      "symbol": "WLFI",
-      "full": "WLFI-USDT-SWAP",
-      "side": "SHORT",
-      "entry": 0.01159,
-      "curr": 0.01159,
-      "margin": 100.0,
-      "pnl": 0.0,
-      "lock": false
-    },
-    {
-      "symbol": "SPACE",
-      "full": "SPACE-USDT-SWAP",
-      "side": "SHORT",
-      "entry": 0.006127,
-      "curr": 0.006127,
-      "margin": 100.0,
-      "pnl": 0.0,
-      "lock": false
-    },
-    {
-      "symbol": "PENGU",
-      "full": "PENGU-USDT-SWAP",
-      "side": "SHORT",
-      "entry": 0.003964,
-      "curr": 0.003964,
-      "margin": 100.0,
-      "pnl": 0.0,
-      "lock": false
-    },
-    {
-      "symbol": "MON",
-      "full": "MON-USDT-SWAP",
-      "side": "SHORT",
-      "entry": 0.008151,
-      "curr": 0.008151,
-      "margin": 100.0,
-      "pnl": 0.0,
-      "lock": false
-    }
-  ],
+  "balance": 10145.24529313975,
+  "wins": 41,
+  "losses": 36,
+  "positions": [],
   "logs": [
+    {
+      "time": "13:46:02",
+      "action": "SCAN",
+      "symbol": "OKX",
+      "reason": "30 piyasa tarandi | 0 guclu sinyal | BTC: SHORT",
+      "pnl": ""
+    },
+    {
+      "time": "13:45:27",
+      "action": "INFO",
+      "symbol": "RISK",
+      "reason": "Yeni gun: gunluk risk takibi basladi",
+      "pnl": ""
+    },
+    {
+      "time": "13:45:27",
+      "action": "STOP",
+      "symbol": "MON",
+      "reason": "Zarar durdur",
+      "pnl": "-$17.97"
+    },
+    {
+      "time": "13:45:27",
+      "action": "STOP",
+      "symbol": "PENGU",
+      "reason": "Zarar durdur",
+      "pnl": "-$10.22"
+    },
+    {
+      "time": "13:45:27",
+      "action": "SELL",
+      "symbol": "SPACE",
+      "reason": "Kar hedefi",
+      "pnl": "+$33.78"
+    },
+    {
+      "time": "13:45:27",
+      "action": "LOCK",
+      "symbol": "SPACE",
+      "reason": "Kar koruma seviyesi etkin",
+      "pnl": ""
+    },
+    {
+      "time": "13:45:27",
+      "action": "STOP",
+      "symbol": "WLFI",
+      "reason": "Zarar durdur",
+      "pnl": "-$1.73"
+    },
+    {
+      "time": "13:45:27",
+      "action": "STOP",
+      "symbol": "ONE",
+      "reason": "Zarar durdur",
+      "pnl": "-$11.63"
+    },
     {
       "time": "13:01:51",
       "action": "SCAN",
@@ -348,62 +353,6 @@
       "symbol": "OKX",
       "reason": "30 piyasa tarandi, 7 sinyal bulundu",
       "pnl": ""
-    },
-    {
-      "time": "11:52:08",
-      "action": "BUY",
-      "symbol": "MON",
-      "reason": "PAPER SHORT 5X | Skor 58.46 | 5M EMA9/21 | RSI 47.0 | Hacim 1.1x",
-      "pnl": ""
-    },
-    {
-      "time": "11:52:08",
-      "action": "BUY",
-      "symbol": "WLFI",
-      "reason": "PAPER SHORT 5X | Skor 59.06 | 5M EMA9/21 | RSI 44.6 | Hacim 0.7x",
-      "pnl": ""
-    },
-    {
-      "time": "11:52:08",
-      "action": "BUY",
-      "symbol": "SPACE",
-      "reason": "PAPER SHORT 5X | Skor 65.27 | 5M EMA9/21 | RSI 37.3 | Hacim 0.5x",
-      "pnl": ""
-    },
-    {
-      "time": "11:52:08",
-      "action": "BUY",
-      "symbol": "STRK",
-      "reason": "PAPER LONG 5X | Skor 70.2 | 5M EMA9/21 | RSI 66.0 | Hacim 0.8x",
-      "pnl": ""
-    },
-    {
-      "time": "11:51:56",
-      "action": "SELL",
-      "symbol": "FOGO",
-      "reason": "Kar hedefi",
-      "pnl": "+$12.46"
-    },
-    {
-      "time": "11:51:56",
-      "action": "LOCK",
-      "symbol": "FOGO",
-      "reason": "Kar koruma seviyesi etkin",
-      "pnl": ""
-    },
-    {
-      "time": "11:51:56",
-      "action": "SELL",
-      "symbol": "BILL",
-      "reason": "Kar hedefi",
-      "pnl": "+$13.69"
-    },
-    {
-      "time": "11:51:56",
-      "action": "LOCK",
-      "symbol": "BILL",
-      "reason": "Kar koruma seviyesi etkin",
-      "pnl": ""
     }
   ],
   "history": [
@@ -429,15 +378,19 @@
     10165.41,
     10172.44,
     10175.05,
-    10153.0
+    10153.0,
+    10145.25
   ],
   "engine": {
     "exchange": "OKX",
     "mode": "PAPER",
     "status": "RUNNING",
     "markets_scanned": 30,
-    "signals_found": 26,
-    "leverage": 5
+    "signals_found": 0,
+    "leverage": 5,
+    "analysis_modules": 16,
+    "daily_halted": false,
+    "btc_direction": "SHORT"
   },
   "candles": {
     "SATS": [
@@ -6051,5 +6004,8 @@
       ]
     ]
   },
-  "last_update": "2026-12-03T13:01:51.968389+00:00"
+  "last_update": "2026-12-03T13:46:02.820255+00:00",
+  "risk_day": "2026-12-03",
+  "daily_start_equity": 10145.24529313975,
+  "daily_halted": false
 }
