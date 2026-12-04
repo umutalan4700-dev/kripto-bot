@@ -70,7 +70,20 @@ ANALYSIS_MODULES = [
     {"id": "btc_direction", "name": "BTC Yon Kontrolu"},
     {"id": "spread", "name": "Spread / Order Book"},
     {"id": "funding", "name": "Funding Rate"},
+    # --- onay modulleri (oy verir; en az MIN_SOFT_AGREE tanesi ayni yonde olmali)
+    {"id": "macd", "name": "MACD Momentum"},
+    {"id": "obv_flow", "name": "OBV Para Akisi"},
+    {"id": "bollinger", "name": "Bollinger Konumu"},
+    {"id": "vwap", "name": "VWAP Konumu"},
+    {"id": "candle_strength", "name": "Mum Gucu"},
+    {"id": "ema_slope", "name": "EMA21 Egimi"},
+    {"id": "swing_structure", "name": "Salinim Yapisi"},
+    {"id": "trend_4h", "name": "4h Trend"},
+    {"id": "orderbook_flow", "name": "Order Book Akisi"},
 ]
+
+MIN_SOFT_AGREE = 5               # 9 onay modulunden en az 5'i giris yonunde olmali
+MAX_SOFT_OPPOSE = 2              # en fazla 2'si ters yonde olabilir
 
 
 # ============================================================
@@ -493,6 +506,95 @@ def trend_dir(candles, fast_p, slow_p):
     return 0
 
 
+def calc_macd_hist(values):
+    fast = ema(values, 12)
+    slow = ema(values, 26)
+
+    if not fast or not slow:
+        return 0.0
+
+    line = [f - s for f, s in zip(fast, slow)]
+    signal = ema(line, 9)
+
+    return line[-1] - signal[-1] if signal else 0.0
+
+
+def obv_vote(candles, lookback=10):
+    obv = [0.0]
+
+    for i in range(1, len(candles)):
+        diff = candles[i]["close"] - candles[i - 1]["close"]
+        vol = candles[i]["volume"]
+        obv.append(obv[-1] + (vol if diff > 0 else -vol if diff < 0 else 0.0))
+
+    if len(obv) <= lookback:
+        return 0
+
+    change = obv[-1] - obv[-1 - lookback]
+    return 1 if change > 0 else -1 if change < 0 else 0
+
+
+def bollinger_vote(closes, period=20):
+    if len(closes) < period:
+        return 0
+
+    window = closes[-period:]
+    mean = sum(window) / period
+    sd = (sum((x - mean) ** 2 for x in window) / period) ** 0.5
+
+    if sd <= 0:
+        return 0
+
+    lower = mean - 2 * sd
+    upper = mean + 2 * sd
+    pct_b = (closes[-1] - lower) / (upper - lower)
+
+    if 0.5 <= pct_b <= 0.95:
+        return 1
+    if 0.05 <= pct_b < 0.5:
+        return -1
+    return 0   # bandin ucunda: kovalama
+
+
+def vwap_vote(candles, period=48):
+    window = candles[-period:]
+    total_vol = sum(x["volume"] for x in window)
+
+    if total_vol <= 0:
+        return 0
+
+    vwap = sum((x["high"] + x["low"] + x["close"]) / 3 * x["volume"] for x in window) / total_vol
+    last = candles[-1]["close"]
+    return 1 if last > vwap else -1 if last < vwap else 0
+
+
+def candle_strength_vote(candle):
+    rng = candle["high"] - candle["low"]
+
+    if rng <= 0:
+        return 0
+
+    body = abs(candle["close"] - candle["open"]) / rng
+    pos = (candle["close"] - candle["low"]) / rng
+
+    if candle["close"] > candle["open"] and pos >= 0.6 and body >= 0.4:
+        return 1
+    if candle["close"] < candle["open"] and pos <= 0.4 and body >= 0.4:
+        return -1
+    return 0
+
+
+def swing_vote(highs, lows):
+    if len(highs) < 10:
+        return 0
+
+    if max(highs[-5:]) > max(highs[-10:-5]) and min(lows[-5:]) > min(lows[-10:-5]):
+        return 1
+    if max(highs[-5:]) < max(highs[-10:-5]) and min(lows[-5:]) < min(lows[-10:-5]):
+        return -1
+    return 0
+
+
 def get_btc_direction():
     try:
         return trend_dir(get_candles("BTC-USDT-SWAP", "1H"), 21, 55)
@@ -686,8 +788,34 @@ def analyze_market(market, state, btc_dir, stats):
     if not funding_ok:
         return None
 
+    # --- 10) Onay modulleri: oy verirler, tek basina engel olmazlar
+    c4h = get_candles(inst_id, "4H")
+    e21_slope = (e21[-1] - e21[-6]) / e21[-6] * 100
+
+    soft = {
+        "macd": (lambda h: 1 if h > 0 else -1 if h < 0 else 0)(calc_macd_hist(closes)),
+        "obv_flow": obv_vote(c15),
+        "bollinger": bollinger_vote(closes),
+        "vwap": vwap_vote(c15),
+        "candle_strength": candle_strength_vote(c15[-1]),
+        "ema_slope": 1 if e21_slope > 0.02 else -1 if e21_slope < -0.02 else 0,
+        "swing_structure": swing_vote(highs, lows),
+        "trend_4h": trend_dir(c4h, 21, 55) if len(c4h) >= 60 else 0,
+        "orderbook_flow": 1 if imbalance >= 0.10 else -1 if imbalance <= -0.10 else 0,
+    }
+
+    for module_id, vote in soft.items():
+        record_vote(stats, module_id, vote)
+
+    agree = sum(1 for v in soft.values() if v == direction)
+    oppose = sum(1 for v in soft.values() if v == -direction)
+
+    if agree < MIN_SOFT_AGREE or oppose > MAX_SOFT_OPPOSE:
+        return None
+
     score = round(
         adx
+        + agree * 3
         + min(vol_ratio, 3.0) * 10
         + (10 if trigger == "BREAKOUT" else 5)
         + (5 if btc_dir == direction else 0),
@@ -709,7 +837,7 @@ def analyze_market(market, state, btc_dir, stats):
         "volume_ratio": round(vol_ratio, 2),
         "regime": "TREND",
         "reason": (
-            f"{trigger} | ADX {adx:.0f} | RSI {rsi:.0f}"
+            f"{trigger} | Onay {agree}/{len(soft)} | ADX {adx:.0f} | RSI {rsi:.0f}"
             f" | Hacim {vol_ratio:.1f}x | SL {sl_pct:.2f}% TP {tp_pct:.2f}%"
         )
     }
