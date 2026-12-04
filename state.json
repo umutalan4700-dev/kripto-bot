@@ -8,10 +8,10 @@
       "full": "SPCX-USDT-SWAP",
       "side": "SHORT",
       "entry": 130.4,
-      "curr": 130.4,
+      "curr": 130.36,
       "margin": 1000.0,
       "notional": 3000.0,
-      "pnl": -0.48,
+      "pnl": -0.38797546012271766,
       "atr": 0.6769156395408589,
       "r_dist": 1.0153734593112884,
       "sl_price": 131.4153734593113,
@@ -19,7 +19,7 @@
       "stop_loss_pct": -0.779,
       "take_profit_pct": 1.35,
       "risk_amount": 23.35981884918608,
-      "extreme": 130.4,
+      "extreme": 130.36,
       "be": false,
       "trail": false,
       "trigger": "BREAKOUT",
@@ -29,6 +29,13 @@
     }
   ],
   "logs": [
+    {
+      "time": "23:16:25",
+      "action": "SCAN",
+      "symbol": "OKX",
+      "reason": "40 piyasa | 1 sinyal | BTC SHORT",
+      "pnl": ""
+    },
     {
       "time": "23:15:22",
       "action": "SCAN",
@@ -16935,7 +16942,8 @@
   },
   "history": [
     10000.0,
-    9995.2
+    9995.2,
+    9996.12
   ],
   "closed_trades": [],
   "peak_equity": 10000.0,
@@ -17087,7 +17095,7 @@
     "expectancy_r": null,
     "net_pnl": null
   },
-  "last_update": "2026-12-04T23:15:22.210338+00:00",
+  "last_update": "2026-12-04T23:16:25.752927+00:00",
   "engine": {
     "exchange": "OKX",
     "mode": "PAPER",
@@ -17099,7 +17107,7 @@
     "modules_evaluated": 10,
     "daily_halted": false,
     "kill_switch": false,
-    "drawdown_pct": 0.0,
+    "drawdown_pct": 0.04,
     "btc_direction": "SHORT"
   }
 }
