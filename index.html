@@ -105,6 +105,21 @@ td{padding:11px 12px;border-top:1px solid #edf0f2;font-size:10px}
  .chartinfo{gap:9px;padding:9px 11px}
  .tickeritem{flex-basis:112px}
 }
+
+/* ===== EKLENEN BÖLÜMLER (mevcut stillere dokunulmadı) ===== */
+.tickeritem{cursor:pointer}
+.tickeritem.sel{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
+tr[data-sym]{cursor:pointer}
+tr[data-sym]:hover td{background:#fafbfc}
+#eqsvg{min-height:0}
+.vrow{display:grid;grid-template-columns:minmax(92px,1.3fr) minmax(0,1fr) 54px;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #eff1f3;font-size:10px}
+.vrow:last-of-type{border-bottom:0}
+.vbar{display:flex;height:7px;border-radius:4px;overflow:hidden;background:#eef1f4}
+.vbar i{display:block;height:100%}
+.vcount{color:var(--muted);text-align:right;font-size:9px}
+.rbar{height:8px;border-radius:4px;background:#eef1f4;overflow:hidden;margin:12px 0 7px}
+.rbar i{display:block;height:100%;border-radius:4px}
+.meshlegend .lggold:before{background:#bd8b21}
 </style>
 </head>
 <body>
@@ -174,8 +189,11 @@ td{padding:11px 12px;border-top:1px solid #edf0f2;font-size:10px}
    <div class="coin"><span>Toplam kapanan işlem</span><b id="closed">—</b></div>
    <div class="coin"><span>Kazanç</span><b class="green" id="wins">—</b></div>
    <div class="coin"><span>Kayıp</span><b class="red" id="losses">—</b></div>
-   <div class="coin"><span>Özsermaye geçmişi</span><b id="historycount">—</b></div>
+   <div class="coin"><span>Özsermaye geçmişi</span><b id="historycount">—</b></div><div id="perfExtra"></div>
   </div></div>
+   <div class="card"><div class="cardhead"><div class="heading">DAILY RISK · GÜNLÜK RİSK</div><div class="sub" id="riskSub">—</div></div><div class="sidepad" id="riskBox"><div class="empty">Veri bekleniyor</div></div></div>
+  <div class="card"><div class="cardhead"><div class="heading">EQUITY CURVE · ÖZSERMAYE EĞRİSİ</div><div class="sub" id="eqSub">—</div></div><div class="sidepad"><svg id="eqsvg" viewBox="0 0 400 170" role="img" aria-label="Özsermaye eğrisi"></svg></div></div>
+  <div class="card"><div class="cardhead"><div class="heading">MODULE VOTES · MODÜL OYLAMASI</div><div class="sub" id="voteSub">—</div></div><div class="sidepad" id="votesBox"><div class="empty">Veri bekleniyor</div></div></div>
  </aside>
 </div>
 <div class="footer">GROK QUANT DESK · GERÇEK PİYASA VERİSİ / SANAL İŞLEM · BU PANEL GERÇEK EMİR GÖNDERMEZ</div>
@@ -186,6 +204,70 @@ const $=id=>document.getElementById(id);
 const money=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const priceFmt=n=>{n=Number(n||0);return n?(n<1?n.toFixed(6):n.toLocaleString('en-US',{maximumFractionDigits:4})):'—'};
 const pct=n=>(Number(n||0)>=0?'+':'')+Number(n||0).toFixed(2)+'%';
+
+/* ===== EKLENEN KISIM ===== bot.py ile aynı değerler: orada değiştirirsen burada da güncelle */
+const CFG={tp:2.0,sl:-1.2,dayLimit:2.0,staleMin:15};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LONGN={ema_trend:'5 dk EMA trendi',trend_15m:'15 dk trend',trend_1h:'1 sa trend',rsi:'RSI',macd:'MACD',volume:'Hacim onayı',candle_body:'Mum gövdesi',close_position:'Kapanış konumu',breakout:'Aralık kırılımı',ema_slope:'EMA eğimi',price_ema9:'Fiyat / EMA 9',price_ema21:'Fiyat / EMA 21',rsi_momentum:'RSI ivmesi',swing_structure:'Salınım yapısı',btc_direction:'BTC yönü',volatility:'Volatilite'};
+
+function chartLevels(d,key){
+ const lp=(d.positions||[]).find(p=>p.symbol===key);
+ if(!lp||!(+lp.entry>0))return [];
+ const en=+lp.entry,cost=+lp.estimated_cost_pct||0,lev=+(d.engine?.leverage)||5,dir=lp.side==='SHORT'?-1:1;
+ return [['GİRİŞ',en,'#3478c8'],['HEDEF',en*(1+dir*(CFG.tp+cost)/lev/100),'#079b70'],['ZARAR DURDUR',en*(1+dir*(CFG.sl+cost)/lev/100),'#df4560']];
+}
+function renderRisk(d,equity){
+ const ds=+d.daily_start_equity||equity,ch=ds>0?(equity-ds)/ds*100:0,used=ch<0?Math.min(100,-ch/CFG.dayLimit*100):0;
+ const c=used>=100?'var(--red)':used>=60?'var(--gold)':'var(--green)';
+ $('riskSub').textContent=d.daily_halted?'LİMİT DOLDU':'Limit −'+CFG.dayLimit.toFixed(1)+'%';
+ $('riskBox').innerHTML=`<div class="coin"><span class="muted">Günün başlangıç özsermayesi</span><b>${money(ds)}</b></div><div class="coin"><span class="muted">Bugünkü değişim</span><b class="${ch>=0?'green':'red'}">${pct(ch)}</b></div><div class="rbar"><i style="width:${used}%;background:${c}"></i></div><div class="sub">Limitin %${used.toFixed(0)}'i kullanıldı${d.daily_halted?' · yeni işlem açılmıyor':''}</div>`;
+}
+function drawEquityCurve(d){
+ const h=(Array.isArray(d.history)?d.history:[]).map(Number).filter(Number.isFinite),svg=$('eqsvg');
+ if(h.length<2){svg.innerHTML='<text x="200" y="85" text-anchor="middle" fill="#7c8793" font-size="12">Henüz yeterli geçmiş yok</text>';$('eqSub').textContent='—';return}
+ const W=400,H=170,pl=8,pr=52,pt=12,pb=14,pw=W-pl-pr,ph=H-pt-pb,start=h[0];
+ let mn=Math.min(...h,start),mx=Math.max(...h,start);const rg=(mx-mn)||1;mn-=rg*.1;mx+=rg*.1;
+ const x=i=>pl+i/(h.length-1)*pw,y=v=>pt+(mx-v)/(mx-mn)*ph,last=h[h.length-1],col=last>=start?'#079b70':'#df4560';
+ const line=h.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+ let o=`<defs><linearGradient id="eqgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".22"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`;
+ for(let i=0;i<4;i++){const v=mn+(mx-mn)*i/3,yy=y(v);o+=`<line x1="${pl}" y1="${yy}" x2="${W-pr}" y2="${yy}" stroke="#edf0f2" stroke-dasharray="4 5"/><text x="${W-pr+5}" y="${yy+3.5}" font-size="9.5" fill="#7c8793">${Math.round(v).toLocaleString('en-US')}</text>`}
+ const sy=y(start);
+ o+=`<line x1="${pl}" y1="${sy}" x2="${W-pr}" y2="${sy}" stroke="#7c8793" stroke-dasharray="3 3" opacity=".7"/><text x="${pl+2}" y="${sy-4}" font-size="9" fill="#7c8793">Başlangıç ${Math.round(start).toLocaleString('en-US')}</text>`;
+ o+=`<path d="${line} L${x(h.length-1)} ${pt+ph} L${pl} ${pt+ph} Z" fill="url(#eqgrad)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/><circle cx="${x(h.length-1)}" cy="${y(last)}" r="3.5" fill="${col}"/>`;
+ svg.innerHTML=o;
+ const diff=last-start;
+ $('eqSub').innerHTML=`<span class="${diff>=0?'green':'red'}">${diff>=0?'+':'−'}$${Math.abs(diff).toFixed(2)}</span> · son ${h.length} tarama`;
+}
+function renderVotes(d){
+ const mods=Array.isArray(d.module_status)?d.module_status:[];
+ if(!mods.length){$('votesBox').innerHTML='<div class="empty">Modül verisi yok</div>';$('voteSub').textContent='—';return}
+ const seg=[['long','#079b70'],['short','#df4560'],['neutral','#aeb9c4'],['passed','#3478c8'],['failed','#bd8b21']];
+ $('voteSub').textContent=(+mods[0].evaluated||0)+' coin değerlendirildi';
+ $('votesBox').innerHTML=mods.map(m=>{
+  const tot=seg.reduce((s,[k])=>s+(+m[k]||0),0)||1;
+  const bars=seg.map(([k,c])=>+m[k]?`<i style="width:${m[k]/tot*100}%;background:${c}" title="${k}: ${m[k]}"></i>`:'').join('');
+  const top=seg.slice().sort((a,b)=>(+m[b[0]]||0)-(+m[a[0]]||0))[0][0];
+  const lab={long:'L',short:'S',neutral:'N',passed:'G',failed:'K'}[top];
+  return `<div class="vrow"><span>${esc(LONGN[m.id]||m.name||m.id)}</span><div class="vbar">${bars}</div><span class="vcount">${lab} ${+m[top]||0}/${+m.evaluated||0}</span></div>`;
+ }).join('')+'<div class="meshlegend" style="padding-top:10px"><span class="lgactive">LONG</span><span class="lgfail">SHORT</span><span>NÖTR</span><span class="lgpass">GEÇTİ</span><span class="lggold">KALDI</span></div>';
+}
+function renderPerfExtra(d){
+ const logs=Array.isArray(d.logs)?d.logs:[],el=$('perfExtra');
+ const v=logs.filter(l=>(l.action==='SELL'||l.action==='STOP')&&l.pnl).map(l=>parseFloat(String(l.pnl).replace('$','').replace('−','-'))).filter(Number.isFinite);
+ if(!v.length){el.innerHTML='';return}
+ const w=v.filter(a=>a>0),l=v.filter(a=>a<0),sw=w.reduce((a,b)=>a+b,0),sl=Math.abs(l.reduce((a,b)=>a+b,0));
+ const m=a=>(a>=0?'+':'-')+'$'+Math.abs(a).toFixed(2);
+ const row=(t,val,c)=>`<div class="coin"><span>${t}</span><b class="${c||''}">${val}</b></div>`;
+ el.innerHTML=row('Ortalama kazanç',w.length?m(sw/w.length):'—','green')+row('Ortalama kayıp',l.length?m(-sl/l.length):'—','red')+row('En iyi işlem',w.length?m(Math.max(...w)):'—','green')+row('En kötü işlem',l.length?m(Math.min(...l)):'—','red')+row('Kâr faktörü',sl?(sw/sl).toFixed(2):(sw?'∞':'—'))+`<div class="sub" style="padding-top:8px">Son ${v.length} kapanan işlemden</div>`;
+}
+function renderExtras(d,equity){renderRisk(d,equity);drawEquityCurve(d);renderVotes(d);renderPerfExtra(d)}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-sym]');
+ if(!t)return;
+ window.selSym=t.getAttribute('data-sym');
+ if(window.lastMeshData)render(window.lastMeshData);
+});
+/* ===== EKLENEN KISIM SONU ===== */
 
 function drawMesh(data){
  const host=$('mesh');
@@ -303,7 +385,7 @@ function ema(a,p){
 function getChartData(d){
  let all=d.candles||{},keys=Object.keys(all);
  if(!keys.length)return[null,[]];
- let key=(d.positions||[]).find(p=>all[p.symbol]?.length)?.symbol||keys[0];
+ let key=(window.selSym&&all[window.selSym]?.length&&window.selSym)||(d.positions||[]).find(p=>all[p.symbol]?.length)?.symbol||keys[0];
  return[key,all[key]||[]];
 }
 
@@ -313,7 +395,7 @@ function drawChart(d){
   svg.innerHTML='<text x="450" y="190" text-anchor="middle" fill="#7c8793">Henüz yeterli mum verisi yok</text>';
   return;
  }
- let a=data.slice(-60),cl=a.map(c=>+c[3]),vol=a.map(c=>+(c[4]||0)),hi=a.map(c=>+c[1]),lo=a.map(c=>+c[2]),e9=ema(cl,9),e21=ema(cl,21),min=Math.min(...lo),max=Math.max(...hi),range=max-min||1,L=12,R=830,T=18,B=260,step=(R-L)/a.length,w=Math.max(3,step*.55),y=v=>B-(v-min)/range*(B-T),out='';
+ let a=data.slice(-60),cl=a.map(c=>+c[3]),vol=a.map(c=>+(c[4]||0)),hi=a.map(c=>+c[1]),lo=a.map(c=>+c[2]),e9=ema(cl,9),e21=ema(cl,21),lvs=chartLevels(d,key),xl=lvs.map(l=>l[1]).filter(q=>q>Math.min(...lo)-(Math.max(...hi)-Math.min(...lo))*1.5&&q<Math.max(...hi)+(Math.max(...hi)-Math.min(...lo))*1.5),min=Math.min(...lo,...xl),max=Math.max(...hi,...xl),range=max-min||1,L=12,R=830,T=18,B=260,step=(R-L)/a.length,w=Math.max(3,step*.55),y=v=>B-(v-min)/range*(B-T),out='';
  for(let i=0;i<5;i++){
   let gy=T+i*(B-T)/4;
   out+=`<line x1="${L}" y1="${gy}" x2="${R}" y2="${gy}" stroke="#edf0f2" stroke-dasharray="4 5"/>`;
@@ -324,6 +406,15 @@ function drawChart(d){
  });
  const path=v=>v.map((n,i)=>(i?'L':'M')+(L+i*step+step/2)+' '+y(n)).join(' ');
  out+=`<path d="${path(e9)}" fill="none" stroke="#3478c8" stroke-width="2"/><path d="${path(e21)}" fill="none" stroke="#bd8b21" stroke-width="2"/>`;
+
+ if(lvs.length){
+  const en=lvs[0][1];
+  lvs.forEach(([t,q,c])=>{
+   if(q<min||q>max)return;
+   const yy=y(q),right=t==='GİRİŞ';
+   out+=`<line x1="${L}" y1="${yy}" x2="${R}" y2="${yy}" stroke="${c}" stroke-width="1.2" stroke-dasharray="5 4"/><text x="${right?R-4:L+4}" y="${q<en?yy+12:yy-4}" text-anchor="${right?'end':'start'}" font-size="10" font-weight="700" fill="${c}">${t}</text>`;
+  });
+ }
  svg.innerHTML=out;
  $('chartSymbol').textContent=key+' · 5M';
  $('chartPrice').textContent=priceFmt(cl.at(-1));
@@ -347,7 +438,9 @@ function render(d){
  $('positionSummary').textContent=pos.length+' açık işlem';
  $('scaninfo').textContent=`${d.engine?.markets_scanned??'—'} piyasa tarandı`;
 
- $('status').innerHTML='<i class="dot"></i>'+((d.engine?.status||'VERİ ALINDI'));
+ {const ageMin=d.last_update?Math.floor((Date.now()-new Date(d.last_update).getTime())/60000):null,stale=ageMin!==null&&ageMin>CFG.staleMin;
+ $('status').innerHTML='<i class="dot"></i>'+(stale?('VERİ '+(ageMin>=60?Math.floor(ageMin/60)+' SA '+(ageMin%60)+' DK':ageMin+' DK')+' ESKİ · BOT DURMUŞ OLABİLİR'):(d.engine?.status||'VERİ ALINDI'));
+ $('status').className=stale?'status red':'status';}
  $('exchange').textContent=d.engine?.exchange||'OKX';
  $('leverage').textContent=(d.engine?.leverage??'—')+'X';
  $('scanned').textContent=d.engine?.markets_scanned??'—';
@@ -361,14 +454,15 @@ function render(d){
 
  $('positions').innerHTML=pos.length?pos.map(p=>{
   let profit=(+p.margin||0)*(+p.pnl||0)/100,side=(p.side||'').toUpperCase();
-  return `<tr><td><b>${p.symbol}</b></td><td class="${side==='LONG'?'green':'red'}">${side}</td><td>${priceFmt(p.entry)}</td><td>${priceFmt(p.curr)}</td><td>${money(p.margin)}</td><td class="${+p.pnl>=0?'green':'red'}">${pct(p.pnl)}</td><td class="${profit>=0?'green':'red'}">${money(profit)}</td></tr>`;
+  return `<tr data-sym="${p.symbol}"><td><b>${p.symbol}</b></td><td class="${side==='LONG'?'green':'red'}">${side}</td><td>${priceFmt(p.entry)}</td><td>${priceFmt(p.curr)}</td><td>${money(p.margin)}</td><td class="${+p.pnl>=0?'green':'red'}">${pct(p.pnl)}</td><td class="${profit>=0?'green':'red'}">${money(profit)}</td></tr>`;
  }).join(''):'<tr><td colspan="7" class="empty">Şu anda açık pozisyon yok.</td></tr>';
 
  const candles=d.candles||{},keys=Object.keys(candles);
  $('marketcount').textContent=keys.length+' sembol';
+ const chosen=getChartData(d)[0];
  $('markets').innerHTML=keys.slice(0,20).map(k=>{
   let a=candles[k]||[],last=a.at(-1),prev=a.at(-2),price=last?+last[3]:0,change=last&&prev&&+prev[3]?(price/+prev[3]-1)*100:0;
-  return `<div class="tickeritem"><b>${k}</b><small>${priceFmt(price)}</small><small class="${change>=0?'green':'red'}">${pct(change)}</small></div>`;
+  return `<div class="tickeritem ${k===chosen?'sel':''}" data-sym="${k}"><b>${k}</b><small>${priceFmt(price)}</small><small class="${change>=0?'green':'red'}">${pct(change)}</small></div>`;
  }).join('')||'<div class="empty">Piyasa verisi yok</div>';
 
  const logs=d.logs||[];
@@ -380,6 +474,7 @@ function render(d){
  window.lastMeshData=d;
  drawMesh(d);
  drawChart(d);
+ try{renderExtras(d,equity)}catch(e){console.error(e)}
 }
 
 async function load(){
