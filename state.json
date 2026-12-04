@@ -5,6 +5,13 @@
   "positions": [],
   "logs": [
     {
+      "time": "01:14:19",
+      "action": "SCAN",
+      "symbol": "OKX",
+      "reason": "30 piyasa | 0 sinyal | BTC SHORT",
+      "pnl": ""
+    },
+    {
       "time": "01:12:03",
       "action": "SCAN",
       "symbol": "OKX",
@@ -416,13 +423,6 @@
       "symbol": "PENGU",
       "reason": "Korunan kar seviyesi",
       "pnl": "-$3.43"
-    },
-    {
-      "time": "13:01:37",
-      "action": "STOP",
-      "symbol": "MON",
-      "reason": "Korunan kar seviyesi",
-      "pnl": "-$0.25"
     }
   ],
   "history": [
@@ -464,6 +464,7 @@
     10144.91,
     10143.86,
     10149.12,
+    10144.19,
     10144.19,
     10144.19
   ],
@@ -14415,7 +14416,7 @@
       ]
     ]
   },
-  "last_update": "2026-12-04T01:12:03.669929+00:00",
+  "last_update": "2026-12-04T01:14:19.494855+00:00",
   "risk_day": "2026-12-04",
   "daily_start_equity": 10143.864161815627,
   "daily_halted": false,
@@ -14725,6 +14726,6 @@
     "trades": 6,
     "brier_score": 0.5437,
     "win_rate": 0.1667,
-    "updated_at": "2026-12-04T01:12:03.669909+00:00"
+    "updated_at": "2026-12-04T01:14:19.494836+00:00"
   }
 }
