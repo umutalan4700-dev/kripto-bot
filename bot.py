@@ -1,4 +1,6 @@
+
 import json
+import math
 import os
 import time
 import urllib.request
@@ -34,7 +36,9 @@ CONFIDENCE_THRESHOLD = 0.80
 MAX_ORDERBOOK_SPREAD_PCT = 0.30
 
 ESTIMATED_ROUND_TRIP_COST_NOTIONAL_PCT = 0.14
-ESTIMATED_COST_ON_MARGIN_PCT = ESTIMATED_ROUND_TRIP_COST_NOTIONAL_PCT * LEVERAGE
+ESTIMATED_COST_ON_MARGIN_PCT = (
+    ESTIMATED_ROUND_TRIP_COST_NOTIONAL_PCT * LEVERAGE
+)
 
 RISK_TRACKING_VERSION = 3
 
@@ -61,6 +65,13 @@ ANALYSIS_MODULES = [
 ]
 
 
+def is_finite(value):
+    try:
+        return math.isfinite(float(value))
+    except (TypeError, ValueError, OverflowError):
+        return False
+
+
 def now():
     return datetime.now(timezone.utc).astimezone().strftime("%H:%M:%S")
 
@@ -74,19 +85,33 @@ def api_get(path):
         BASE_URL + path,
         headers={"User-Agent": "GROK-QUANT-DESK/3.0"}
     )
+
     with urllib.request.urlopen(request, timeout=15) as response:
         result = json.loads(response.read().decode("utf-8"))
+
+    if not isinstance(result, dict):
+        raise RuntimeError("OKX API gecersiz yanit dondurdu")
 
     if result.get("code") != "0":
         raise RuntimeError(result.get("msg", "OKX API error"))
 
-    return result.get("data", [])
+    data = result.get("data", [])
+
+    if not isinstance(data, list):
+        raise RuntimeError("OKX API data formati gecersiz")
+
+    return data
 
 
 def load_state():
     if os.path.exists(STATE_FILE):
         with open(STATE_FILE, "r", encoding="utf-8") as f:
             state = json.load(f)
+
+        if not isinstance(state, dict):
+            raise RuntimeError(
+                "state.json formati gecersiz. Dosya sifirlanmadi."
+            )
     else:
         state = {}
 
@@ -116,6 +141,14 @@ def load_state():
         if not isinstance(state.get(key), expected):
             state[key] = expected()
 
+    if not is_finite(state.get("balance")):
+        raise RuntimeError(
+            "state.json icindeki bakiye gecersiz. "
+            "Mevcut veriyi korumak icin islem durduruldu."
+        )
+
+    state["balance"] = float(state["balance"])
+
     return state
 
 
@@ -123,7 +156,15 @@ def save_state(state):
     temp = STATE_FILE + ".tmp"
 
     with open(temp, "w", encoding="utf-8") as f:
-        json.dump(state, f, indent=2, ensure_ascii=False)
+        json.dump(
+            state,
+            f,
+            indent=2,
+            ensure_ascii=False,
+            allow_nan=False
+        )
+        f.flush()
+        os.fsync(f.fileno())
 
     os.replace(temp, STATE_FILE)
 
@@ -203,7 +244,7 @@ def get_usdt_swap_markets():
     ticker_map = {
         x["instId"]: x
         for x in tickers
-        if x.get("last")
+        if x.get("instId") and x.get("last")
     }
 
     markets = []
@@ -224,7 +265,12 @@ def get_usdt_swap_markets():
             price = float(ticker["last"])
             volume = float(ticker.get("volCcy24h", 0))
 
-            if price > 0 and volume > 0:
+            if (
+                is_finite(price)
+                and is_finite(volume)
+                and price > 0
+                and volume > 0
+            ):
                 markets.append({
                     "instId": inst_id,
                     "price": price,
@@ -256,23 +302,46 @@ def get_candles(inst_id, timeframe):
 
     for row in rows:
         try:
-            if len(row) > 8 and str(row[8]) != "1":
+            if len(row) <= 8 or str(row[8]) != "1":
                 continue
 
-            result.append({
+            candle = {
                 "time": int(row[0]),
                 "open": float(row[1]),
                 "high": float(row[2]),
                 "low": float(row[3]),
                 "close": float(row[4]),
-                "volume": (
-                    float(row[7])
-                    if len(row) > 7
-                    else float(row[5])
-                )
-            })
+                "volume": float(row[7])
+            }
 
-        except (ValueError, TypeError, IndexError):
+            values = [
+                candle["open"],
+                candle["high"],
+                candle["low"],
+                candle["close"],
+                candle["volume"]
+            ]
+
+            if not all(is_finite(x) for x in values):
+                continue
+
+            if (
+                candle["open"] <= 0
+                or candle["high"] <= 0
+                or candle["low"] <= 0
+                or candle["close"] <= 0
+                or candle["volume"] < 0
+                or candle["high"] < candle["low"]
+                or candle["high"] < candle["open"]
+                or candle["high"] < candle["close"]
+                or candle["low"] > candle["open"]
+                or candle["low"] > candle["close"]
+            ):
+                continue
+
+            result.append(candle)
+
+        except (ValueError, TypeError, IndexError, OverflowError):
             continue
 
     return result
@@ -282,12 +351,15 @@ def ema(values, period):
     if len(values) < period:
         return []
 
+    if not all(is_finite(x) for x in values):
+        return []
+
     alpha = 2.0 / (period + 1.0)
-    out = [values[0]]
+    out = [float(values[0])]
 
     for value in values[1:]:
         out.append(
-            alpha * value + (1 - alpha) * out[-1]
+            alpha * float(value) + (1 - alpha) * out[-1]
         )
 
     return out
@@ -312,7 +384,9 @@ def calculate_rsi(values, period=14):
         return 100.0 if avg_gain > 0 else 50.0
 
     rs = avg_gain / avg_loss
-    return 100 - 100 / (1 + rs)
+    result = 100 - 100 / (1 + rs)
+
+    return result if is_finite(result) else 50.0
 
 
 def calculate_macd(values):
@@ -352,7 +426,9 @@ def calculate_atr(candles, period=14):
             abs(c["low"] - p["close"])
         ))
 
-    return sum(tr[-period:]) / period
+    result = sum(tr[-period:]) / period
+
+    return result if is_finite(result) else 0.0
 
 
 def timeframe_direction(candles):
@@ -420,23 +496,39 @@ def get_advanced_market_state(inst_id):
             bids = books[0]["bids"]
             asks = books[0]["asks"]
 
-            bid_qty = sum(float(x[1]) for x in bids)
-            ask_qty = sum(float(x[1]) for x in asks)
-            total = bid_qty + ask_qty
-
-            result["orderbook_imbalance"] = (
-                (bid_qty - ask_qty) / total
-                if total else 0.0
-            )
-
             bid = float(bids[0][0])
             ask = float(asks[0][0])
+
+            bid_qty = sum(float(x[1]) for x in bids)
+            ask_qty = sum(float(x[1]) for x in asks)
+
+            total = bid_qty + ask_qty
             mid = (ask + bid) / 2
 
-            result["spread_pct"] = (
-                (ask - bid) / mid * 100
-                if mid else None
+            valid_book = (
+                is_finite(bid)
+                and is_finite(ask)
+                and is_finite(bid_qty)
+                and is_finite(ask_qty)
+                and bid > 0
+                and ask > bid
+                and bid_qty >= 0
+                and ask_qty >= 0
+                and total > 0
+                and mid > 0
             )
+
+            if valid_book:
+                imbalance = (bid_qty - ask_qty) / total
+                spread_pct = (ask - bid) / mid * 100
+
+                if (
+                    is_finite(imbalance)
+                    and is_finite(spread_pct)
+                    and spread_pct > 0
+                ):
+                    result["orderbook_imbalance"] = imbalance
+                    result["spread_pct"] = spread_pct
 
     except Exception:
         pass
@@ -447,9 +539,10 @@ def get_advanced_market_state(inst_id):
         )
 
         if funding:
-            result["funding_rate"] = float(
-                funding[0].get("fundingRate", 0)
-            )
+            value = float(funding[0].get("fundingRate", 0))
+
+            if is_finite(value):
+                result["funding_rate"] = value
 
     except Exception:
         pass
@@ -461,17 +554,16 @@ def get_advanced_market_state(inst_id):
         )
 
         if oi:
-            result["open_interest"] = float(
-                oi[0].get("oi", 0)
-            )
+            value = float(oi[0].get("oi", 0))
+
+            if is_finite(value) and value > 0:
+                result["open_interest"] = value
 
     except Exception:
         pass
 
     result["advanced_data_ok"] = (
         result["spread_pct"] is not None
-        or result["funding_rate"] is not None
-        or result["open_interest"] is not None
     )
 
     return result
@@ -496,7 +588,7 @@ def analyze_market(market, state, btc_direction, module_stats):
 
     price = closes[-1]
 
-    if price <= 0:
+    if not is_finite(price) or price <= 0:
         return None
 
     fast = ema(closes, 9)
@@ -516,10 +608,17 @@ def analyze_market(market, state, btc_direction, module_stats):
         else 0
     )
 
+    if not is_finite(volume_ratio):
+        return None
+
     atr = calculate_atr(c5)
     atr_pct = atr / price * 100
 
+    if not is_finite(atr_pct):
+        return None
+
     volatility_ok = 0.05 <= atr_pct <= 2.0
+
     record_filter(
         module_stats,
         "volatility",
@@ -626,10 +725,17 @@ def analyze_market(market, state, btc_direction, module_stats):
     ob = advanced["orderbook_imbalance"]
     spread = advanced["spread_pct"]
 
+    orderbook_ok = (
+        spread is not None
+        and is_finite(spread)
+        and spread > 0
+        and spread <= MAX_ORDERBOOK_SPREAD_PCT
+    )
+
     record_filter(
         module_stats,
         "orderbook",
-        spread is not None and spread <= MAX_ORDERBOOK_SPREAD_PCT
+        orderbook_ok
     )
 
     record_filter(
@@ -644,7 +750,11 @@ def analyze_market(market, state, btc_direction, module_stats):
         advanced["open_interest"] is not None
     )
 
-    if spread is not None and spread > MAX_ORDERBOOK_SPREAD_PCT:
+    # Order Book verisi eksik veya gecersizse islem acma.
+    if not orderbook_ok:
+        return None
+
+    if not is_finite(ob):
         return None
 
     if side == "LONG" and ob < -0.35:
@@ -672,11 +782,7 @@ def analyze_market(market, state, btc_direction, module_stats):
         "trend_15m": d15,
         "trend_1h": d1h,
         "orderbook_imbalance": round(ob, 4),
-        "spread_pct": (
-            round(spread, 5)
-            if spread is not None
-            else None
-        ),
+        "spread_pct": round(spread, 5),
         "funding_rate": advanced["funding_rate"],
         "open_interest": advanced["open_interest"]
     }
@@ -719,6 +825,10 @@ def calculate_equity(state):
     for p in state["positions"]:
         margin = float(p.get("margin", 0))
         pnl = float(p.get("pnl", 0))
+
+        if not is_finite(margin) or not is_finite(pnl):
+            continue
+
         equity += margin * (1 + pnl / 100)
 
     return equity
@@ -810,8 +920,16 @@ def quarter_kelly_margin(state):
         )
 
     recent = trades[-100:]
-    wins = [x for x in recent if x.get("profit", 0) > 0]
-    losses = [x for x in recent if x.get("profit", 0) <= 0]
+    wins = [
+        x for x in recent
+        if is_finite(x.get("profit", 0))
+        and float(x.get("profit", 0)) > 0
+    ]
+    losses = [
+        x for x in recent
+        if is_finite(x.get("profit", 0))
+        and float(x.get("profit", 0)) <= 0
+    ]
 
     sample = wins + losses
 
@@ -824,12 +942,12 @@ def quarter_kelly_margin(state):
     win_rate = len(wins) / len(sample)
 
     avg_win = (
-        sum(x["profit"] for x in wins) / len(wins)
+        sum(float(x["profit"]) for x in wins) / len(wins)
         if wins else 0
     )
 
     avg_loss = abs(
-        sum(x["profit"] for x in losses) / len(losses)
+        sum(float(x["profit"]) for x in losses) / len(losses)
     )
 
     if avg_loss <= 0:
@@ -909,7 +1027,12 @@ def update_positions(state, ticker_map):
             remaining.append(p)
             continue
 
-        if entry <= 0:
+        if (
+            not is_finite(current)
+            or not is_finite(entry)
+            or current <= 0
+            or entry <= 0
+        ):
             remaining.append(p)
             continue
 
@@ -922,6 +1045,10 @@ def update_positions(state, ticker_map):
             change * LEVERAGE
             - float(p.get("estimated_cost_pct", 0))
         )
+
+        if not is_finite(pnl):
+            remaining.append(p)
+            continue
 
         p["curr"] = current
         p["pnl"] = pnl
@@ -969,6 +1096,9 @@ def open_positions(state, candidates):
         if margin < 10:
             break
 
+        if margin > float(state["balance"]):
+            continue
+
         state["balance"] -= margin
 
         state["positions"].append({
@@ -1014,7 +1144,8 @@ def update_self_review(state):
 
     valid = [
         x for x in recent
-        if 0 <= float(x.get("confidence", -1)) <= 1
+        if is_finite(x.get("confidence", -1))
+        and 0 <= float(x.get("confidence", -1)) <= 1
     ]
 
     brier = None
