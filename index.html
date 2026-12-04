@@ -120,6 +120,52 @@ tr[data-sym]:hover td{background:#fafbfc}
 .rbar{height:8px;border-radius:4px;background:#eef1f4;overflow:hidden;margin:12px 0 7px}
 .rbar i{display:block;height:100%;border-radius:4px}
 .meshlegend .lggold:before{background:#bd8b21}
+/* ===== CANLI ANALİZ AĞI ===== */
+.mesh.mx{display:block;overflow:visible;min-height:0}
+.mxwrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.mxwrap.wide{flex-direction:row;align-items:flex-start;justify-content:center;gap:26px}
+.mxsvg{flex:0 0 auto}
+.mxsvg svg{display:block;width:100%;height:auto;min-height:0;overflow:visible}
+.mxn{cursor:pointer;transition:opacity .2s}
+.mxn:focus{outline:none}
+.mxn:focus-visible rect:first-child{stroke-width:3}
+.mxn.sel rect:first-child{stroke-width:2.6}
+.mxsvg.has-sel .mxn:not(.sel){opacity:.38}
+.mxsvg.has-sel .mxl:not(.sel){opacity:.1}
+.mxsvg.has-sel .mxl.sel{stroke-opacity:1}
+.mxarc{opacity:.45;transition:opacity .2s}
+.mxarc.sel{opacity:1}
+.mxl.flow{stroke-dasharray:3 6;animation:mxflow 1.8s linear infinite}
+@keyframes mxflow{to{stroke-dashoffset:-18}}
+.mxn.flash{animation:mxflash 1.4s ease-out 2}
+@keyframes mxflash{0%{filter:drop-shadow(0 0 0 rgba(52,120,200,0))}35%{filter:drop-shadow(0 0 9px rgba(52,120,200,.95))}100%{filter:drop-shadow(0 0 0 rgba(52,120,200,0))}}
+.mxpanel{width:100%;max-width:560px;min-width:0}
+.mxwrap.wide .mxpanel{flex:1 1 300px;max-width:520px}
+.mxblock{padding:11px 0;border-bottom:1px solid var(--line)}
+.mxblock:first-child{padding-top:0}
+.mxblock:last-child{border-bottom:0;padding-bottom:0}
+.mxlabel{font-size:9px;font-weight:800;letter-spacing:.8px;color:var(--muted);margin-bottom:8px}
+.mxbig{font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1;margin-bottom:10px}
+.mxbig small{font-size:14px;font-weight:700;opacity:.75;letter-spacing:0}
+.mxstack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#eef1f4}
+.mxstack i{display:block;height:100%}
+.mxchips{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:9px;font-size:10px;color:var(--muted)}
+.mxchips i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.mxchips b{color:var(--ink)}
+.mxnote{margin-top:9px;font-size:10px;color:var(--muted);line-height:1.45}
+.mxnote b{color:var(--ink)}
+.mxcatrow{display:grid;grid-template-columns:minmax(92px,1fr) minmax(0,1.1fr) 78px;align-items:center;gap:9px;padding:5px 0;font-size:10px}
+.mxcatrow b{text-align:right;font-size:10px}
+.mxcat{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:600;white-space:nowrap}
+.mxcat:before{content:"";width:9px;height:4px;border-radius:2px;background:var(--c)}
+.mxselhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.mxselhead b{font-size:13px}
+.mxselstate{font-size:11px;margin-bottom:8px}
+.mxhint{font-size:10px;color:var(--muted);padding:2px 0}
+@media(max-width:520px){.mxcatrow{grid-template-columns:minmax(84px,1fr) minmax(0,1fr) 70px}}
+.meshlegend .lgneu:before{background:#8c98a4}
+.meshlegend .lgwait:before{background:#d5dce3}
+.meshlegend .lgcat:before{background:var(--c);width:10px;height:4px;border-radius:2px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -151,10 +197,19 @@ tr[data-sym]:hover td{background:#fafbfc}
   </div>
   <div class="mesh" id="mesh"></div>
   <div class="meshlegend">
-   <span class="lgactive">AKTİF</span>
+   <span class="lgactive">LONG</span>
+   <span class="lgfail">SHORT</span>
+   <span class="lgneu">NÖTR</span>
    <span class="lgpass">GEÇTİ</span>
-   <span class="lgfail">BAŞARISIZ</span>
-   <span>BEKLEMEDE</span>
+   <span class="lggold">KALDI</span>
+   <span class="lgwait">BEKLİYOR</span>
+  </div>
+  <div class="meshlegend">
+   <span class="lgcat" style="--c:#3478c8">Trend</span>
+   <span class="lgcat" style="--c:#7b61c4">Momentum</span>
+   <span class="lgcat" style="--c:#bd8b21">Fiyat hareketi</span>
+   <span class="lgcat" style="--c:#0b8f9c">Hacim ve risk</span>
+   <span class="lgcat" style="--c:#d0612b">Türev veri</span>
   </div>
  </div>
 </section>
@@ -269,111 +324,229 @@ document.addEventListener('click',e=>{
 });
 /* ===== EKLENEN KISIM SONU ===== */
 
+/* ===== CANLI ANALİZ AĞI ===== */
+const MX_CATS=[
+ {id:'trend',name:'Trend',color:'#3478c8',ids:['ema_trend','trend_15m','trend_1h','ema_slope','price_ema9','price_ema21','swing_structure']},
+ {id:'mom',name:'Momentum',color:'#7b61c4',ids:['rsi','macd','rsi_momentum']},
+ {id:'pa',name:'Fiyat hareketi',color:'#bd8b21',ids:['candle_body','close_position','breakout']},
+ {id:'vol',name:'Hacim ve risk',color:'#0b8f9c',ids:['volume','volatility','btc_direction']},
+ {id:'der',name:'Türev veri',color:'#d0612b',ids:['orderbook','funding','open_interest']}
+];
+const MX_OTHER={id:'oth',name:'Diğer',color:'#8c98a4',ids:[]};
+const MX_SHORT={ema_trend:'EMA Trend',trend_15m:'15 dk',trend_1h:'1 sa',ema_slope:'EMA Eğim',price_ema9:'F/EMA 9',price_ema21:'F/EMA 21',swing_structure:'Salınım',rsi:'RSI',macd:'MACD',rsi_momentum:'RSI İvme',candle_body:'Gövde',close_position:'Kapanış',breakout:'Kırılım',volume:'Hacim',volatility:'Volatilite',btc_direction:'BTC Yön',orderbook:'Orderbook',funding:'Funding',open_interest:'Open Int.'};
+const MX_TINY={ema_trend:'EMA',trend_15m:'15 dk',trend_1h:'1 sa',ema_slope:'Eğim',price_ema9:'F/E9',price_ema21:'F/E21',swing_structure:'Swing',rsi:'RSI',macd:'MACD',rsi_momentum:'İvme',candle_body:'Gövde',close_position:'Kapan.',breakout:'Kırıl.',volume:'Hacim',volatility:'Volat.',btc_direction:'BTC',orderbook:'Defter',funding:'Fund.',open_interest:'OI'};
+const MX_LONG=Object.assign({},LONGN,{orderbook:'Order book dengesi',funding:'Funding rate',open_interest:'Open interest'});
+const MX_COL={long:'#079b70',short:'#df4560',neutral:'#8c98a4',passed:'#3478c8',failed:'#bd8b21',wait:'#c3ccd5'};
+const MX_LAB={long:'Long',short:'Short',neutral:'Nötr',passed:'Geçti',failed:'Kaldı',wait:'Bekliyor'};
+const MX_SIG={LONG:'Long',SHORT:'Short',NEUTRAL:'Nötr',PASS:'Geçti',FAIL:'Kaldı',WAIT:'Bekliyor'};
+const MX_KEYS=['long','short','neutral','passed','failed'];
+const MX_CALM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+let mxSel=null,mxPrev={},mxSig='',mxInfos=[],mxCatOf={};
+
+function mxInfo(m){
+ const c={};MX_KEYS.forEach(k=>c[k]=+m[k]||0);
+ const tot=MX_KEYS.reduce((s,k)=>s+c[k],0);
+ const active=String(m.status||'').toUpperCase()==='ACTIVE'&&tot>0;
+ let dom='wait',n=0;
+ if(active){dom=MX_KEYS.slice().sort((a,b)=>c[b]-c[a])[0];n=c[dom];}
+ return {id:m.id,name:m.name,c,tot,active,dom,n,strength:tot?n/tot:0,last:String(m.last_result||'').toUpperCase()};
+}
+function mxStack(c,keys){
+ const t=keys.reduce((s,k)=>s+c[k],0)||1;
+ return '<div class="mxstack">'+keys.map(k=>c[k]?`<i style="width:${(c[k]/t*100).toFixed(1)}%;background:${MX_COL[k]}" title="${MX_LAB[k]}: ${c[k]}"></i>`:'').join('')+'</div>';
+}
+function mxAgo(d){
+ const t=Date.parse(d&&d.last_update);if(!Number.isFinite(t))return '';
+ const m=Math.max(0,Math.floor((Date.now()-t)/60000));
+ return m<1?'az önce':m<60?m+' dk önce':Math.floor(m/60)+' sa '+(m%60)+' dk önce';
+}
+function mxMeta(d){
+ const mods=Array.isArray(d.module_status)?d.module_status:[];
+ const act=mxInfos.filter(i=>i.active).length,ago=mxAgo(d);
+ $('meshcount').textContent=`${mods.length} modül · ${act} değerlendirdi${ago?' · son tarama '+ago:''}`;
+ $('meshstatus').textContent=`${act} AKTİF / ${mods.length} MODÜL`;
+}
+function mxSelHTML(id){
+ const i=mxInfos.find(x=>x.id===id);
+ if(!i)return '<div class="mxhint">Detay için bir modüle dokun ya da imleci üzerine getir.</div>';
+ const cat=mxCatOf[i.id]||MX_OTHER;
+ const rows=MX_KEYS.filter(k=>i.c[k]).map(k=>`<span><i style="background:${MX_COL[k]}"></i>${MX_LAB[k]} <b>${i.c[k]}</b></span>`).join('');
+ const state=i.active?`<b style="color:${MX_COL[i.dom]}">${MX_LAB[i.dom]} ağırlıklı · %${Math.round(i.strength*100)}</b>`:'<b class="muted">Henüz veri yok</b>';
+ return `<div class="mxselhead"><b>${esc(MX_LONG[i.id]||i.name||i.id)}</b><span class="mxcat" style="--c:${cat.color}">${cat.name}</span></div>
+  <div class="mxselstate">${state}</div>${i.tot?mxStack(i.c,MX_KEYS):''}
+  <div class="mxchips">${rows||'<span class="muted">Bu tarama için oy yok</span>'}</div>
+  ${i.last&&i.tot?`<div class="mxnote">Son değerlendirilen coinde sinyal: <b>${MX_SIG[i.last]||esc(i.last)}</b></div>`:''}`;
+}
+function mxApplySel(id){
+ const host=$('mesh'),svg=host.querySelector('.mxsvg');
+ if(svg){
+  svg.classList.toggle('has-sel',!!id);
+  svg.querySelectorAll('[data-mod]').forEach(e=>e.classList.toggle('sel',e.getAttribute('data-mod')===id));
+  svg.querySelectorAll('[data-arc]').forEach(e=>e.classList.toggle('sel',!!id&&(mxCatOf[id]||MX_OTHER).id===e.getAttribute('data-arc')));
+ }
+ const box=$('mxsel');if(box)box.innerHTML=mxSelHTML(id);
+}
+function mxBind(host){
+ if(host.__mx)return;host.__mx=true;
+ host.addEventListener('pointerover',e=>{
+  if(e.pointerType!=='mouse')return;
+  const n=e.target.closest('[data-mod]');if(n)mxApplySel(n.getAttribute('data-mod'));
+ });
+ host.addEventListener('pointerout',e=>{
+  if(e.pointerType!=='mouse')return;
+  if(e.target.closest('[data-mod]')&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('[data-mod]')))mxApplySel(mxSel);
+ });
+ host.addEventListener('click',e=>{
+  const n=e.target.closest('[data-mod]');if(!n)return;
+  const id=n.getAttribute('data-mod');mxSel=mxSel===id?null:id;mxApplySel(mxSel);
+ });
+ host.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const n=e.target.closest&&e.target.closest('[data-mod]');if(!n)return;
+  e.preventDefault();n.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+ });
+}
+
 function drawMesh(data){
  const host=$('mesh');
  const modules=Array.isArray(data.module_status)?data.module_status:[];
  window.lastMeshData=data;
-
  if(!modules.length){
+  host.className='mesh';host.style.height='180px';mxSig='';
   host.innerHTML='<div class="meshempty">Bot henüz modül durum verisi göndermedi.<br>İlk başarılı tarama bekleniyor…</div>';
-  host.style.height='180px';
   $('meshcount').textContent='Modül verisi bekleniyor';
   $('meshstatus').textContent='● VERİ BEKLENİYOR';
   return;
  }
+ const infos=modules.map(mxInfo);mxInfos=infos;
+ const W=Math.max(250,host.clientWidth||340),wide=W>=900,small0=Math.min(W,560)<520&&!wide;
+ const S=Math.round(wide?Math.min(620,W*.54):Math.min(W,560)),small=S<520;
+ const sig=JSON.stringify(infos.map(i=>[i.id,i.dom,i.n,i.tot,i.last]))+'|'+S+'|'+wide;
+ if(sig===mxSig&&host.querySelector('.mxsvg')){mxMeta(data);return;}
+ mxSig=sig;
 
- // Sabit modül sınırı yok. Her 8 modül için yeni bir halka açılır.
- const perRing=8;
- const ringCount=Math.ceil(modules.length/perRing);
- const outerRadius=105+(ringCount-1)*76;
- const totalSize=outerRadius*2+110;
- const availableWidth=Math.max(250,host.clientWidth||340);
- const scale=Math.min(1,(availableWidth-8)/totalSize);
+ /* kategoriler ve sıra */
+ const cats=MX_CATS.map(c=>({...c,items:[]}));const oth={...MX_OTHER,items:[]};
+ mxCatOf={};
+ infos.forEach(i=>{const c=cats.find(c=>c.ids.includes(i.id))||oth;c.items.push(i);mxCatOf[i.id]=c;});
+ cats.forEach(c=>c.items.sort((a,b)=>c.ids.indexOf(a.id)-c.ids.indexOf(b.id)));
+ const groups=cats.concat([oth]).filter(c=>c.items.length);
+ const n=infos.length,GAP=small0?1.15:.9,slot=Math.PI*2/(n+GAP*groups.length),a0=-Math.PI/2+slot*GAP/2;
 
- host.innerHTML='';
- host.style.height=(totalSize*scale)+'px';
+ /* ölçüler */
+ const cx=S/2,cy=S/2,fs=small?9:11,h=small?22:36;
+ const nameOf=i=>(small?MX_TINY:MX_SHORT)[i.id]||String(i.name||i.id).slice(0,9);
+ const wOf=i=>small?Math.max(38,nameOf(i).length*fs*.56+21):Math.max(60,nameOf(i).length*fs*.56,(i.active?(MX_LAB[i.dom]+' '+i.n+'/'+i.tot):'Bekliyor').length*(fs-1.5)*.56)+32;
+ const maxW=Math.max(...infos.map(wOf));
+ const Ra=S/2-4,Ro=S/2-maxW/2-(small?10:18),Ri=Ro*(small?.6:.64),coreR=Math.max(small?32:46,S*.1);
+ const pt=(r,a)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
+ const f1=v=>v.toFixed(1);
+ const arc=(r,x,y)=>`M${f1(pt(r,x)[0])} ${f1(pt(r,x)[1])}A${f1(r)} ${f1(r)} 0 ${(y-x)>Math.PI?1:0} 1 ${f1(pt(r,y)[0])} ${f1(pt(r,y)[1])}`;
 
- const stage=document.createElement('div');
- stage.className='meshstage';
- stage.style.width=totalSize+'px';
- stage.style.height=totalSize+'px';
- stage.style.transform=`translateX(-50%) scale(${scale})`;
+ /* toplam oylar */
+ const tot={};MX_KEYS.forEach(k=>tot[k]=infos.reduce((s,i)=>s+i.c[k],0));
+ const dirT=tot.long+tot.short+tot.neutral;
+ let lead='NÖTR',leadK='neutral';
+ if(tot.short>tot.long){lead='SHORT';leadK='short';}else if(tot.long>tot.short){lead='LONG';leadK='long';}
+ const leadPct=dirT?Math.round(tot[leadK]/dirT*100):0,allT=MX_KEYS.reduce((s,k)=>s+tot[k],0);
+ const evalCoins=Math.max(0,...modules.map(m=>+m.evaluated||0));
 
- for(let r=0;r<ringCount;r++){
-  const radius=105+r*76;
-  const ring=document.createElement('div');
-  ring.className='meshring';
-  ring.style.width=(radius*2)+'px';
-  ring.style.height=(radius*2)+'px';
-  ring.style.left='50%';
-  ring.style.top='50%';
-  stage.appendChild(ring);
- }
+ /* düğüm konumları */
+ let idx=0;const pos={};
+ groups.forEach((g,gi)=>{g.items.forEach(i=>{
+  const ang=a0+slot*(idx+GAP*gi),r=idx%2?Ri:Ro,p=pt(r,ang);
+  pos[i.id]={x:p[0],y:p[1],ang,idx};idx++;
+ });});
 
- const core=document.createElement('div');
- core.className='meshcore';
- core.style.left='50%';
- core.style.top='50%';
- const coreTitle=document.createElement('b');
- coreTitle.textContent='GROK AI';
- const coreSub=document.createElement('small');
- coreSub.textContent='QUANT CORE';
- core.append(coreTitle,coreSub);
- stage.appendChild(core);
+ let s=`<svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" role="img" aria-label="${n} modüllü analiz ağı">
+ <defs><radialGradient id="mxcore"><stop offset="0" stop-color="#d9f3ff"/><stop offset=".48" stop-color="#3478c8"/><stop offset="1" stop-color="#102d50"/></radialGradient>
+ <linearGradient id="mxsw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
+ <clipPath id="mxclip"><circle cx="${cx}" cy="${cy}" r="${f1(coreR-1)}"/></clipPath></defs>`;
 
- modules.forEach((module,index)=>{
-  const ringIndex=Math.floor(index/perRing);
-  const indexInRing=index%perRing;
-  const firstIndex=ringIndex*perRing;
-  const countInRing=Math.min(perRing,modules.length-firstIndex);
-  const angle=(Math.PI*2*indexInRing/countInRing)-Math.PI/2;
-  const radius=105+ringIndex*76;
-  const x=totalSize/2+Math.cos(angle)*radius;
-  const y=totalSize/2+Math.sin(angle)*radius;
-
-  const status=String(module.status||'WAIT').toUpperCase();
-  const result=String(module.last_result||'').toUpperCase();
-  let css='wait',label='BEKLEMEDE';
-
-  if(status==='ACTIVE'||status==='RUNNING'){
-   css='active';
-   if(result==='PASS')label='AKTİF · GEÇTİ';
-   else if(result==='FAIL')label='AKTİF · BAŞARISIZ';
-   else if(result==='LONG')label='AKTİF · LONG';
-   else if(result==='SHORT')label='AKTİF · SHORT';
-   else if(result==='NEUTRAL')label='AKTİF · NÖTR';
-   else label='AKTİF';
-  }else if(status==='PASS'||status==='PASSED'){
-   css='pass';label='GEÇTİ';
-  }else if(status==='FAIL'||status==='FAILED'){
-   css='fail';label='BAŞARISIZ';
-  }
-
-  const node=document.createElement('div');
-  node.className='meshnode '+css;
-  node.style.left=x+'px';
-  node.style.top=y+'px';
-
-  const title=document.createElement('b');
-  title.textContent=module.name||module.id||('MODÜL '+(index+1));
-
-  const detail=document.createElement('small');
-  detail.textContent=label;
-
-  node.append(title,detail);
-  stage.appendChild(node);
+ /* kategori yayları */
+ let gi2=0,ix=0;
+ groups.forEach(g=>{
+  const first=a0+slot*(ix+GAP*gi2),last=a0+slot*(ix+g.items.length-1+GAP*gi2);
+  s+=`<path class="mxarc" data-arc="${g.id}" d="${arc(Ra,first-slot*.42,last+slot*.42)}" fill="none" stroke="${g.color}" stroke-width="4" stroke-linecap="round"><title>${g.name}</title></path>`;
+  ix+=g.items.length;gi2++;
  });
 
- host.appendChild(stage);
+ /* halkalar */
+ [Ri,Ro].forEach(r=>{s+=`<circle cx="${cx}" cy="${cy}" r="${f1(r)}" fill="none" stroke="#9bbbd8" stroke-dasharray="3 6" opacity=".4"/>`;});
 
- const activeCount=modules.filter(m=>{
-  const s=String(m.status||'').toUpperCase();
-  return s==='ACTIVE'||s==='RUNNING';
- }).length;
+ /* bağlantılar ve akan parçacıklar */
+ infos.forEach(i=>{
+  const p=pos[i.id],col=MX_COL[i.dom];
+  if(!i.active){s+=`<line class="mxl" data-mod="${i.id}" x1="${f1(p.x)}" y1="${f1(p.y)}" x2="${cx}" y2="${cy}" stroke="#d5dce3" stroke-dasharray="2 5" stroke-width="1" style="pointer-events:none"/>`;return;}
+  const dur=(2.6-i.strength*1.3).toFixed(2);
+  s+=`<line class="mxl ${MX_CALM?'':'flow'}" data-mod="${i.id}" x1="${f1(p.x)}" y1="${f1(p.y)}" x2="${cx}" y2="${cy}" stroke="${col}" stroke-width="${(1+i.strength*1.3).toFixed(2)}" stroke-opacity="${(.35+i.strength*.4).toFixed(2)}" style="animation-duration:${dur}s;pointer-events:none"/>`;
+  if(!MX_CALM){
+   const d2=2.4+(p.idx%5)*.5;
+   s+=`<circle r="${small?2.2:2.8}" fill="${col}" opacity=".9" style="pointer-events:none"><animateMotion dur="${d2.toFixed(2)}s" begin="-${((p.idx*.43)%d2).toFixed(2)}s" repeatCount="indefinite" path="M${f1(p.x)} ${f1(p.y)}L${cx} ${cy}"/></circle>`;
+  }
+ });
 
- $('meshcount').textContent=`${modules.length} gerçek modül · ${activeCount} değerlendirildi`;
- $('meshstatus').textContent=`${activeCount} AKTİF / ${modules.length} MODÜL`;
+ /* çekirdek */
+ const rd=coreR+8,C=2*Math.PI*rd;
+ if(!MX_CALM)s+=`<circle cx="${cx}" cy="${cy}" r="${coreR}" fill="none" stroke="${MX_COL[leadK]}" stroke-width="2"><animate attributeName="r" from="${coreR}" to="${coreR+34}" dur="3.4s" repeatCount="indefinite"/><animate attributeName="opacity" from=".5" to="0" dur="3.4s" repeatCount="indefinite"/></circle>`;
+ s+=`<g><circle cx="${cx}" cy="${cy}" r="${coreR+20}" fill="none" stroke="#9bbbd8" stroke-width="1.2" stroke-dasharray="2 7">${MX_CALM?'':`<animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="46s" repeatCount="indefinite"/>`}</circle></g>`;
+ s+=`<circle cx="${cx}" cy="${cy}" r="${rd}" fill="none" stroke="#e6eaee" stroke-width="6"/>`;
+ let off=0;
+ if(allT){MX_KEYS.forEach(k=>{
+  if(!tot[k])return;const len=tot[k]/allT*C;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${rd}" fill="none" stroke="${MX_COL[k]}" stroke-width="6" stroke-dasharray="${Math.max(0,len-2).toFixed(2)} ${(C-Math.max(0,len-2)).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"><title>${MX_LAB[k]}: ${tot[k]}</title></circle>`;
+  off+=len;
+ });}
+ s+=`<circle cx="${cx}" cy="${cy}" r="${coreR}" fill="url(#mxcore)" stroke="#55bfff" stroke-width="2.5" style="filter:drop-shadow(0 0 10px rgba(85,191,255,.55))"/>`;
+ if(!MX_CALM)s+=`<g clip-path="url(#mxclip)"><path d="M${cx} ${cy}L${cx+coreR} ${cy}A${coreR} ${coreR} 0 0 0 ${f1(cx+coreR*Math.cos(-.9))} ${f1(cy+coreR*Math.sin(-.9))}Z" fill="url(#mxsw)"><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="5s" repeatCount="indefinite"/></path></g>`;
+ const t1=Math.max(8,S*.024),t2=Math.max(13,S*.04),t3=Math.max(8,S*.022);
+ s+=`<text x="${cx}" y="${f1(cy-t2*.75)}" text-anchor="middle" fill="#fff" font-size="${f1(t1)}" font-weight="800" letter-spacing="1" opacity=".9">GROK AI</text>
+ <text x="${cx}" y="${f1(cy+t2*.38)}" text-anchor="middle" fill="#fff" font-size="${f1(t2)}" font-weight="800">${lead}</text>
+ <text x="${cx}" y="${f1(cy+t2*.38+t3+4)}" text-anchor="middle" fill="#fff" font-size="${f1(t3)}" opacity=".85">${allT?'%'+leadPct+' eğilim':'veri yok'}</text>`;
+
+ /* düğümler */
+ const firstDraw=!Object.keys(mxPrev).length,next={};
+ infos.forEach(i=>{
+  const p=pos[i.id],w=wOf(i),col=MX_COL[i.dom],key=i.dom+':'+i.n+':'+i.tot;next[i.id]=key;
+  const flash=!firstDraw&&mxPrev[i.id]!==key;
+  const alpha=i.active?(.05+i.strength*.11).toFixed(2):0;
+  const nm=nameOf(i);
+  s+=`<g class="mxn${flash?' flash':''}" data-mod="${i.id}" transform="translate(${f1(p.x)} ${f1(p.y)})" tabindex="0" role="button" aria-label="${esc(MX_LONG[i.id]||i.name||i.id)}: ${i.active?MX_LAB[i.dom]:'veri yok'}">
+  <rect x="${f1(-w/2)}" y="${-h/2}" width="${f1(w)}" height="${h}" rx="${h/2}" fill="#fff" stroke="${col}" stroke-width="1.6"${i.active?'':' stroke-dasharray="3 3"'}/>
+  <rect x="${f1(-w/2)}" y="${-h/2}" width="${f1(w)}" height="${h}" rx="${h/2}" fill="${col}" opacity="${alpha}" style="pointer-events:none"/>`;
+  if(small){
+   s+=`<circle cx="${f1(-w/2+10)}" cy="0" r="3" fill="${col}"/><text x="${f1(-w/2+17)}" y="${f1(fs*.36)}" font-size="${fs}" font-weight="700" fill="${i.active?'#17212b':'#87929e'}">${esc(nm)}</text>`;
+  }else{
+   s+=`<circle cx="${f1(-w/2+13)}" cy="0" r="3.6" fill="${col}"/><text x="${f1(-w/2+22)}" y="-2.5" font-size="${fs}" font-weight="700" fill="${i.active?'#17212b':'#87929e'}">${esc(nm)}</text>
+   <text x="${f1(-w/2+22)}" y="10.5" font-size="${fs-1.5}" font-weight="600" fill="${col}">${i.active?MX_LAB[i.dom]+' '+i.n+'/'+i.tot:'Bekliyor'}</text>`;
+  }
+  s+='</g>';
+ });
+ s+='</svg>';
+ mxPrev=next;
+
+ /* yan panel */
+ const catRows=groups.map(g=>{
+  const c={};MX_KEYS.forEach(k=>c[k]=g.items.reduce((a,i)=>a+i.c[k],0));
+  const d3=c.long+c.short+c.neutral,dk=c.short>c.long?'short':c.long>c.short?'long':'neutral';
+  const txt=d3?`${MX_LAB[dk]} %${Math.round(c[dk]/d3*100)}`:(MX_KEYS.reduce((a,k)=>a+c[k],0)?'Filtre':'Bekliyor');
+  return `<div class="mxcatrow"><span class="mxcat" style="--c:${g.color}">${g.name}</span>${mxStack(c,MX_KEYS)}<b style="color:${d3?MX_COL[dk]:'var(--muted)'}">${txt}</b></div>`;
+ }).join('');
+ const chips=MX_KEYS.filter(k=>tot[k]).map(k=>`<span><i style="background:${MX_COL[k]}"></i>${MX_LAB[k]} <b>${tot[k]}</b></span>`).join('');
+ const panel=`<div class="mxpanel">
+  <div class="mxblock"><div class="mxlabel">PİYASA EĞİLİMİ</div>
+   <div class="mxbig" style="color:${MX_COL[leadK]}">${lead}${allT?` <small>%${leadPct}</small>`:''}</div>
+   ${allT?mxStack(tot,MX_KEYS):''}<div class="mxchips">${chips}</div>
+   <div class="mxnote">${evalCoins} coin üzerinde ${modules.length} modülün oyları. Botun işlem kararı değil, modüllerin toplu görünümüdür.</div></div>
+  <div class="mxblock"><div class="mxlabel">KATEGORİ ÖZETİ</div>${catRows}</div>
+  <div class="mxblock"><div class="mxlabel">SEÇİLİ MODÜL</div><div id="mxsel"></div></div></div>`;
+
+ host.className='mesh mx';host.style.height='auto';
+ host.innerHTML=`<div class="mxwrap${wide?' wide':''}"><div class="mxsvg" style="width:${S}px;max-width:100%">${s}</div>${panel}</div>`;
+ if(mxSel&&!infos.some(i=>i.id===mxSel))mxSel=null;
+ mxBind(host);mxApplySel(mxSel);mxMeta(data);
 }
+setInterval(()=>{if(window.lastMeshData&&mxInfos.length)mxMeta(window.lastMeshData)},30000);
 
 function ema(a,p){
  if(!a.length)return[];
