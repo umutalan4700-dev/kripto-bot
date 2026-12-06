@@ -1321,8 +1321,7 @@ def run_once(state):
     )
 
     save_state(state)
-
-
+    
 # ================= ENGINE =================
 
 def main():
@@ -1332,75 +1331,39 @@ def main():
         state,
         "ENGINE_START",
         "SYSTEM",
-        "V5 PAPER engine started"
+        "V5 PAPER single scan started"
     )
 
     save_state(state)
 
-    print(
-        "Starting GROK QUANT DESK V5 - PAPER ONLY"
-    )
+    print("GROK QUANT DESK V5 - PAPER MODE")
+    print("Single scan mode started.")
 
-    print(
-        "No API key is used. "
-        "No real orders can be submitted."
-    )
+    try:
+        run_once(state)
 
-    print("Press Ctrl+C to stop.\n")
-
-    while True:
-        started = time.time()
-
-        try:
-            run_once(state)
-
-        except KeyboardInterrupt:
-            raise
-
-        except Exception as exc:
-            log(
-                state,
-                "ENGINE_ERROR",
-                "SYSTEM",
-                repr(exc)
-            )
-
-            save_state(state)
-
-            print(f"[ERROR] {exc}")
-
-        elapsed = time.time() - started
-
-        wait_for = max(
-            1,
-            SCAN_INTERVAL_SECONDS - int(elapsed)
+        log(
+            state,
+            "ENGINE_STOP",
+            "SYSTEM",
+            "Single scan completed successfully"
         )
 
-        print(
-            f"Next scan in about {wait_for} seconds..."
+        save_state(state)
+
+        print("Scan completed successfully.")
+
+    except Exception as exc:
+        log(
+            state,
+            "ENGINE_ERROR",
+            "SYSTEM",
+            repr(exc)
         )
 
-        try:
-            time.sleep(wait_for)
-
-        except KeyboardInterrupt:
-            break
-
-    log(
-        state,
-        "ENGINE_STOP",
-        "SYSTEM",
-        "Stopped by user"
-    )
-
-    save_state(state)
-
-    print("Engine stopped. Paper state saved.")
+        save_state(state)
+        raise
 
 
 if __name__ == "__main__":
-    try:
-        main()
-
-    except KeyboardInterrupt:
-        print("\nStopped safely.")
+    main()
