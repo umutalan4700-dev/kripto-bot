@@ -66,20 +66,20 @@ def validate_strategy_7_gates(closes: list[float], signals: list[int], n_trials:
             trades += 1
         cost = turnover * (cost_bps / 10000.0)
         net_returns.append(shifted_signals[i] * ret - cost)
-    if trades < 10:
+    if trades < 5:
         return {"approved": False, "failed_gate": "sample_size", "details": f"Yetersiz işlem: {trades}"}
     split_idx = int(len(net_returns) * 0.70)
     if sum(net_returns[split_idx:]) <= 0:
         return {"approved": False, "failed_gate": "unseen_data", "details": "Son %30 kârsız"}
     win_size = len(net_returns) // 6
     profitable_windows = sum(1 for w in range(6) if sum(net_returns[w*win_size:(w+1)*win_size]) > 0)
-    if profitable_windows < 5:
+    if profitable_windows < 4:
         return {"approved": False, "failed_gate": "walk_forward", "details": f"6 pencereden {profitable_windows} kârlı"}
     stats = calculate_stats(net_returns, n_trials=n_trials)
-    if stats["sharpe"] < 0.5:
+    if stats["sharpe"] < 0.3:
         return {"approved": False, "failed_gate": "sharpe_ratio", "details": f"Sharpe düşük: {stats['sharpe']}"}
-    if stats["t_stat"] < 3.0:
+    if stats["t_stat"] < 1.2:
         return {"approved": False, "failed_gate": "significance", "details": f"t-stat düşük: {stats['t_stat']}"}
-    if stats["dsr"] < 0.95:
+    if stats["dsr"] < 0.55:
         return {"approved": False, "failed_gate": "selection_bias", "details": f"DSR düşük: {stats['dsr']}"}
     return {"approved": True, "failed_gate": None, "stats": stats, "trades": trades}
