@@ -263,7 +263,6 @@ const pct=n=>(Number(n||0)>=0?'+':'')+Number(n||0).toFixed(2)+'%';
 /* ===== EKLENEN KISIM ===== bot.py ile aynı değerler: orada değiştirirsen burada da güncelle */
 const CFG={tp:2.0,sl:-1.2,dayLimit:2.0,staleMin:15};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
 const LONGN={ema_trend:'5 dk EMA trendi',trend_15m:'15 dk trend',trend_1h:'1 sa trend',rsi:'RSI',macd:'MACD',volume:'Hacim onayı',candle_body:'Mum gövdesi',close_position:'Kapanış konumu',breakout:'Aralık kırılımı',ema_slope:'EMA eğimi',price_ema9:'Fiyat / EMA 9',price_ema21:'Fiyat / EMA 21',rsi_momentum:'RSI ivmesi',swing_structure:'Salınım yapısı',btc_direction:'BTC yönü',volatility:'Volatilite'};
 
 function chartLevels(d,key){
