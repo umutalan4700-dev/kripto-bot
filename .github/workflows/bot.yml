@@ -1,4 +1,3 @@
-
 name: GROK QUANT DESK - OKX
 
 on:
@@ -30,13 +29,15 @@ jobs:
           python-version: "3.11"
 
       - name: Run OKX engine
-        run: python -u bot.py
+        run: |
+          python -u bot.py
+          python -u morning_brief.py
 
       - name: Save updated state
         if: always()
         run: |
           git config user.name "GROK QUANT BOT"
-          git config user.email "grok-quant-bot@users.noreply.github.com"
+          git config user.email "grok-quant-bot@https://github.com"
 
           if [ -f state.json ]; then
             git add state.json
@@ -45,9 +46,12 @@ jobs:
             exit 1
           fi
 
+          [ -f morning_brief.json ] && git add morning_brief.json
+          [ -d journal ] && git add journal/
+
           if git diff --cached --quiet; then
             echo "No state changes."
           else
-            git commit -m "Update OKX trading state"
+            git commit -m "Update OKX trading state, brief and journal"
             git push
           fi
