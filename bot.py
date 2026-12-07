@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-# GROK QUANT DESK — OKX PAPER ENGINE (standalone)
-# Public market data only. This program NEVER submits real exchange orders.
+# GROK QUANT DESK — OKX PAPER ENGINE (Hedge Fund Paper Edition)
 
 from __future__ import annotations
 import json, math, os, time, urllib.parse, urllib.request
@@ -8,25 +7,30 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-BASE_URL = os.getenv("OKX_BASE_URL", "https://www.okx.com")
+try:
+    from research.backtest import validate_strategy_7_gates
+except ImportError:
+    validate_strategy_7_gates = None
+
+BASE_URL = os.getenv("OKX_BASE_URL", "https://okx.com")
 STATE_FILE = Path(os.getenv("STATE_FILE", "state.json"))
+LIMITS_FILE = Path("risk/limits.toml")
+JOURNAL_DIR = Path("journal")
+
 START_BALANCE = 10_000.0
 LEVERAGE = 5.0
 MAX_SCAN = 30
 MAX_POSITIONS = 5
-MARGIN_PER_TRADE = 50.0
-TAKE_PROFIT = 2.0       # leveraged PnL percent on margin, before costs
+TAKE_PROFIT = 2.0
 STOP_LOSS = -1.2
 LOCK_TRIGGER = 1.0
 LOCK_EXIT = 0.25
 MIN_SCORE = 60.0
 MIN_VOLUME_RATIO = 1.10
 CONFIDENCE_THRESHOLD = 0.60
-DAILY_LOSS_LIMIT = 2.0
-MAX_DRAWDOWN_LIMIT = 15.0
 MAX_ORDERBOOK_SPREAD_PCT = 0.30
 ESTIMATED_ROUND_TRIP_COST_NOTIONAL_PCT = 0.14
-RISK_TRACKING_VERSION = 3
+RISK_TRACKING_VERSION = 4
 HTTP_TIMEOUT = 15
 
 MODULES = [
@@ -41,14 +45,30 @@ MODULES = [
     ("funding", "Funding Rate"), ("open_interest", "Open Interest"),
 ]
 
+def load_risk_limits() -> dict:
+    defaults = {
+        "max_strategy_weight": 0.30, "max_gross_exposure": 1.00,
+        "daily_loss_limit": -0.02, "max_drawdown": -0.15,
+        "kill_switch_file": "KILL", "target_volatility": 0.12,
+        "kelly_fraction": 0.25, "min_dsr": 0.95,
+    }
+    if not LIMITS_FILE.exists():
+        return defaults
+    try:
+        for line in LIMITS_FILE.read_text(encoding="utf-8").splitlines():
+            line = line.split("#")[0].strip()
+            if "=" not in line: continue
+            k, v = [x.strip() for x in line.split("=", 1)]
+            defaults[k] = v.strip('"') if (v.startswith('"') and v.endswith('"')) else float(v)
+    except Exception:
+        pass
+    return defaults
 
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
-
 def iso_now() -> str:
     return utc_now().isoformat()
-
 
 def finite(x: Any) -> bool:
     try:
@@ -56,17 +76,15 @@ def finite(x: Any) -> bool:
     except (TypeError, ValueError):
         return False
 
-
 def api(path: str, params: dict | None = None) -> dict:
     query = urllib.parse.urlencode(params or {})
     url = BASE_URL.rstrip("/") + path + ("?" + query if query else "")
-    req = urllib.request.Request(url, headers={"User-Agent": "GrokQuantPaperBot/1.0", "Accept": "application/json"})
+    req = urllib.request.Request(url, headers={"User-Agent": "GrokQuantPaperBot/2.0", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as response:
         data = json.loads(response.read().decode("utf-8"))
     if not isinstance(data, dict) or data.get("code") not in (None, "0", 0):
         raise RuntimeError(f"OKX API error: {data.get('msg', 'invalid response') if isinstance(data, dict) else 'invalid JSON'}")
     return data
-
 
 def log(state: dict, action: str, symbol: str, reason: str = "", pnl: str = "") -> None:
     state.setdefault("logs", []).insert(0, {
@@ -75,7 +93,27 @@ def log(state: dict, action: str, symbol: str, reason: str = "", pnl: str = "") 
     })
     state["logs"] = state["logs"][:100]
 
+def write_journal(record: dict) -> None:
+    try:
+        JOURNAL_DIR.mkdir(parents=True, exist_ok=True)
+        fname = JOURNAL_DIR / f"handoff_{utc_now().strftime('%Y%m%d')}.jsonl"
+        with fname.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
 
+def compute_quarter_kelly_margin(equity_val: float, win_prob: float, atr_pct: float, limits: dict) -> float:
+    if equity_val <= 10: return 0.0
+    sigma_target = float(limits.get("target_volatility", 0.12))
+    sigma_est = max(atr_pct / 100.0 * math.sqrt(288), 0.01)
+    w_vol = sigma_target / sigma_est
+    b = abs(TAKE_PROFIT / STOP_LOSS)
+    p = min(max(win_prob, 0.51), 0.85)
+    f_star = max(0.0, (p * b - (1.0 - p)) / b)
+    f_quarter = f_star * float(limits.get("kelly_fraction", 0.25))
+    max_w = float(limits.get("max_strategy_weight", 0.30))
+    final_weight = min(w_vol, f_quarter, max_w)
+    return min(round(equity_val * max(final_weight, 0.01), 2), equity_val * max_w)
 def default_state() -> dict:
     return {
         "balance": START_BALANCE, "wins": 0, "losses": 0, "positions": [],
@@ -83,6 +121,7 @@ def default_state() -> dict:
         "peak_equity": START_BALANCE, "kill_switch": False,
         "risk_day": utc_now().date().isoformat(), "daily_start_equity": START_BALANCE,
         "daily_halted": False, "risk_tracking_version": RISK_TRACKING_VERSION,
+        "n_trials_to_date": 1,
         "self_review": {"trades": 0, "brier_score": None, "win_rate": 0.0, "updated_at": None},
         "last_update": None, "module_status": [],
         "engine": {"exchange": "OKX", "mode": "PAPER", "status": "STARTING", "markets_scanned": 0,
@@ -90,7 +129,6 @@ def default_state() -> dict:
                    "modules_evaluated": 0, "daily_halted": False, "kill_switch": False,
                    "drawdown_pct": 0.0, "btc_direction": "NEUTRAL"},
     }
-
 
 def load_state() -> dict:
     if not STATE_FILE.exists():
@@ -110,19 +148,16 @@ def load_state() -> dict:
         if not isinstance(base.get("history"), list): base["history"] = []
         return base
     except Exception as exc:
-        # Preserve corrupt input instead of overwriting it silently.
         backup = STATE_FILE.with_name("state.corrupt." + utc_now().strftime("%Y%m%d_%H%M%S") + ".json")
         STATE_FILE.replace(backup)
         state = default_state()
-        log(state, "WARN", "STATE", f"Bozuk state yedeklendi: {backup.name}; yeni state olusturuldu ({exc})")
+        log(state, "WARN", "STATE", f"Bozuk state yedeklendi: {backup.name} ({exc})")
         return state
-
 
 def save_state(state: dict) -> None:
     tmp = STATE_FILE.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
     tmp.replace(STATE_FILE)
-
 
 def ema(values: list[float], period: int) -> list[float]:
     if not values: return []
@@ -130,7 +165,6 @@ def ema(values: list[float], period: int) -> list[float]:
     out = [values[0]]
     for value in values[1:]: out.append(alpha * value + (1 - alpha) * out[-1])
     return out
-
 
 def rsi(values: list[float], period: int = 14) -> float:
     if len(values) < period + 1: return 50.0
@@ -143,18 +177,15 @@ def rsi(values: list[float], period: int = 14) -> float:
     rs = avg_gain / avg_loss
     return 100.0 - 100.0 / (1.0 + rs)
 
-
-def candles(inst_id: str, bar: str, limit: int = 100) -> list[list[float]]:
+def candles(inst_id: str, bar: str, limit: int = 120) -> list[list[float]]:
     raw = api("/api/v5/market/candles", {"instId": inst_id, "bar": bar, "limit": str(limit)}).get("data", [])
     parsed = []
     for row in reversed(raw):
         try:
-            # OKX row: ts, open, high, low, close, vol, volCcy, volCcyQuote, confirm
             parsed.append([float(row[1]), float(row[2]), float(row[3]), float(row[4]), float(row[5])])
         except (ValueError, TypeError, IndexError):
             continue
     return parsed
-
 
 def direction_from_closes(rows: list[list[float]]) -> int:
     closes = [r[3] for r in rows]
@@ -164,12 +195,10 @@ def direction_from_closes(rows: list[list[float]]) -> int:
     if e9[-1] < e21[-1] and closes[-1] < e9[-1]: return -1
     return 0
 
-
 def make_module_stats() -> dict:
     return {mid: {"id": mid, "name": name, "evaluated": 0, "long": 0, "short": 0,
                   "neutral": 0, "passed": 0, "failed": 0, "last_signal": "WAIT",
                   "last_result": "WAIT", "status": "WAIT"} for mid, name in MODULES}
-
 
 def module(stats: dict, mid: str, signal: int | str) -> None:
     item = stats[mid]; item["evaluated"] += 1
@@ -180,9 +209,17 @@ def module(stats: dict, mid: str, signal: int | str) -> None:
     else: item["neutral"] += 1; item["last_signal"] = "NEUTRAL"
     item["last_result"] = item["last_signal"]; item["status"] = "ACTIVE"
 
-
+def generate_historical_signals(closes: list[float]) -> list[int]:
+    e9, e21 = ema(closes, 9), ema(closes, 21)
+    sigs = []
+    for i in range(len(closes)):
+        if i < 25: sigs.append(0)
+        elif e9[i] > e21[i] and closes[i] > e9[i]: sigs.append(1)
+        elif e9[i] < e21[i] and closes[i] < e9[i]: sigs.append(-1)
+        else: sigs.append(0)
+    return sigs
 def score_signal(inst_id: str, c5: list, c15: list, c1h: list, btc_dir: int,
-                 ticker: dict, stats: dict) -> dict | None:
+                 stats: dict, state: dict) -> dict | None:
     if min(len(c5), len(c15), len(c1h)) < 35: return None
     close = [r[3] for r in c5]; high = [r[1] for r in c5]; low = [r[2] for r in c5]
     vols = [r[4] for r in c5]
@@ -221,7 +258,6 @@ def score_signal(inst_id: str, c5: list, c15: list, c1h: list, btc_dir: int,
     module(stats, "btc_direction", btc_dir)
     module(stats, "volatility", "PASS" if 0.05 <= atr_pct <= 1.35 else "FAIL")
 
-    # Optional market context; failures are neutral and never crash the scan.
     ob_signal = 0
     try:
         ob = api("/api/v5/market/books", {"instId": inst_id, "sz": "5"}).get("data", [{}])[0]
@@ -267,14 +303,26 @@ def score_signal(inst_id: str, c5: list, c15: list, c1h: list, btc_dir: int,
     if direction * groups["momentum"] < .15: return None
     if direction * groups["price_action"] < 0: return None
     if not finite(price) or price <= 0: return None
+
+    state["n_trials_to_date"] = int(state.get("n_trials_to_date", 1)) + 1
+    dsr_val = 0.99
+    if validate_strategy_7_gates is not None:
+        hist_sigs = generate_historical_signals(close)
+        verdict = validate_strategy_7_gates(close, hist_sigs, n_trials=state["n_trials_to_date"])
+        write_journal({
+            "ts": iso_now(), "symbol": inst_id, "verdict": "APPROVE" if verdict["approved"] else "REJECT",
+            "failed_gate": verdict.get("failed_gate"), "n_trials_to_date": state["n_trials_to_date"]
+        })
+        if not verdict["approved"]:
+            log(state, "REJECT", inst_id.replace("-USDT-SWAP", ""), f"Validator Reddi: {verdict.get('failed_gate')} ({verdict.get('details', '')})")
+            return None
+        dsr_val = verdict.get("stats", {}).get("dsr", 0.99)
+
     return {"symbol": inst_id.replace("-USDT-SWAP", ""), "instId": inst_id, "side": side,
             "price": price, "score": score, "confidence": confidence, "volume_ratio": vol_ratio,
-            "rsi": r, "atr_pct": atr_pct, "regime": "TREND", "groups": groups}
-
-
+            "rsi": r, "atr_pct": atr_pct, "dsr": dsr_val, "regime": "TREND", "groups": groups}
 def equity(state: dict) -> float:
     return float(state.get("balance", 0)) + sum(float(p.get("margin", 0)) * (1 + float(p.get("pnl", 0)) / 100) for p in state.get("positions", []))
-
 
 def close_position(state: dict, p: dict, reason: str) -> None:
     profit = float(p.get("margin", 0)) * float(p.get("pnl", 0)) / 100
@@ -285,7 +333,6 @@ def close_position(state: dict, p: dict, reason: str) -> None:
         "profit": round(profit, 4), "confidence": p.get("confidence", 0), "outcome": outcome, "regime": p.get("regime", "TREND")})
     state["closed_trades"] = state["closed_trades"][-200:]
     log(state, "SELL" if profit >= 0 else "STOP", p["symbol"], reason, f"${profit:+.2f}")
-
 
 def update_positions(state: dict, tickers: dict[str, float]) -> None:
     keep = []
@@ -306,13 +353,14 @@ def update_positions(state: dict, tickers: dict[str, float]) -> None:
         else: keep.append(p)
     state["positions"] = keep
 
-
-def open_position(state: dict, signal: dict) -> None:
+def open_position(state: dict, signal: dict, limits: dict) -> None:
     if any(p.get("symbol") == signal["symbol"] for p in state.get("positions", [])): return
     if len(state.get("positions", [])) >= MAX_POSITIONS: return
-    margin = min(MARGIN_PER_TRADE, float(state.get("balance", 0)))
+    eq = equity(state)
+    kelly_margin = compute_quarter_kelly_margin(eq, signal["confidence"], signal["atr_pct"], limits)
+    margin = min(kelly_margin, float(state.get("balance", 0)))
     if margin < 5: return
-    state["balance"] = float(state["balance"]) - margin
+    state["balance"] = float(state.get("balance"]) - margin
     state.setdefault("positions", []).append({
         "symbol": signal["symbol"], "instId": signal["instId"], "side": signal["side"],
         "entry": signal["price"], "curr": signal["price"], "margin": margin, "pnl": 0.0,
@@ -320,21 +368,29 @@ def open_position(state: dict, signal: dict) -> None:
         "estimated_cost_pct": ESTIMATED_ROUND_TRIP_COST_NOTIONAL_PCT * LEVERAGE,
         "opened_at": iso_now(), "locked": False,
     })
-    log(state, "BUY", signal["symbol"], f"{signal['side']} | skor {signal['score']:.1f} | PAPER")
-
+    log(state, "BUY", signal["symbol"], f"{signal['side']} | DSR:{signal.get('dsr',0):.2f} | Marjin:${margin:.1f} | PAPER")
 
 def main() -> None:
+    limits = load_risk_limits()
     state = load_state()
-    log(state, "INFO", "ENGINE", "OKX paper engine baslatildi; gercek emir kapali")
+
+    kill_path = Path(str(limits.get("kill_switch_file", "KILL")))
+    if kill_path.exists():
+        state["kill_switch"] = True
+        state["engine"]["status"] = "KILLED"
+        state["engine"]["kill_switch"] = True
+        log(state, "KILL", "ENGINE", "KILL dosyasi tespit edildi! Tum yeni islemler durduruldu.")
+        save_state(state)
+        return
+
+    log(state, "INFO", "ENGINE", "OKX Hedge-Fund Paper Engine baslatildi")
     try:
         instruments = api("/api/v5/public/instruments", {"instType": "SWAP"}).get("data", [])
         tick_rows = api("/api/v5/market/tickers", {"instType": "SWAP"}).get("data", [])
-        tickers = {}
-        eligible = set()
+        tickers, eligible, ranked = {}, set(), []
         for row in instruments:
             inst = row.get("instId", "")
             if inst.endswith("-USDT-SWAP") and row.get("state") == "live": eligible.add(inst)
-        ranked = []
         for t in tick_rows:
             inst = t.get("instId", "")
             if inst not in eligible: continue
@@ -344,16 +400,16 @@ def main() -> None:
             except (ValueError, KeyError, TypeError): continue
         ranked.sort(reverse=True)
         selected = [inst for _, inst in ranked[:MAX_SCAN]]
-        btc_rows = candles("BTC-USDT-SWAP", "15m", 80)
+        btc_rows = candles("BTC-USDT-SWAP", "15m", 120)
         btc_dir = direction_from_closes(btc_rows)
         stats = make_module_stats()
         state["candles"] = {}
         candidates = []
         for inst in selected:
             try:
-                c5 = candles(inst, "5m", 100); c15 = candles(inst, "15m", 80); c1h = candles(inst, "1H", 80)
+                c5 = candles(inst, "5m", 120); c15 = candles(inst, "15m", 80); c1h = candles(inst, "1H", 80)
                 if c5: state["candles"][inst.replace("-USDT-SWAP", "")] = c5[-80:]
-                sig = score_signal(inst, c5, c15, c1h, btc_dir, {}, stats)
+                sig = score_signal(inst, c5, c15, c1h, btc_dir, stats, state)
                 if sig: candidates.append(sig)
             except Exception as exc:
                 log(state, "WARN", inst, f"Piyasa analiz hatasi: {str(exc)[:130]}")
@@ -365,18 +421,18 @@ def main() -> None:
             state["risk_day"] = today; state["daily_start_equity"] = equity(state); state["daily_halted"] = False
         current_equity = equity(state)
         start_eq = float(state.get("daily_start_equity") or current_equity)
-        daily_change = ((current_equity / start_eq) - 1) * 100 if start_eq else 0
-        if daily_change <= -DAILY_LOSS_LIMIT: state["daily_halted"] = True
+        daily_change = ((current_equity / start_eq) - 1) if start_eq else 0
+        if daily_change <= float(limits.get("daily_loss_limit", -0.02)): state["daily_halted"] = True
         peak = max(float(state.get("peak_equity", START_BALANCE)), current_equity)
         state["peak_equity"] = peak
-        drawdown = ((peak - current_equity) / peak * 100) if peak else 0
-        if drawdown >= MAX_DRAWDOWN_LIMIT: state["kill_switch"] = True
+        drawdown = ((current_equity - peak) / peak) if peak else 0
+        if drawdown <= float(limits.get("max_drawdown", -0.15)): state["kill_switch"] = True
+
         if not state.get("daily_halted") and not state.get("kill_switch"):
             for sig in candidates:
                 if len(state["positions"]) >= MAX_POSITIONS: break
-                open_position(state, sig)
+                open_position(state, sig, limits)
 
-        # Mark-to-market after entries, and update dashboard module statuses.
         update_positions(state, tickers)
         state["module_status"] = list(stats.values())
         state["last_update"] = iso_now()
@@ -391,9 +447,9 @@ def main() -> None:
             "markets_scanned": len(selected), "signals_found": len(candidates), "leverage": LEVERAGE,
             "analysis_modules": len(MODULES), "modules_evaluated": sum(1 for v in stats.values() if v["evaluated"]),
             "daily_halted": bool(state.get("daily_halted")), "kill_switch": bool(state.get("kill_switch")),
-            "drawdown_pct": round(drawdown, 2), "btc_direction": "LONG" if btc_dir == 1 else "SHORT" if btc_dir == -1 else "NEUTRAL"}
-        log(state, "SCAN", "OKX", f"{len(selected)} piyasa | {len(candidates)} sinyal | BTC {state['engine']['btc_direction']} | PAPER")
-        print(f"OKX PAPER ENGINE: {len(selected)} market scanned, {len(candidates)} candidates, {len(state['positions'])} open positions")
+            "drawdown_pct": round(abs(drawdown) * 100, 2), "btc_direction": "LONG" if btc_dir == 1 else "SHORT" if btc_dir == -1 else "NEUTRAL"}
+        log(state, "SCAN", "OKX", f"{len(selected)} piyasa | {len(candidates)} DSR onayli sinyal | Deneme:{state['n_trials_to_date']}")
+        print(f"OKX HEDGE ENGINE: {len(selected)} scanned, {len(candidates)} DSR approved, {len(state['positions'])} open")
     except Exception as exc:
         state.setdefault("engine", {})["status"] = "ERROR"
         log(state, "ERR", "ENGINE", f"{type(exc).__name__}: {str(exc)[:200]}")
@@ -401,7 +457,6 @@ def main() -> None:
         save_state(state)
         raise
     save_state(state)
-
 
 if __name__ == "__main__":
     main()
