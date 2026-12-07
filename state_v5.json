@@ -7,6 +7,27 @@
   "closed_trades": [],
   "logs": [
     {
+      "time": "2026-12-07T00:46:36.233071+00:00",
+      "event": "ENGINE_STOP",
+      "symbol": "SYSTEM",
+      "message": "Single scan completed successfully",
+      "value": null
+    },
+    {
+      "time": "2026-12-07T00:46:04.351167+00:00",
+      "event": "RISK_RESET",
+      "symbol": "ACCOUNT",
+      "message": "New UTC day; daily risk baseline reset",
+      "value": null
+    },
+    {
+      "time": "2026-12-07T00:46:04.339737+00:00",
+      "event": "ENGINE_START",
+      "symbol": "SYSTEM",
+      "message": "V5 PAPER single scan started",
+      "value": null
+    },
+    {
       "time": "2026-12-06T23:52:56.637978+00:00",
       "event": "ENGINE_STOP",
       "symbol": "SYSTEM",
@@ -61,13 +82,17 @@
     {
       "time": "2026-12-06T23:52:56.635707+00:00",
       "equity": 10000.0
+    },
+    {
+      "time": "2026-12-07T00:46:36.230986+00:00",
+      "equity": 10000.0
     }
   ],
   "peak_equity": 10000.0,
   "kill_switch": false,
   "daily_halted": false,
-  "risk_day": "2026-12-06",
+  "risk_day": "2026-12-07",
   "daily_start_equity": 10000.0,
   "oi_previous": {},
-  "last_scan": "2026-12-06T23:52:56.635688+00:00"
+  "last_scan": "2026-12-07T00:46:36.230965+00:00"
 }
