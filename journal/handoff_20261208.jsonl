@@ -4,3 +4,5 @@
 {"ts": "2026-12-08T11:17:04.172619+00:00", "symbol": "DOOD-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 9}
 {"ts": "2026-12-08T17:53:41.427934+00:00", "symbol": "SATS-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 10}
 {"ts": "2026-12-08T22:53:24.808613+00:00", "symbol": "JCT-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 11}
+{"ts": "2026-12-08T23:49:43.099556+00:00", "symbol": "BONK-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 12}
+{"ts": "2026-12-08T23:49:47.461886+00:00", "symbol": "FLOKI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 13}
