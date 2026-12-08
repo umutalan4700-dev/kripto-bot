@@ -1,2 +1,3 @@
 {"ts": "2026-12-08T04:12:59.133428+00:00", "symbol": "NEIRO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 6}
 {"ts": "2026-12-08T04:13:50.745721+00:00", "symbol": "XPL-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 7}
+{"ts": "2026-12-08T08:59:11.328864+00:00", "symbol": "BOME-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 8}
