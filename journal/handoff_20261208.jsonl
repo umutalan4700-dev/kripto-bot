@@ -3,3 +3,4 @@
 {"ts": "2026-12-08T08:59:11.328864+00:00", "symbol": "BOME-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 8}
 {"ts": "2026-12-08T11:17:04.172619+00:00", "symbol": "DOOD-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 9}
 {"ts": "2026-12-08T17:53:41.427934+00:00", "symbol": "SATS-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 10}
+{"ts": "2026-12-08T22:53:24.808613+00:00", "symbol": "JCT-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 11}
