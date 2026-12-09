@@ -1,3 +1,4 @@
 {"ts": "2026-12-09T03:37:54.860343+00:00", "symbol": "PENGU-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 14}
 {"ts": "2026-12-09T08:57:47.514476+00:00", "symbol": "JCT-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 15}
 {"ts": "2026-12-09T10:48:32.621352+00:00", "symbol": "WLFI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 16}
+{"ts": "2026-12-09T16:03:20.753170+00:00", "symbol": "WLFI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 17}
