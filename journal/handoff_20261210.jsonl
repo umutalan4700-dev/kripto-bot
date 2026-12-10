@@ -1,1 +1,3 @@
 {"ts": "2026-12-10T02:37:59.127961+00:00", "symbol": "BOME-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 18}
+{"ts": "2026-12-10T08:34:27.829803+00:00", "symbol": "STRK-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 19}
+{"ts": "2026-12-10T08:34:54.384723+00:00", "symbol": "WLFI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 20}
