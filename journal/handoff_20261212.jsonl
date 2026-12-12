@@ -1,0 +1,2 @@
+{"ts": "2026-12-12T01:32:40.704097+00:00", "symbol": "BONK-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 35}
+{"ts": "2026-12-12T01:33:18.026786+00:00", "symbol": "DOGE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 36}
