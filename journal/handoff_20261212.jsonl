@@ -5,3 +5,4 @@
 {"ts": "2026-12-12T05:19:05.954118+00:00", "symbol": "SATS-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 39}
 {"ts": "2026-12-12T08:36:32.867506+00:00", "symbol": "PENGU-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 40}
 {"ts": "2026-12-12T08:36:36.906088+00:00", "symbol": "WOO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 41}
+{"ts": "2026-12-12T16:58:09.152365+00:00", "symbol": "JCT-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 42}
