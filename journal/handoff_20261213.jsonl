@@ -11,3 +11,4 @@
 {"ts": "2026-12-13T16:38:32.214006+00:00", "symbol": "ONE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 56}
 {"ts": "2026-12-13T16:38:35.922183+00:00", "symbol": "NOT-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 57}
 {"ts": "2026-12-13T16:38:58.013890+00:00", "symbol": "KAT-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 58}
+{"ts": "2026-12-13T19:58:48.639896+00:00", "symbol": "SHIB-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 59}
