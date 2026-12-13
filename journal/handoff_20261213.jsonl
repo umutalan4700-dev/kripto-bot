@@ -1,2 +1,4 @@
 {"ts": "2026-12-13T01:02:18.036244+00:00", "symbol": "MEW-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 46}
 {"ts": "2026-12-13T01:03:14.205048+00:00", "symbol": "XPL-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 47}
+{"ts": "2026-12-13T06:49:53.278484+00:00", "symbol": "PUMP-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 48}
+{"ts": "2026-12-13T06:50:01.441577+00:00", "symbol": "NEIRO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 49}
