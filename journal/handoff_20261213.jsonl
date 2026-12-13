@@ -4,3 +4,4 @@
 {"ts": "2026-12-13T06:50:01.441577+00:00", "symbol": "NEIRO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 49}
 {"ts": "2026-12-13T10:18:24.491605+00:00", "symbol": "KAT-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 50}
 {"ts": "2026-12-13T11:42:36.206918+00:00", "symbol": "ONE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 51}
+{"ts": "2026-12-13T14:13:31.706912+00:00", "symbol": "WLFI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 52}
