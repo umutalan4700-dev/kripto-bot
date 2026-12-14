@@ -7,3 +7,4 @@
 {"ts": "2026-12-14T17:19:24.613570+00:00", "symbol": "MEW-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 66}
 {"ts": "2026-12-14T17:19:28.225413+00:00", "symbol": "LINEA-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 67}
 {"ts": "2026-12-14T18:49:38.964821+00:00", "symbol": "LINEA-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 68}
+{"ts": "2026-12-14T20:03:30.488208+00:00", "symbol": "PENGU-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 69}
