@@ -1,3 +1,4 @@
 {"ts": "2026-12-14T00:07:15.814284+00:00", "symbol": "WLFI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 60}
 {"ts": "2026-12-14T00:07:32.470561+00:00", "symbol": "AT-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 61}
 {"ts": "2026-12-14T00:07:43.442885+00:00", "symbol": "ONE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 62}
+{"ts": "2026-12-14T03:24:35.673263+00:00", "symbol": "KAT-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 63}
