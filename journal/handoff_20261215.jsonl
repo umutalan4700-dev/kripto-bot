@@ -1,0 +1,2 @@
+{"ts": "2026-12-15T01:14:44.692192+00:00", "symbol": "PENGU-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 70}
+{"ts": "2026-12-15T01:14:53.224273+00:00", "symbol": "NOT-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 71}
