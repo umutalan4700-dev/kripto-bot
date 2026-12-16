@@ -1,0 +1,2 @@
+{"ts": "2026-12-16T04:01:44.582635+00:00", "symbol": "GALA-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 80}
+{"ts": "2026-12-16T04:01:47.238304+00:00", "symbol": "IOST-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 81}
