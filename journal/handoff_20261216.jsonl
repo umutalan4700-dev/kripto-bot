@@ -2,3 +2,4 @@
 {"ts": "2026-12-16T04:01:47.238304+00:00", "symbol": "IOST-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 81}
 {"ts": "2026-12-16T07:19:59.680132+00:00", "symbol": "SHIB-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 82}
 {"ts": "2026-12-16T08:19:45.587332+00:00", "symbol": "FOGO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 83}
+{"ts": "2026-12-16T11:54:51.400197+00:00", "symbol": "FLOKI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 84}
