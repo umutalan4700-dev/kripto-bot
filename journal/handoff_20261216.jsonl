@@ -8,3 +8,4 @@
 {"ts": "2026-12-16T15:20:03.511545+00:00", "symbol": "MEME-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 87}
 {"ts": "2026-12-16T22:04:12.867423+00:00", "symbol": "HMSTR-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 88}
 {"ts": "2026-12-16T22:04:44.015497+00:00", "symbol": "WLFI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 89}
+{"ts": "2026-12-16T23:49:15.134979+00:00", "symbol": "PUMP-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 90}
