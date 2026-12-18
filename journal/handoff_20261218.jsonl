@@ -1,2 +1,3 @@
 {"ts": "2026-12-18T05:54:31.941148+00:00", "symbol": "HMSTR-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 115}
 {"ts": "2026-12-18T07:49:02.446033+00:00", "symbol": "MON-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 116}
+{"ts": "2026-12-18T09:27:08.278548+00:00", "symbol": "CAP-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 117}
