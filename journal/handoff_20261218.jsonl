@@ -15,3 +15,4 @@
 {"ts": "2026-12-18T18:09:14.421907+00:00", "symbol": "GALA-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 129}
 {"ts": "2026-12-18T18:54:57.217399+00:00", "symbol": "SATS-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 130}
 {"ts": "2026-12-18T21:34:29.326397+00:00", "symbol": "OL-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 131}
+{"ts": "2026-12-18T23:49:42.371926+00:00", "symbol": "DOOD-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 132}
