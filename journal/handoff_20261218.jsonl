@@ -2,3 +2,8 @@
 {"ts": "2026-12-18T07:49:02.446033+00:00", "symbol": "MON-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 116}
 {"ts": "2026-12-18T09:27:08.278548+00:00", "symbol": "CAP-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 117}
 {"ts": "2026-12-18T11:39:08.192662+00:00", "symbol": "SATS-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 118}
+{"ts": "2026-12-18T13:19:24.184005+00:00", "symbol": "SATS-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 119}
+{"ts": "2026-12-18T13:19:26.822582+00:00", "symbol": "PEPE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 120}
+{"ts": "2026-12-18T13:19:29.467832+00:00", "symbol": "SHIB-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 121}
+{"ts": "2026-12-18T13:19:34.756334+00:00", "symbol": "BONK-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 122}
+{"ts": "2026-12-18T13:20:43.227322+00:00", "symbol": "TURBO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 123}
