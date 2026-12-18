@@ -10,3 +10,6 @@
 {"ts": "2026-12-18T16:18:45.419928+00:00", "symbol": "DOOD-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 124}
 {"ts": "2026-12-18T16:57:45.314110+00:00", "symbol": "BOME-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 125}
 {"ts": "2026-12-18T17:34:40.202284+00:00", "symbol": "PUMP-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 126}
+{"ts": "2026-12-18T18:09:06.215435+00:00", "symbol": "WLFI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 127}
+{"ts": "2026-12-18T18:09:10.568810+00:00", "symbol": "IOST-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 128}
+{"ts": "2026-12-18T18:09:14.421907+00:00", "symbol": "GALA-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 129}
