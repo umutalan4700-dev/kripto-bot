@@ -6,3 +6,4 @@
 {"ts": "2026-12-19T06:15:04.049090+00:00", "symbol": "ZIL-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 138}
 {"ts": "2026-12-19T07:15:00.615078+00:00", "symbol": "STRK-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 139}
 {"ts": "2026-12-19T08:00:04.233276+00:00", "symbol": "MEME-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 140}
+{"ts": "2026-12-19T10:27:23.815508+00:00", "symbol": "DOGE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 141}
