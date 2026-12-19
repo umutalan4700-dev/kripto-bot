@@ -21,3 +21,4 @@
 {"ts": "2026-12-19T20:54:30.927034+00:00", "symbol": "ZIL-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 153}
 {"ts": "2026-12-19T21:23:35.768009+00:00", "symbol": "NEIRO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 154}
 {"ts": "2026-12-19T21:24:08.298778+00:00", "symbol": "MEW-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 155}
+{"ts": "2026-12-19T22:25:26.781514+00:00", "symbol": "DOGE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 156}
