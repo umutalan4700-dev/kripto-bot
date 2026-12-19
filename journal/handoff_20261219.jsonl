@@ -10,3 +10,4 @@
 {"ts": "2026-12-19T11:33:37.612397+00:00", "symbol": "BONK-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 142}
 {"ts": "2026-12-19T11:34:32.621395+00:00", "symbol": "OL-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 143}
 {"ts": "2026-12-19T11:34:36.724263+00:00", "symbol": "STRK-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 144}
+{"ts": "2026-12-19T16:18:16.484985+00:00", "symbol": "PUMP-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 145}
