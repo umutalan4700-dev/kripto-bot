@@ -1,3 +1,5 @@
 {"ts": "2026-12-20T02:06:57.576235+00:00", "symbol": "SHIB-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 158}
 {"ts": "2026-12-20T02:07:05.748225+00:00", "symbol": "NOT-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 159}
 {"ts": "2026-12-20T03:24:09.614701+00:00", "symbol": "WLFI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 160}
+{"ts": "2026-12-20T05:24:13.449118+00:00", "symbol": "SHIB-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 161}
+{"ts": "2026-12-20T05:24:56.613935+00:00", "symbol": "MEME-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 162}
