@@ -1,1 +1,2 @@
 {"ts": "2026-12-21T00:14:28.653241+00:00", "symbol": "WLFI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 176}
+{"ts": "2026-12-21T09:08:21.952978+00:00", "symbol": "GALA-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 177}
