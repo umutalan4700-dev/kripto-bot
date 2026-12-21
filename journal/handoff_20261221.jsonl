@@ -6,3 +6,8 @@
 {"ts": "2026-12-21T10:59:12.004863+00:00", "symbol": "FOGO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 181}
 {"ts": "2026-12-21T13:42:51.527627+00:00", "symbol": "PUMP-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 182}
 {"ts": "2026-12-21T13:43:47.309417+00:00", "symbol": "PENGU-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 183}
+{"ts": "2026-12-21T14:33:04.486764+00:00", "symbol": "SATS-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 184}
+{"ts": "2026-12-21T14:33:14.097833+00:00", "symbol": "SHIB-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 185}
+{"ts": "2026-12-21T14:33:59.942898+00:00", "symbol": "NEIRO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 186}
+{"ts": "2026-12-21T14:34:04.500790+00:00", "symbol": "MEME-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 187}
+{"ts": "2026-12-21T14:34:08.773964+00:00", "symbol": "DOGE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 188}
