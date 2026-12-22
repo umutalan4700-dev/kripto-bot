@@ -9,3 +9,4 @@
 {"ts": "2026-12-22T16:15:03.569962+00:00", "symbol": "SHIB-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 203}
 {"ts": "2026-12-22T17:07:51.263763+00:00", "symbol": "SATS-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 204}
 {"ts": "2026-12-22T17:09:18.580750+00:00", "symbol": "WLFI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 205}
+{"ts": "2026-12-22T18:31:58.737658+00:00", "symbol": "PUMP-USDT-SWAP", "verdict": "REJECT", "failed_gate": "significance", "n_trials_to_date": 206}
