@@ -14,3 +14,5 @@
 {"ts": "2026-12-22T20:18:45.375240+00:00", "symbol": "STRK-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 208}
 {"ts": "2026-12-22T21:04:05.449403+00:00", "symbol": "DOOD-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 209}
 {"ts": "2026-12-22T21:04:09.245402+00:00", "symbol": "HMSTR-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 210}
+{"ts": "2026-12-22T22:23:18.660777+00:00", "symbol": "FOGO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 211}
+{"ts": "2026-12-22T22:23:28.472969+00:00", "symbol": "PENGU-USDT-SWAP", "verdict": "REJECT", "failed_gate": "selection_bias", "n_trials_to_date": 212}
