@@ -1,0 +1,2 @@
+{"ts": "2026-12-22T06:12:15.338345+00:00", "symbol": "NEIRO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 195}
+{"ts": "2026-12-22T06:12:37.602161+00:00", "symbol": "BOME-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 196}
