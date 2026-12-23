@@ -1,2 +1,3 @@
 {"ts": "2026-12-23T00:13:52.894098+00:00", "symbol": "RESOLV-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 213}
 {"ts": "2026-12-23T03:11:34.793960+00:00", "symbol": "AKE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 214}
+{"ts": "2026-12-23T08:40:03.124880+00:00", "symbol": "GALA-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 215}
