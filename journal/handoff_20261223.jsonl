@@ -9,3 +9,4 @@
 {"ts": "2026-12-23T21:01:56.154666+00:00", "symbol": "ZIL-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 221}
 {"ts": "2026-12-23T22:22:27.019942+00:00", "symbol": "NOT-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 222}
 {"ts": "2026-12-23T22:23:14.254539+00:00", "symbol": "DOOD-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 223}
+{"ts": "2026-12-23T23:42:47.764526+00:00", "symbol": "FOGO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 224}
