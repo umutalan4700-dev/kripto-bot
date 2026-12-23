@@ -3,3 +3,6 @@
 {"ts": "2026-12-23T08:40:03.124880+00:00", "symbol": "GALA-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 215}
 {"ts": "2026-12-23T17:59:46.842746+00:00", "symbol": "MEME-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 216}
 {"ts": "2026-12-23T18:51:19.059873+00:00", "symbol": "MEW-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 217}
+{"ts": "2026-12-23T20:17:44.936127+00:00", "symbol": "SATS-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 218}
+{"ts": "2026-12-23T20:18:04.448487+00:00", "symbol": "PUMP-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 219}
+{"ts": "2026-12-23T20:18:46.390385+00:00", "symbol": "HMSTR-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 220}
