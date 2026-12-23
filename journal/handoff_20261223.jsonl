@@ -2,3 +2,4 @@
 {"ts": "2026-12-23T03:11:34.793960+00:00", "symbol": "AKE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 214}
 {"ts": "2026-12-23T08:40:03.124880+00:00", "symbol": "GALA-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 215}
 {"ts": "2026-12-23T17:59:46.842746+00:00", "symbol": "MEME-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 216}
+{"ts": "2026-12-23T18:51:19.059873+00:00", "symbol": "MEW-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 217}
