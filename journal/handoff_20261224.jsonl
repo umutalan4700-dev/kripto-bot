@@ -8,3 +8,5 @@
 {"ts": "2026-12-24T15:21:31.466508+00:00", "symbol": "DOOD-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 232}
 {"ts": "2026-12-24T22:37:20.824599+00:00", "symbol": "IOST-USDT-SWAP", "verdict": "REJECT", "failed_gate": "selection_bias", "n_trials_to_date": 233}
 {"ts": "2026-12-24T23:21:47.207313+00:00", "symbol": "NEIRO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 234}
+{"ts": "2026-12-24T23:58:01.871963+00:00", "symbol": "BABY-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 235}
+{"ts": "2026-12-24T23:58:27.331488+00:00", "symbol": "KAT-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 236}
