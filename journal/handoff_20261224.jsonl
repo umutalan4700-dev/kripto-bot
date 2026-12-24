@@ -1,1 +1,4 @@
 {"ts": "2026-12-24T02:26:37.785913+00:00", "symbol": "DOOD-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 225}
+{"ts": "2026-12-24T03:19:32.447984+00:00", "symbol": "PEPE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 226}
+{"ts": "2026-12-24T03:19:40.157214+00:00", "symbol": "BONK-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 227}
+{"ts": "2026-12-24T03:20:03.525771+00:00", "symbol": "AKE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 228}
