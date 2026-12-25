@@ -12,3 +12,5 @@
 {"ts": "2026-12-25T20:33:32.492976+00:00", "symbol": "WLFI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 248}
 {"ts": "2026-12-25T20:33:42.284856+00:00", "symbol": "BABY-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 249}
 {"ts": "2026-12-25T20:33:44.675670+00:00", "symbol": "TURBO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 250}
+{"ts": "2026-12-25T21:14:04.271328+00:00", "symbol": "DOGE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 251}
+{"ts": "2026-12-25T21:14:17.778287+00:00", "symbol": "FOGO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 252}
