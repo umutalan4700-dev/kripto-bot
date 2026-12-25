@@ -1,1 +1,4 @@
 {"ts": "2026-12-25T03:34:31.272925+00:00", "symbol": "INIT-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 237}
+{"ts": "2026-12-25T04:31:27.465117+00:00", "symbol": "SHIB-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 238}
+{"ts": "2026-12-25T04:31:32.039572+00:00", "symbol": "BONK-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 239}
+{"ts": "2026-12-25T04:32:22.001748+00:00", "symbol": "DOGE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 240}
