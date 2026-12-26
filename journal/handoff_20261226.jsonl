@@ -1,2 +1,3 @@
 {"ts": "2026-12-26T01:26:59.195230+00:00", "symbol": "RLS-USDT-SWAP", "verdict": "REJECT", "failed_gate": "significance", "n_trials_to_date": 254}
 {"ts": "2026-12-26T03:04:55.579531+00:00", "symbol": "FLOKI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 255}
+{"ts": "2026-12-26T05:19:21.344752+00:00", "symbol": "MON-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 256}
