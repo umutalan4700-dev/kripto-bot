@@ -10,3 +10,5 @@
 {"ts": "2026-12-27T13:17:51.570667+00:00", "symbol": "SATS-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 279}
 {"ts": "2026-12-27T13:18:23.457327+00:00", "symbol": "MEW-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 280}
 {"ts": "2026-12-27T13:18:33.766177+00:00", "symbol": "NEIRO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 281}
+{"ts": "2026-12-27T18:04:41.382266+00:00", "symbol": "BONK-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 282}
+{"ts": "2026-12-27T18:04:46.817646+00:00", "symbol": "FLOKI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 283}
