@@ -13,3 +13,4 @@
 {"ts": "2026-12-27T18:04:41.382266+00:00", "symbol": "BONK-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 282}
 {"ts": "2026-12-27T18:04:46.817646+00:00", "symbol": "FLOKI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 283}
 {"ts": "2026-12-27T18:47:28.959799+00:00", "symbol": "ZIL-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 284}
+{"ts": "2026-12-27T22:56:53.830004+00:00", "symbol": "RLS-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 285}
