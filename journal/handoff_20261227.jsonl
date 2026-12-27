@@ -4,3 +4,5 @@
 {"ts": "2026-12-27T00:59:39.769793+00:00", "symbol": "NEIRO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 273}
 {"ts": "2026-12-27T00:59:53.643264+00:00", "symbol": "MEME-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 274}
 {"ts": "2026-12-27T00:59:56.232679+00:00", "symbol": "DOGE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 275}
+{"ts": "2026-12-27T09:57:08.732337+00:00", "symbol": "BOME-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 276}
+{"ts": "2026-12-27T09:57:22.181764+00:00", "symbol": "ROBO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 277}
