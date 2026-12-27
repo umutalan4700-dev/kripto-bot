@@ -14,3 +14,17 @@
 {"ts": "2026-12-27T18:04:46.817646+00:00", "symbol": "FLOKI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 283}
 {"ts": "2026-12-27T18:47:28.959799+00:00", "symbol": "ZIL-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 284}
 {"ts": "2026-12-27T22:56:53.830004+00:00", "symbol": "RLS-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 285}
+{"ts": "2026-12-27T23:28:25.243537+00:00", "symbol": "PEPE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 286}
+{"ts": "2026-12-27T23:28:28.334054+00:00", "symbol": "SHIB-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 287}
+{"ts": "2026-12-27T23:28:31.198854+00:00", "symbol": "BONK-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 288}
+{"ts": "2026-12-27T23:28:37.198825+00:00", "symbol": "FLOKI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 289}
+{"ts": "2026-12-27T23:28:45.950371+00:00", "symbol": "BIGTIME-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 290}
+{"ts": "2026-12-27T23:28:52.623290+00:00", "symbol": "MEME-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 291}
+{"ts": "2026-12-27T23:29:01.703594+00:00", "symbol": "STRK-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 292}
+{"ts": "2026-12-27T23:29:13.758384+00:00", "symbol": "BOME-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 293}
+{"ts": "2026-12-27T23:29:19.523301+00:00", "symbol": "RLS-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 294}
+{"ts": "2026-12-27T23:29:22.308258+00:00", "symbol": "DOGE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 295}
+{"ts": "2026-12-27T23:29:30.557255+00:00", "symbol": "FOGO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 296}
+{"ts": "2026-12-27T23:29:36.500718+00:00", "symbol": "HMSTR-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 297}
+{"ts": "2026-12-27T23:29:39.645155+00:00", "symbol": "DOOD-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 298}
+{"ts": "2026-12-27T23:29:42.373651+00:00", "symbol": "PENGU-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 299}
