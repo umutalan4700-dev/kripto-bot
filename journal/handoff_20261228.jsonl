@@ -9,3 +9,4 @@
 {"ts": "2026-12-28T20:14:29.745282+00:00", "symbol": "PUMP-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 308}
 {"ts": "2026-12-28T20:58:57.927518+00:00", "symbol": "PUMP-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 309}
 {"ts": "2026-12-28T21:39:59.159613+00:00", "symbol": "FOGO-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 310}
+{"ts": "2026-12-28T23:45:02.862867+00:00", "symbol": "AKE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 311}
