@@ -7,3 +7,4 @@
 {"ts": "2026-12-28T16:14:41.919132+00:00", "symbol": "PIPPIN-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 306}
 {"ts": "2026-12-28T18:42:27.910254+00:00", "symbol": "SAHARA-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 307}
 {"ts": "2026-12-28T20:14:29.745282+00:00", "symbol": "PUMP-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 308}
+{"ts": "2026-12-28T20:58:57.927518+00:00", "symbol": "PUMP-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 309}
