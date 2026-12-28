@@ -1,3 +1,5 @@
 {"ts": "2026-12-28T00:02:23.701273+00:00", "symbol": "BIGTIME-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 300}
 {"ts": "2026-12-28T02:12:03.529717+00:00", "symbol": "SATS-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 301}
 {"ts": "2026-12-28T10:38:17.288936+00:00", "symbol": "STRK-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 302}
+{"ts": "2026-12-28T12:18:53.356683+00:00", "symbol": "FLOKI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 303}
+{"ts": "2026-12-28T12:19:26.759267+00:00", "symbol": "MOVE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 304}
