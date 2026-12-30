@@ -1,1 +1,4 @@
 {"ts": "2026-12-30T08:44:14.354479+00:00", "symbol": "PUMP-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 312}
+{"ts": "2026-12-30T18:28:53.194251+00:00", "symbol": "FLOKI-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 313}
+{"ts": "2026-12-30T18:28:57.360804+00:00", "symbol": "AKE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 314}
+{"ts": "2026-12-30T18:29:18.637481+00:00", "symbol": "ONE-USDT-SWAP", "verdict": "REJECT", "failed_gate": "walk_forward", "n_trials_to_date": 315}
