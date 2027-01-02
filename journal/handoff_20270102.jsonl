@@ -1,0 +1,2 @@
+{"ts": "2027-01-02T08:29:46.696204+00:00", "symbol": "TRIA-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 318}
+{"ts": "2027-01-02T08:29:49.127162+00:00", "symbol": "MEW-USDT-SWAP", "verdict": "REJECT", "failed_gate": "unseen_data", "n_trials_to_date": 319}
